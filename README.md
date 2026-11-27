@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="assets/img/inspo.jpg" alt="Three phones showing the SIXT car rental ads: a Car Dealer Party slot machine, a spin-for-a-car screen with a battle pass, and a blackjack dealer battle with mystery ride boxes" width="100%">
+</p>
+
 # SIXTSKIBIDI 🚗💥🎰
 
 > **CAR DEALER PARTY!** — the only car rental site with a battle pass, a slot machine, and a legally distinct Lamborghini.
