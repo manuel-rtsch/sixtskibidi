@@ -35,6 +35,13 @@ WEEKDAYS = {
     "donnerstag": 3, "thursday": 3, "freitag": 4, "friday": 4, "samstag": 5, "saturday": 5,
     "sonnabend": 5, "sonntag": 6, "sunday": 6,
 }
+MONTHS = {
+    "januar": 1, "jänner": 1, "january": 1, "jan": 1, "februar": 2, "february": 2, "feb": 2, "märz": 3, "maerz": 3,
+    "march": 3, "mär": 3, "april": 4, "apr": 4, "mai": 5, "may": 5, "juni": 6, "june": 6, "jun": 6, "juli": 7,
+    "july": 7, "jul": 7, "august": 8, "aug": 8, "september": 9, "sept": 9, "sep": 9, "oktober": 10, "october": 10,
+    "okt": 10, "oct": 10, "november": 11, "nov": 11, "dezember": 12, "december": 12, "dez": 12, "dec": 12,
+}
+_MONTH = "|".join(sorted(MONTHS, key=len, reverse=True))  # längere Namen zuerst: "juni" vor "jun"
 CITIES = [
     "münchen", "munich", "frankfurt", "stuttgart", "berlin", "hamburg", "köln", "cologne", "düsseldorf", "nürnberg",
     "nuremberg", "leipzig", "dresden", "hannover", "bremen", "dortmund", "essen", "wien", "vienna", "zürich", "zurich",
@@ -61,6 +68,40 @@ def _day_month(day: int, month: int, year: int | None, today: date) -> date | No
         return candidate if candidate > today else date(today.year + 1, month, day)
     except ValueError:
         return None
+
+
+def _explicit_dates(t: str, today: date) -> list[date]:
+    """Alle ausdrücklich genannten Daten im Satz, in der Reihenfolge ihres Auftretens.
+
+    Erkennt "2026-12-01", "1.12.", "1. Dezember 2026", "1st of December", "December 1", "dec 4" und Bereiche mit
+    gemeinsamem Monat ("vom 1. bis 4. Dezember"). Ohne Jahr gilt das nächste Vorkommen in der Zukunft.
+    """
+    found: list[tuple[int, date]] = []
+    work = t  # gelesene Stellen werden durch Leerzeichen ersetzt, damit sie nicht doppelt zählen
+
+    def take(pattern: str, build) -> None:
+        nonlocal work
+        for m in list(re.finditer(pattern, work)):
+            for day in build(m):
+                if day is not None:
+                    found.append((m.start(), day))
+            work = work[:m.start()] + " " * (m.end() - m.start()) + work[m.end():]
+
+    def dm(day: str, month: int, year: str | None) -> date | None:
+        return _day_month(int(day), month, int(year) if year else None, today)
+
+    take(r"\d{4}-\d{2}-\d{2}", lambda m: [date.fromisoformat(m.group(0))])
+    take(r"(?<!\d)(\d{1,2})\.(\d{1,2})\.(\d{2,4})?(?!\d)",
+         lambda m: [_day_month(int(m.group(1)), int(m.group(2)), int(m.group(3)) if m.group(3) else None, today)])
+    ordinal = r"(?:\.|st|nd|rd|th)?"
+    # Bereich mit gemeinsamem Monat: "vom 1. bis (zum) 4. Dezember (2026)"
+    take(rf"(?<!\d)(\d{{1,2}}){ordinal}\s*(?:bis|-|–|to|until|till|through)\s*(?:zum\s+|the\s+)?(\d{{1,2}}){ordinal}\s*(?:of\s+)?({_MONTH})\b\.?(?:,?\s*(\d{{4}}))?",
+         lambda m: [dm(m.group(1), MONTHS[m.group(3)], m.group(4)), dm(m.group(2), MONTHS[m.group(3)], m.group(4))])
+    take(rf"(?<!\d)(\d{{1,2}}){ordinal}\s*(?:of\s+)?({_MONTH})\b\.?(?:,?\s*(\d{{4}}))?",
+         lambda m: [dm(m.group(1), MONTHS[m.group(2)], m.group(3))])
+    take(rf"\b({_MONTH})\b\.?\s+(\d{{1,2}}){ordinal}\b(?:,?\s*(\d{{4}}))?",
+         lambda m: [dm(m.group(2), MONTHS[m.group(1)], m.group(3))])
+    return [day for _, day in sorted(found, key=lambda item: item[0])]
 
 
 def rules_parse(text: str, today: date) -> SearchIntent:
@@ -91,7 +132,8 @@ def rules_parse(text: str, today: date) -> SearchIntent:
         data["min_passengers"] = 5
     if (m := re.search(rf"\b({_NUM})\s*(?:{_BAG_WORDS_RE})\b", t)):
         data["min_bags"] = _to_int(m.group(1))
-    elif re.search(r"viel(?:e|es)?\s+(?:gepäck|koffer)|lots? of (?:luggage|bags)|a lot of (?:luggage|bags)|much luggage", t):
+    elif re.search(r"viel(?:e|es)?\s+(?:gepäck|koffer)|lots? of (?:luggage|bags)|a lot of (?:luggage|bags)|much luggage|"
+                   r"(?:groß|riesig)(?:e|er|en|es)?\s+kofferraum|(?:large|big|huge)\s+(?:trunk|boot)", t):
         data["min_bags"] = 4
 
     # Ort
@@ -101,11 +143,7 @@ def rules_parse(text: str, today: date) -> SearchIntent:
         data["location_query"] = city.title() + kind
 
     # Daten: ISO, dann "2.12.", dann relative Angaben, dann Wochentage
-    dates: list[date] = [date.fromisoformat(d) for d in re.findall(r"\d{4}-\d{2}-\d{2}", t)]
-    if not dates:
-        for d, mo, y in re.findall(r"(?<!\d)(\d{1,2})\.(\d{1,2})\.(\d{2,4})?(?!\d)", t):
-            if (found := _day_month(int(d), int(mo), int(y) if y else None, today)):
-                dates.append(found)
+    dates = _explicit_dates(t, today)
     pickup = dates[0] if dates else None
     return_ = dates[1] if len(dates) > 1 else None
 
@@ -213,6 +251,7 @@ _CUES = {
     "min_bags": re.compile(rf"\b{_NUMBER_WORDS}\s+(?:{_BAG_WORDS_RE})\b"),
     "date": re.compile(r"\d{4}-\d{2}-\d{2}|\d{1,2}\.\d{1,2}\.|\d{1,2}/\d{1,2}|\d+\s*(?:tag|day|nacht|night|woche|week)|"
                        r"\b\d{1,2}(?:st|nd|rd|th)\b|morgen|tomorrow|heute|today|tonight|woche|week|wochenende|weekend|"
+                       rf"\b(?:{_MONTH})\b|"
                        + "|".join(WEEKDAYS)),
     "time": re.compile(r"\d{1,2}[:.]\d{2}|\d{1,2}\s*(?:uhr|am|pm|h)\b"),
 }

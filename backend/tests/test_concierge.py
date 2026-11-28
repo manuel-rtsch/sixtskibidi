@@ -525,3 +525,68 @@ def test_a_model_without_a_name_is_still_ai():
 def test_api_includes_the_model_name():
     app.dependency_overrides[get_llm_client] = lambda: NamedLLM("claude-haiku-5.5", GOOD_ANSWER)
     assert client.post("/api/concierge", json={"text": "Freitag München"}).json()["model"] == "claude-haiku-5.5"
+
+
+# --- ausgeschriebene Daten (Fehlerbericht: "vom 1. Dezember 2026 bis zum 4. Dezember 2026" wurde ignoriert) -----------
+
+BUG_REPORT = ("ich brauche ein familienauto für 4 personen vom 1. dezember 2026 bis zum 4. dezember 2026. "
+              "abholung in stuttgart flughafen mit einem großen kofferraum")
+
+
+def test_the_sentence_from_the_bug_report():
+    parsed = rules_parse(BUG_REPORT, TODAY)
+    assert parsed.model_dump(exclude_none=True) == dict(
+        location_query="Stuttgart airport", pickup_date=d("2026-12-01"), return_date=d("2026-12-04"),
+        min_passengers=4, min_bags=4)  # "Familienauto" + "4 Personen": die genannte Zahl gilt, nicht die 5 der Familie
+
+
+def test_the_bug_report_sentence_no_longer_produces_assumptions():
+    r = run(BUG_REPORT)
+    assert r.assumptions == []
+    assert (r.search.pickup_date, r.search.return_date) == (d("2026-12-01"), d("2026-12-04"))
+    assert r.location.title == "Stuttgart Flughafen"
+
+
+@pytest.mark.parametrize("text,pickup,return_", [
+    ("vom 1. bis 4. Dezember Stuttgart", "2026-12-01", "2026-12-04"),                 # gemeinsamer Monat
+    ("vom 1. bis zum 4. Dezember 2026", "2026-12-01", "2026-12-04"),
+    ("1. Dezember bis 4. Dezember", "2026-12-01", "2026-12-04"),
+    ("from December 1st to December 4th in Munich", "2026-12-01", "2026-12-04"),
+    ("from 1st of December until the 4th of December", "2026-12-01", "2026-12-04"),
+    ("Dec 10 until Dec 12", "2026-12-10", "2026-12-12"),
+    ("10 dez - 12 dez", "2026-12-10", "2026-12-12"),
+    ("am 24.12. bis 27.12. München", "2026-12-24", "2026-12-27"),
+    ("1. januar bis 3. januar", "2027-01-01", "2027-01-03"),                          # ohne Jahr: das nächste Vorkommen
+    ("vom 30. Dezember 2026 bis 2. Januar 2027", "2026-12-30", "2027-01-02"),         # Jahreswechsel
+    ("3. März 2027 bis 5. März 2027", "2027-03-03", "2027-03-05"),
+])
+def test_written_out_dates(text, pickup, return_):
+    parsed = rules_parse(text, TODAY)
+    assert (parsed.pickup_date, parsed.return_date) == (d(pickup), d(return_))
+
+
+def test_a_pickup_date_in_words_plus_a_duration():
+    parsed = rules_parse("ab 1. Dezember drei Tage Stuttgart", TODAY)
+    assert (parsed.pickup_date, parsed.return_date) == (d("2026-12-01"), d("2026-12-04"))
+
+
+@pytest.mark.parametrize("text", ["31. Februar bis 3. März", "ich bin im mai 4 personen"])
+def test_impossible_or_incomplete_dates_do_not_crash(text):
+    rules_parse(text, TODAY)  # darf nicht abstürzen (31. Februar gibt es nicht)
+
+
+def test_a_number_before_a_people_word_is_not_a_date():
+    parsed = rules_parse("4 personen, 2 koffer", TODAY)
+    assert parsed.pickup_date is None and parsed.min_passengers == 4 and parsed.min_bags == 2
+
+
+@pytest.mark.parametrize("text", ["großer Kofferraum", "einen großen Kofferraum bitte", "a car with a large trunk", "big boot"])
+def test_a_big_trunk_means_a_lot_of_luggage(text):
+    assert rules_parse(text, TODAY).min_bags == 4
+
+
+def test_a_month_name_is_a_cue_for_dates_of_the_model():
+    # "irgendwann im Dezember" nennt keinen Tag; die Regeln finden nichts, das Modell schon. Der Monat genügt als Anhaltspunkt.
+    model = model_says(location_query="München", pickup_date="2026-12-10", return_date="2026-12-12")
+    r = run_with("irgendwann im Dezember in München", model)
+    assert (r.search.pickup_date, r.search.return_date) == (d("2026-12-10"), d("2026-12-12"))
