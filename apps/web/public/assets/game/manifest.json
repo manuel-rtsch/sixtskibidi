@@ -91,6 +91,42 @@
       "size": "1024x1536",
       "sha256": "edfd3ad91c97a0caf72e18abba170d283a7c867d55297b78d651db2f336f2e31",
       "generated_at_utc": "2026-11-28T15:24:30.505216+00:00"
+    },
+    {
+      "name": "bp-trophy",
+      "file": "apps/web/public/assets/game/bp-trophy.png",
+      "prompt": "Create a single square mobile-app navigation icon in the same visual language as a wildly gamified car-rental app inspired by Temu/Aliexpress promotional UI: maximal engagement, colorful, overloaded, playful and glossy. The visual identity must have a clear SIXT orange tendency centered on brand orange #ff5000: make orange the dominant accent and use it for the main subject, primary highlights, main border, or strongest glow. Keep the artwork expressive rather than monochrome; balance the orange with electric blue, hot pink, purple, cyan, yellow and metallic gold. Use bold cartoon outlines, chunky 2D game-UI rendering, dramatic highlights, sparkles, confetti, and a subtle dark-blue arcade backdrop. The icon must be centered, front-facing, highly legible at 64px, with a thick orange/gold sticker-like border and soft shadow. No words, no letters, no numbers, no watermark, no realistic photography, no UI frame, no extra objects touching the edges. Output one isolated icon on a square canvas.\n\nASSET-SPECIFIC BRIEF:\nA single glossy golden trophy cup (pokal) with two handles, a bright star on the cup, a small orange gem on the base, shiny highlights and tiny sparkles. Isolated object on a fully transparent background, no backdrop, no frame, no card, no rectangle.",
+      "model": "gpt-image-2",
+      "size": "1024x1024",
+      "sha256": "f533a15c0f154dd162fd36bc9afd6e9634488171a23781816e565261d54de9e1",
+      "generated_at_utc": "2026-11-28T15:49:57.426292+00:00"
+    },
+    {
+      "name": "bp-gift",
+      "file": "apps/web/public/assets/game/bp-gift.png",
+      "prompt": "Create a single square mobile-app navigation icon in the same visual language as a wildly gamified car-rental app inspired by Temu/Aliexpress promotional UI: maximal engagement, colorful, overloaded, playful and glossy. The visual identity must have a clear SIXT orange tendency centered on brand orange #ff5000: make orange the dominant accent and use it for the main subject, primary highlights, main border, or strongest glow. Keep the artwork expressive rather than monochrome; balance the orange with electric blue, hot pink, purple, cyan, yellow and metallic gold. Use bold cartoon outlines, chunky 2D game-UI rendering, dramatic highlights, sparkles, confetti, and a subtle dark-blue arcade backdrop. The icon must be centered, front-facing, highly legible at 64px, with a thick orange/gold sticker-like border and soft shadow. No words, no letters, no numbers, no watermark, no realistic photography, no UI frame, no extra objects touching the edges. Output one isolated icon on a square canvas.\n\nASSET-SPECIFIC BRIEF:\nA single glossy gift box in SIXT orange #ff5000 with a yellow ribbon and a big bow, bold cartoon outline, shiny highlights and tiny sparkles. Isolated object on a fully transparent background, no backdrop, no frame, no card, no rectangle.",
+      "model": "gpt-image-2",
+      "size": "1024x1024",
+      "sha256": "310efd55dea9c4f6253da4576dd00d3e8c6d2a1f0bb2a5ff7ab674bff53c0178",
+      "generated_at_utc": "2026-11-28T15:50:10.954367+00:00"
+    },
+    {
+      "name": "bp-gift-golden",
+      "file": "apps/web/public/assets/game/bp-gift-golden.png",
+      "prompt": "Create a single square mobile-app navigation icon in the same visual language as a wildly gamified car-rental app inspired by Temu/Aliexpress promotional UI: maximal engagement, colorful, overloaded, playful and glossy. The visual identity must have a clear SIXT orange tendency centered on brand orange #ff5000: make orange the dominant accent and use it for the main subject, primary highlights, main border, or strongest glow. Keep the artwork expressive rather than monochrome; balance the orange with electric blue, hot pink, purple, cyan, yellow and metallic gold. Use bold cartoon outlines, chunky 2D game-UI rendering, dramatic highlights, sparkles, confetti, and a subtle dark-blue arcade backdrop. The icon must be centered, front-facing, highly legible at 64px, with a thick orange/gold sticker-like border and soft shadow. No words, no letters, no numbers, no watermark, no realistic photography, no UI frame, no extra objects touching the edges. Output one isolated icon on a square canvas.\n\nASSET-SPECIFIC BRIEF:\nA single luxurious all-golden gift box with a golden ribbon and bow, star patterns on its sides, strong shiny highlights and a few sparkles, looking more valuable than a normal gift. Isolated object on a fully transparent background, no backdrop, no frame, no card, no rectangle.",
+      "model": "gpt-image-2",
+      "size": "1024x1024",
+      "sha256": "b353c47ebc9aaa0aacf3d308f3ec486b0630315bf99497e9a6ddcc94b4ec126d",
+      "generated_at_utc": "2026-11-28T15:50:25.082502+00:00"
+    },
+    {
+      "name": "bp-level-shield",
+      "file": "apps/web/public/assets/game/bp-level-shield.png",
+      "prompt": "Create a single square mobile-app navigation icon in the same visual language as a wildly gamified car-rental app inspired by Temu/Aliexpress promotional UI: maximal engagement, colorful, overloaded, playful and glossy. The visual identity must have a clear SIXT orange tendency centered on brand orange #ff5000: make orange the dominant accent and use it for the main subject, primary highlights, main border, or strongest glow. Keep the artwork expressive rather than monochrome; balance the orange with electric blue, hot pink, purple, cyan, yellow and metallic gold. Use bold cartoon outlines, chunky 2D game-UI rendering, dramatic highlights, sparkles, confetti, and a subtle dark-blue arcade backdrop. The icon must be centered, front-facing, highly legible at 64px, with a thick orange/gold sticker-like border and soft shadow. No words, no letters, no numbers, no watermark, no realistic photography, no UI frame, no extra objects touching the edges. Output one isolated icon on a square canvas.\n\nASSET-SPECIFIC BRIEF:\nA single glossy golden-orange shield badge with a bright white-yellow star in the middle, a thick gold rim, small wings-like side accents and sparkles. No text. Isolated object on a fully transparent background, no backdrop, no frame, no card, no rectangle.",
+      "model": "gpt-image-2",
+      "size": "1024x1024",
+      "sha256": "b8247d8718e770d3c118610b05c3c8bcddc487c40bdb13d56e5fecc2567c29f0",
+      "generated_at_utc": "2026-11-28T15:50:45.619358+00:00"
     }
   ]
 }
