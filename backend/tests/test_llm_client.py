@@ -400,3 +400,39 @@ def test_the_fallback_address_can_be_changed(fresh_factory):
 
 def test_the_chain_environment_is_cleaned_between_tests(fresh_factory):
     assert get_llm() is None
+
+
+# --- Start: das Modell steht sofort im Log -----------------------------------------------------------------
+
+def test_the_chain_is_announced_when_the_server_starts(fresh_factory, caplog):
+    from fastapi.testclient import TestClient
+    from app.main import app
+
+    caplog.set_level(logging.INFO, logger="sixtskibidi")
+    fresh_factory.setenv("LLM_PROVIDER", "gateway")
+    fresh_factory.setenv("LLM_MODEL", "gpt-4.1-mini")
+    fresh_factory.setenv("SIXT_LLM_API_KEY", KEY)
+    fresh_factory.setenv("LLM_FALLBACK_MODEL", "qwen2.5:3b")
+    with TestClient(app):  # "with" startet den Lebenszyklus der App, genau wie uvicorn beim Start
+        pass
+    assert "LLM enabled: gpt-4.1-mini -> qwen2.5:3b (local)" in caplog.text
+    assert KEY not in caplog.text
+
+
+def test_the_start_says_so_when_no_model_is_configured(fresh_factory, caplog):
+    from fastapi.testclient import TestClient
+    from app.main import app
+
+    caplog.set_level(logging.INFO, logger="sixtskibidi")
+    with TestClient(app):
+        pass
+    assert "No language model configured" in caplog.text and "ai: false" in caplog.text
+
+
+def test_plain_test_clients_do_not_trigger_the_start(fresh_factory):
+    from fastapi.testclient import TestClient
+    from app.main import app
+
+    get_llm.cache_clear()
+    TestClient(app).get("/health")  # ohne "with": kein Lebenszyklus, die Tests bleiben unabhängig vom Start
+    assert get_llm.cache_info().currsize == 0

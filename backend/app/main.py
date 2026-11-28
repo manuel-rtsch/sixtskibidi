@@ -1,9 +1,13 @@
+import logging
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from .api import bookings, concierge, health, locations, offers, reservations, spin
 from .config import cors_origins
+from .llm.factory import get_llm
 from .logging_setup import setup_logging
 from .mcp.client import McpError
 from .services.bookings import (AlreadyConfirmed, BookingDisabled, BookingNotFound, BookingNotReady,
@@ -12,9 +16,17 @@ from .services.offers import InvalidLocation
 from .services.reservations import CancellationCostChanged, CancellationNotPossible, ReservationNotFound
 
 
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    """Beim Start: das Sprachmodell anlegen, damit im Log sofort steht, welche Modelle bereitstehen."""
+    if get_llm() is None:
+        logging.getLogger("sixtskibidi.llm").info("No language model configured: the concierge uses its rule-based parser (ai: false)")
+    yield
+
+
 def create_app() -> FastAPI:
     setup_logging()
-    app = FastAPI(title="SIXTSKIBIDI API")
+    app = FastAPI(title="SIXTSKIBIDI API", lifespan=lifespan)
     app.add_middleware(
         CORSMiddleware,
         allow_origins=cors_origins(),
