@@ -1,0 +1,151 @@
+# SIXTSKIBIDI Backend
+
+FastAPI backend. It fetches locations and offers from the Sixt MCP and exposes them to the
+frontend as a simple JSON API. Without network access or without reaching Sixt it runs in
+**mock mode**, using real, stored responses.
+
+## Running it
+
+First time only (`.venv` is not in the repo):
+
+```bash
+cd backend
+python3 -m venv .venv
+.venv/bin/pip install -r requirements.txt
+```
+
+Start the server:
+
+```bash
+cd backend
+.venv/bin/uvicorn app.main:app --reload                      # mock data (default)
+USE_MOCK_MCP=0 .venv/bin/uvicorn app.main:app --reload       # real Sixt MCP, read-only
+```
+
+- API: <http://localhost:8000>
+- Interactive docs to try the endpoints: <http://localhost:8000/docs>
+- If something already runs on port 8000, `ss -ltnp | grep 8000` shows the process. A stale
+  mock-mode server is a common reason for "I don't get real data".
+
+Tests (run them from `backend/`, where `pytest.ini` lives):
+
+```bash
+.venv/bin/python -m pytest -q
+```
+
+The tests need no network and never call the real MCP.
+
+## Configuration (environment variables)
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `USE_MOCK_MCP` | `1` | `0` = real Sixt MCP, anything else = mock data |
+| `SIXT_MCP_URL` | hackathon stage URL | address of the MCP server |
+| `CORS_ORIGINS` | `http://localhost:5173,http://127.0.0.1:5173` | allowed frontend origins (Vite) |
+
+The MCP needs no API key. Keys never go into files, only into environment variables.
+
+## Endpoints
+
+### `GET /health`
+
+`{"status": "ok"}`
+
+### `GET /api/locations`
+
+Location search (SuggestLocations). The frontend shows the results and the user picks one.
+
+| Parameter | Required | Meaning |
+|---|---|---|
+| `query` | yes | search text, at least 2 characters, e.g. `Munich` |
+| `purpose` | no | `1` = pickup, `2` = return |
+
+```json
+{"locations": [
+  {"location_id": "BRANCH:11", "title": "München Flughafen", "type": "airport", "is_branch": true}
+]}
+```
+
+### `GET /api/offers`
+
+Offers for a place and a period. `location_id` comes from `/api/locations`.
+
+| Parameter | Required | Meaning |
+|---|---|---|
+| `pickup_location_id` | yes | e.g. `BRANCH:11` |
+| `return_location_id` | no | empty = return at the pickup location |
+| `pickup_date`, `return_date` | yes | `YYYY-MM-DD`, separate, so multi-day rentals work |
+| `pickup_time`, `return_time` | no | `HH:MM` |
+| `driver_age` | no | 18 to 99, can change the price |
+
+```json
+{"offers": [{
+  "offer_id": "MBMR-11-11", "title": "Fiat 500", "group_type": "SEDAN",
+  "transmission": "manual", "passengers": 2, "bags": 2,
+  "price_total": 78.98, "currency": "EUR",
+  "is_electric": false, "is_hybrid": false,
+  "image_url": "https://www.sixt.com/.../fiat-500-hatch-2d-white-2023-JV.png"
+}]}
+```
+
+Currently only the first page (8 offers) is returned. Prices and cars depend on the date.
+`image_url` is the original Sixt photo, not the stylized AI image.
+
+### Errors
+
+| Status | Meaning |
+|---|---|
+| `422` | invalid input: wrong format, return before pickup, unknown location id, or a location that is not a branch |
+| `502` | the Sixt MCP reports an error or cannot be reached (`detail` gives the reason) |
+
+In mock mode `/api/offers` always returns the same Munich offers, whichever id you pass.
+
+## Structure
+
+```
+backend/
+  app/
+    main.py            app, CORS, error handling (McpError -> 502, InvalidLocation -> 422)
+    config.py          settings from environment variables
+    schemas.py         API models (the contract with the frontend): Car, Location, ...
+    cache.py           TTLCache (in-memory cache whose entries expire after a while)
+    api/               endpoints (health, locations, offers)
+    services/          business logic: one interface each, with a mock and an MCP variant
+    mcp/
+      client.py        McpClient: calls MCP tools via `tools/call`
+      deps.py          shared client and caches
+  tests/               pytest; tests/fixtures/ holds real MCP responses
+```
+
+### How switching between mock and real works
+
+Each endpoint gets its service through `Depends(...)` (e.g. `get_offer_service` in
+`app/api/offers.py`). There, `USE_MOCK_MCP` decides whether the mock or the MCP variant is used.
+Both have the same method, so the rest of the app does not notice the difference.
+A new endpoint follows the same pattern: interface, mock backed by a fixture, MCP service, tests.
+
+### Caches
+
+- Location suggestions: 1 hour (key: lower-cased search text and purpose)
+- `location_selection_id`: 10 minutes (how long it is really valid is unknown)
+- Offers are **not** cached, the server lets them expire quickly.
+
+The cache lives in the memory of one process. If several processes ever had to share it,
+`cache.py` is the place for Redis.
+
+## The Sixt MCP in short
+
+- Call tools with JSON-RPC `tools/call`, with the tool in `params.name` and its parameters in
+  `params.arguments`. The payload is in `result.structuredContent`. Do **not** send the tool name
+  as the RPC `method` (error: `JSON RPC not handled: "SuggestLocations" unsupported`).
+- Booking order: SuggestLocations, SelectLocation, GetOffers, CreateBooking, GetMileagePlans,
+  ConfigureMileagePlan, GetProtectionPackages, ConfigureAddOns, GetAddOns, ConfigureAddOns,
+  ConfigureDriver, GetBookingSummary, ConfirmBooking.
+- Only the part up to GetOffers is implemented. **Nothing gets booked**: `CreateBooking` and
+  everything after it is not wired up yet.
+- Offers and drafts expire quickly (a draft after about 60 minutes).
+
+## Not built yet
+
+Slot machine and rarity, image cache for the AI images, discount, the booking flow
+(CreateBooking to ConfirmBooking) and further pages of GetOffers.
