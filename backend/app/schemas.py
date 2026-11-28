@@ -1,7 +1,11 @@
 """API-Vertrag mit dem Frontend (Pydantic-Modelle)."""
 from __future__ import annotations
 
-from pydantic import BaseModel
+from datetime import date
+
+from pydantic import BaseModel, Field
+
+TIME_PATTERN = r"^([01]\d|2[0-3]):[0-5]\d$"  # HH:MM
 
 
 class Car(BaseModel):
@@ -22,3 +26,62 @@ class Car(BaseModel):
 
 class OffersResponse(BaseModel):
     offers: list[Car]
+
+
+class Location(BaseModel):
+    """Ein Standortvorschlag aus SuggestLocations."""
+
+    location_id: str  # z. B. "BRANCH:11"; wird später für SelectLocation gebraucht
+    title: str
+    type: str  # z. B. "airport"
+    is_branch: bool
+
+
+class LocationsResponse(BaseModel):
+    locations: list[Location]
+
+
+class SpinRequest(BaseModel):
+    """Suchangaben wie bei /api/offers, plus optionaler Seed."""
+
+    pickup_location_id: str = Field(min_length=1, description="location_id aus /api/locations")
+    return_location_id: str | None = Field(None, description="leer = Rückgabe am Abholort")
+    pickup_date: date
+    return_date: date
+    pickup_time: str | None = Field(None, pattern=TIME_PATTERN, description="HH:MM")
+    return_time: str | None = Field(None, pattern=TIME_PATTERN, description="HH:MM")
+    driver_age: int | None = Field(None, ge=18, le=99)
+    seed: int | None = Field(None, ge=0, le=2**32 - 1,
+                             description="nur mit ALLOW_SPIN_SEED=1 erlaubt (Tests, Demo)")
+
+
+class ReelResult(BaseModel):
+    """Ergebnis einer Walze."""
+
+    rarity: str  # "common" | "rare" | "epic"
+    car: Car
+    body: str  # "sedan" | "suv" | "hatchback" | "convertible" | "van"
+    sprite: str  # Pfad auf dem Frontend-Server, z. B. /assets/cars/rarity/car-suv-epic.png
+
+
+class SlotResponse(BaseModel):
+    """Eine Runde mit allen Walzen. Der Server entscheidet, ob man gewonnen hat."""
+
+    reels: list[ReelResult]
+    won: bool  # alle Walzen haben dieselbe Seltenheit
+    prize: ReelResult | None  # bei Sieg eines der drei Autos, sonst null
+    seed: int
+    offer_matrix_id: str  # wird später für CreateBooking gebraucht
+    odds: dict[str, int]  # Wahrscheinlichkeit pro Seltenheit und Walze in Prozent
+    win_chance: float  # nominale Gewinnchance der Runde in Prozent (z. B. 24.4)
+    win_share: dict[str, float]  # Anteil der Gewinne pro Seltenheit in Prozent
+
+
+class SpinResponse(BaseModel):
+    rarity: str  # "common" | "rare" | "epic"
+    car: Car
+    body: str  # "sedan" | "suv" | "hatchback" | "convertible" | "van"
+    sprite: str  # Pfad auf dem Frontend-Server, z. B. /assets/cars/rarity/car-suv-epic.png
+    seed: int  # damit sich ein Spin nachvollziehen lässt
+    offer_matrix_id: str  # wird später für CreateBooking gebraucht
+    odds: dict[str, int]  # Wahrscheinlichkeit pro Seltenheit in Prozent, für die Anzeige

@@ -2,30 +2,35 @@ from __future__ import annotations
 
 from datetime import date
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, Query
 
 from ..config import use_mock_mcp
-from ..schemas import OffersResponse
-from ..services.offers import MockOfferService, OfferService
+from ..mcp.deps import get_client, pool_cache, selection_cache
+from ..schemas import TIME_PATTERN, OffersResponse
+from ..services.offers import McpOfferService, MockOfferService, OfferService, SearchParams
+from .validation import check_period
 
 router = APIRouter(prefix="/api")
 
 
 def get_offer_service() -> OfferService:
-    """Hier später McpOfferService einhängen, wenn USE_MOCK_MCP=0."""
     if use_mock_mcp():
         return MockOfferService()
-    raise HTTPException(status_code=501, detail="Real MCP service not implemented yet")
+    return McpOfferService(get_client(), selection_cache=selection_cache(), pool_cache=pool_cache())
 
 
 @router.get("/offers", response_model=OffersResponse)
 def offers(
-    pickup: str = Query(..., min_length=1, description="Abholort, z. B. 'Munich Flughafen'"),
-    return_location: str = Query(..., min_length=1),
+    pickup_location_id: str = Query(..., min_length=1, description="location_id aus /api/locations"),
+    return_location_id: str | None = Query(None, description="leer = Rückgabe am Abholort"),
     pickup_date: date = Query(...),
     return_date: date = Query(...),
+    pickup_time: str | None = Query(None, pattern=TIME_PATTERN, description="HH:MM"),
+    return_time: str | None = Query(None, pattern=TIME_PATTERN, description="HH:MM"),
+    driver_age: int | None = Query(None, ge=18, le=99),
     service: OfferService = Depends(get_offer_service),
 ) -> OffersResponse:
-    if return_date < pickup_date:
-        raise HTTPException(status_code=422, detail="return_date must not be before pickup_date")
-    return OffersResponse(offers=service.get_offers(pickup, return_location, pickup_date, return_date))
+    check_period(pickup_date, return_date, pickup_time, return_time)
+    search = SearchParams(pickup_location_id, return_location_id, pickup_date, return_date,
+                          pickup_time, return_time, driver_age)
+    return OffersResponse(offers=service.get_offers(search))

@@ -1,0 +1,267 @@
+# SIXTSKIBIDI Backend
+
+FastAPI backend. It fetches locations and offers from the Sixt MCP and exposes them to the
+frontend as a simple JSON API. Without network access or without reaching Sixt it runs in
+**mock mode**, using real, stored responses.
+
+## Running it
+
+First time only (`.venv` is not in the repo):
+
+```bash
+cd backend
+python3 -m venv .venv
+.venv/bin/pip install -r requirements.txt
+```
+
+Start the server:
+
+```bash
+cd backend
+.venv/bin/uvicorn app.main:app --reload                      # mock data (default)
+USE_MOCK_MCP=0 .venv/bin/uvicorn app.main:app --reload       # real Sixt MCP, read-only
+```
+
+- API: <http://localhost:8000>
+- Interactive docs to try the endpoints: <http://localhost:8000/docs>
+- If something already runs on port 8000, `ss -ltnp | grep 8000` shows the process. A stale
+  mock-mode server is a common reason for "I don't get real data".
+
+Tests (run them from `backend/`, where `pytest.ini` lives):
+
+```bash
+.venv/bin/python -m pytest -q
+```
+
+The tests need no network and never call the real MCP.
+
+## Configuration (environment variables)
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `USE_MOCK_MCP` | `1` | `0` = real Sixt MCP, anything else = mock data |
+| `SIXT_MCP_URL` | hackathon stage URL | address of the MCP server |
+| `CORS_ORIGINS` | `http://localhost:5173,http://127.0.0.1:5173` | allowed frontend origins (Vite) |
+| `ALLOW_SPIN_SEED` | off | `1` = clients may send a `seed` to `/api/spin` (tests, deterministic demos) |
+
+The MCP needs no API key. Keys never go into files, only into environment variables.
+
+## Endpoints
+
+### `GET /health`
+
+`{"status": "ok"}`
+
+### `GET /api/locations`
+
+Location search (SuggestLocations). The frontend shows the results and the user picks one.
+
+| Parameter | Required | Meaning |
+|---|---|---|
+| `query` | yes | search text, at least 2 characters, e.g. `Munich` |
+| `purpose` | no | `1` = pickup, `2` = return |
+
+```json
+{"locations": [
+  {"location_id": "BRANCH:11", "title": "München Flughafen", "type": "airport", "is_branch": true}
+]}
+```
+
+### `GET /api/offers`
+
+Offers for a place and a period. `location_id` comes from `/api/locations`.
+
+| Parameter | Required | Meaning |
+|---|---|---|
+| `pickup_location_id` | yes | e.g. `BRANCH:11` |
+| `return_location_id` | no | empty = return at the pickup location |
+| `pickup_date`, `return_date` | yes | `YYYY-MM-DD`, separate, so multi-day rentals work |
+| `pickup_time`, `return_time` | no | `HH:MM` |
+| `driver_age` | no | 18 to 99, can change the price |
+
+```json
+{"offers": [{
+  "offer_id": "MBMR-11-11", "title": "Fiat 500", "group_type": "SEDAN",
+  "transmission": "manual", "passengers": 2, "bags": 2,
+  "price_total": 78.98, "currency": "EUR",
+  "is_electric": false, "is_hybrid": false,
+  "image_url": "https://www.sixt.com/.../fiat-500-hatch-2d-white-2023-JV.png"
+}]}
+```
+
+Only the first page (the 8 cheapest offers) is returned here; `/api/spin` uses a larger pool.
+Prices and cars depend on the date, and they also change between calls: the Sixt offers are live.
+`image_url` is the original Sixt photo, not the stylized AI image.
+
+### `POST /api/spin`
+
+One spin of the slot machine. Takes the same search fields as `/api/offers` as a JSON body and
+draws one car from the offers of that search.
+
+```json
+{"pickup_location_id": "BRANCH:11", "pickup_date": "2026-12-02", "return_date": "2026-12-05"}
+```
+
+Optional body fields: `return_location_id`, `pickup_time`, `return_time`, `driver_age`, and
+`seed` (only if `ALLOW_SPIN_SEED=1`, otherwise `403`).
+
+```json
+{
+  "rarity": "rare",
+  "car": {"offer_id": "UDAC-11-11", "title": "Lucid Air GT/ Touring", "price_total": 209.99, "...": "..."},
+  "body": "sedan",
+  "sprite": "/assets/cars/rarity/car-sedan-rare.png",
+  "seed": 3622792653,
+  "offer_matrix_id": "72765e8f-812d-4dde-b2cc-9dc1ee619041",
+  "odds": {"common": 60, "rare": 30, "epic": 10}
+}
+```
+
+- `sprite` is a path on the **frontend** server (`apps/web/public/assets/cars/rarity/`), not on the backend.
+- `offer_matrix_id` and `car.offer_id` are what `CreateBooking` will need later.
+- `odds` is the chance per spin in percent, handy for an odds table in the UI.
+- The first spin of a search takes about 2 s (it fetches the offer pool from Sixt). Further spins
+  of the same search come from the cache (about 0.2 s), so a respin is just another `POST`.
+- The server rolls the seed itself and returns it, so a spin can be reproduced.
+
+**How the draw works** (all in `app/game/`, deterministic and seeded, no LLM involved):
+
+1. *Pool:* 5 pages of `GetOffers` (start, quarter, middle, three quarters, end). The pages are sorted
+   by price, so the pool covers cheap to expensive cars.
+2. *Tiers by price rank:* cheapest 50 % = `common`, next 30 % = `rare`, most expensive 20 % = `epic`.
+   Cars with the same price always share a tier. Tiers adapt to every location automatically.
+3. *Draw:* roll the rarity (60 % common, 30 % rare, 10 % epic), then a random car of that tier.
+4. *Sprite:* `group_type` is mapped to one of 5 bodies (`app/game/bodies.py`), the sprite is
+   `car-{body}-{rarity}.png`.
+
+Constants to tune: `WEIGHTS` and `TIER_PERCENT` in `app/game/rarity.py`.
+
+### `POST /api/slot`
+
+One round of the slot machine with **three reels**. Same request body as `/api/spin`. The server
+decides the verdict, the frontend only animates it.
+
+```json
+{
+  "reels": [
+    {"rarity": "common", "car": {"title": "Seat Ibiza", "...": "..."}, "body": "sedan",
+     "sprite": "/assets/cars/rarity/car-sedan-common.png"},
+    {"rarity": "common", "car": {"...": "..."}, "body": "suv", "sprite": "/assets/cars/rarity/car-suv-common.png"},
+    {"rarity": "rare", "car": {"...": "..."}, "body": "sedan", "sprite": "/assets/cars/rarity/car-sedan-rare.png"}
+  ],
+  "won": false,
+  "prize": null,
+  "seed": 3622792653,
+  "offer_matrix_id": "72765e8f-812d-4dde-b2cc-9dc1ee619041",
+  "odds": {"common": 60, "rare": 30, "epic": 10},
+  "win_chance": 24.4,
+  "win_share": {"common": 88.5, "rare": 11.1, "epic": 0.4}
+}
+```
+
+- **Each reel is its own spin** (rarity first, then a car of that tier). The three cars are
+  different (drawn without replacement), unless the pool has fewer than three cars.
+- **You win if all three reels have the same rarity.** Then `prize` is one of the three cars,
+  picked at random; otherwise `prize` is `null`. The body type does not have to match.
+- `win_chance` and `win_share` are computed from the weights, so they stay correct if the weights
+  change: with 60/30/10 you win about 24 % of the rounds, and 88.5 % of the wins are `common` cars
+  ("Sixt wins most of the time"). They ignore side effects of very small pools.
+- `offer_matrix_id` and `prize.car.offer_id` are what `CreateBooking` will need later.
+
+`/api/spin` (a single reel) is still available.
+
+### Errors
+
+| Status | Meaning |
+|---|---|
+| `403` | `/api/spin`, `/api/slot`: a `seed` was sent but `ALLOW_SPIN_SEED` is not set |
+| `404` | `/api/spin`, `/api/slot`: Sixt has no offers for this search |
+| `422` | invalid input: wrong format, return before pickup, unknown location id, or a location that is not a branch |
+| `502` | the Sixt MCP reports an error or cannot be reached (`detail` gives the reason) |
+
+In mock mode `/api/offers` always returns the same Munich offers, whichever id you pass.
+
+## Using it from the frontend
+
+The server allows requests from the Vite dev server (`http://localhost:5173`), so the frontend can
+call it directly, no proxy needed:
+
+```js
+const API = 'http://localhost:8000'
+
+async function spin(search) {
+  const res = await fetch(`${API}/api/spin`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(search),   // { pickup_location_id, pickup_date, return_date, ... }
+  })
+  if (!res.ok) throw new Error(await errorMessage(res))
+  return res.json()                 // { rarity, car, body, sprite, seed, offer_matrix_id, odds }
+}
+
+async function errorMessage(res) {
+  const { detail } = await res.json()
+  // Our own errors have a string `detail`. FastAPI's validation errors (422 for a malformed
+  // request) have a list of objects, each with a `msg`.
+  return typeof detail === 'string' ? detail : detail.map((d) => d.msg).join(', ')
+}
+```
+
+- `spin.sprite` can go straight into `<img src={spin.sprite} />`. It is served by the Vite dev
+  server from `apps/web/public/`, not by the backend.
+- `car.image_url` is Sixt's own photo, hosted on sixt.com.
+- Dates are `YYYY-MM-DD`, times `HH:MM`. Locations come from `/api/locations`: show the
+  suggestions, let the user pick one and send its `location_id`.
+- Without the backend running, calls fail with a network error. Mock mode (the default) needs no
+  Sixt access.
+
+## Structure
+
+```
+backend/
+  app/
+    main.py            app, CORS, error handling (McpError -> 502, InvalidLocation -> 422)
+    config.py          settings from environment variables
+    schemas.py         API models (the contract with the frontend): Car, Location, ...
+    cache.py           TTLCache (in-memory cache whose entries expire after a while)
+    api/               endpoints (health, locations, offers)
+    services/          business logic: one interface each, with a mock and an MCP variant
+    mcp/
+      client.py        McpClient: calls MCP tools via `tools/call`
+      deps.py          shared client and caches
+  tests/               pytest; tests/fixtures/ holds real MCP responses
+```
+
+### How switching between mock and real works
+
+Each endpoint gets its service through `Depends(...)` (e.g. `get_offer_service` in
+`app/api/offers.py`). There, `USE_MOCK_MCP` decides whether the mock or the MCP variant is used.
+Both have the same method, so the rest of the app does not notice the difference.
+A new endpoint follows the same pattern: interface, mock backed by a fixture, MCP service, tests.
+
+### Caches
+
+- Location suggestions: 1 hour (key: lower-cased search text and purpose)
+- `location_selection_id`: 10 minutes (how long it is really valid is unknown)
+- Offers are **not** cached, the server lets them expire quickly.
+
+The cache lives in the memory of one process. If several processes ever had to share it,
+`cache.py` is the place for Redis.
+
+## The Sixt MCP in short
+
+- Call tools with JSON-RPC `tools/call`, with the tool in `params.name` and its parameters in
+  `params.arguments`. The payload is in `result.structuredContent`. Do **not** send the tool name
+  as the RPC `method` (error: `JSON RPC not handled: "SuggestLocations" unsupported`).
+- Booking order: SuggestLocations, SelectLocation, GetOffers, CreateBooking, GetMileagePlans,
+  ConfigureMileagePlan, GetProtectionPackages, ConfigureAddOns, GetAddOns, ConfigureAddOns,
+  ConfigureDriver, GetBookingSummary, ConfirmBooking.
+- Only the part up to GetOffers is implemented. **Nothing gets booked**: `CreateBooking` and
+  everything after it is not wired up yet.
+- Offers and drafts expire quickly (a draft after about 60 minutes).
+
+## Not built yet
+
+Respin currency (balance lives in the frontend for now), discount, and the booking flow
+(CreateBooking to ConfirmBooking). An image cache for AI images is probably not needed: the
+frontend ships its own rarity sprites.
