@@ -260,3 +260,65 @@ class Reservation(BaseModel):
     reservation_number: str
     total_price: float
     currency: str
+
+
+# --- My Garage: Reservierung nachschlagen und stornieren -------------------------------------------
+
+class ReservationLookup(BaseModel):
+    """Sixt verlangt Reservierungsnummer, Nachname und E-Mail genau wie auf der Reservierung.
+    Als POST-Body und nicht in der URL, damit Name und E-Mail nicht in Server-Logs landen."""
+
+    reservation_number: str = Field(min_length=1)
+    last_name: str = Field(min_length=1)
+    email: str
+
+    @field_validator("email")
+    @classmethod
+    def _email(cls, value: str) -> str:
+        if not re.match(EMAIL_PATTERN, value.strip()):
+            raise ValueError("must be a valid email address, e.g. max@example.com")
+        return value.strip()
+
+
+class ReservationDetails(BaseModel):
+    reservation_number: str
+    status: str  # "confirmed" | "cancelled" | sonst der Text von Sixt
+    vehicle: BookingVehicle | None = None
+    pickup: Stop
+    dropoff: Stop
+    driver: DriverInfo | None = None
+    total_price: float | None = None
+    currency: str | None = None
+
+
+class CancelCost(BaseModel):
+    amount: float
+    currency: str
+
+
+class CancelPreview(BaseModel):
+    """Was Sixt zum Stornieren sagt (noch nichts storniert)."""
+
+    reservation_number: str
+    can_cancel: bool | None  # None: Sixt hat es nicht gesagt
+    cancellation_cost: CancelCost | None  # None: Sixt nennt keine Kosten
+    reason: str | None = None
+
+
+class CancelRequest(ReservationLookup):
+    confirmed: bool = Field(description="muss true sein: nur nach ausdrücklichem Ja zu den Kosten")
+    agreed_amount: float = Field(ge=0, description="die Kosten aus cancel-preview, denen der Nutzer zugestimmt hat")
+    agreed_currency: str = Field(min_length=3, max_length=3)
+
+    @field_validator("confirmed")
+    @classmethod
+    def _must_be_true(cls, value: bool) -> bool:
+        if value is not True:
+            raise ValueError("confirmed must be true")
+        return value
+
+
+class CancelResult(BaseModel):
+    reservation_number: str
+    cancelled: bool
+    cancellation_cost: CancelCost | None = None

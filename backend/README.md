@@ -239,6 +239,33 @@ other stations may require one stored in the Sixt profile, which we do not have.
 Typical frontend flow: `POST /api/bookings`, then the steps in order (the user may skip protection
 and extras), then `GET summary`, then `POST confirm` after an explicit "yes".
 
+### My Garage: `/api/reservations/...`
+
+Look up and cancel a reservation. Sixt needs **reservation number, last name and email exactly as on the
+reservation**, there is no list of "my" reservations. Everything is a `POST` with a JSON body so that name and
+email never end up in a URL (and in server logs). Body of all three: `{reservation_number, last_name, email}`.
+
+| Endpoint | Extra body fields | Result |
+|---|---|---|
+| `POST /api/reservations/lookup` | | `status` (`confirmed`/`cancelled`), vehicle, pickup/dropoff, driver, total |
+| `POST /api/reservations/cancel-preview` | | `can_cancel`, `cancellation_cost {amount, currency}`, `reason`. Cancels nothing. |
+| `POST /api/reservations/cancel` | `confirmed: true`, `agreed_amount`, `agreed_currency` | `cancelled: true`. **Final.** |
+
+Cancelling is two steps, like confirming a booking: show the cost from `cancel-preview`, and only after an
+explicit "yes" send `cancel` with exactly that amount. If the cost changed in the meantime the answer is `409`
+with the current `cancellation_cost`.
+
+- `404`: no reservation for these details. The message does not say whether number, name or email was wrong.
+  With real Sixt it also says to wait a minute: a reservation confirmed moments ago can take up to a minute to appear.
+- `409`: already cancelled, cannot be cancelled, or the cost changed.
+- **Real cancelling is switched off by default** (`403`), with the same switch as confirming:
+  `ALLOW_REAL_BOOKING=1`. Before the final call the service looks the reservation up and asks for the cost again.
+- **Mock:** works on the reservations that the mock booking flow confirmed. Cancelling is free when pickup is at
+  least 2 days away, otherwise 20 % of the total.
+- **Not verified against real data:** we never saw a real reservation, so the shape of Sixt's `GetBooking` and
+  `CancelBooking` answers is an assumption (read tolerantly in `booking_map.normalize_reservation`). After the first
+  real reservation, store its answers as fixtures and tighten the tests.
+
 ### Errors
 
 | Status | Meaning |

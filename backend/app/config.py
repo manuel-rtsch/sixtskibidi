@@ -21,6 +21,36 @@ def allow_real_booking() -> bool:
     return os.environ.get("ALLOW_REAL_BOOKING") == "1"
 
 
+# --- LLM (OpenAI-kompatibles Gateway). Der Key kommt nur aus der Umgebung, nie aus einer Datei. ---
+
+DEFAULT_LLM_BASE_URL = "https://llm.orange.sixt.com/v1"
+
+
+def llm_provider() -> str:
+    """`mock` (Standard: keine KI, Regel-Auswertung) oder `gateway` (echtes Modell über das Sixt-Gateway)."""
+    return os.environ.get("LLM_PROVIDER", "mock").strip().lower()
+
+
+def llm_api_key() -> str | None:
+    for name in ("SIXT_LLM_API_KEY", "SIXT_IMAGE_API_KEY", "SIXT_IMAGE_KEY", "LLM_API_KEY"):
+        if os.environ.get(name):
+            return os.environ[name]
+    return None
+
+
+def llm_model() -> str | None:
+    return os.environ.get("LLM_MODEL") or None
+
+
+def llm_base_url() -> str:
+    return os.environ.get("LLM_BASE_URL", DEFAULT_LLM_BASE_URL).rstrip("/")
+
+
+def llm_json_mode() -> bool:
+    """`response_format: json_object` mitschicken. Nicht jedes Modell versteht es, deshalb aus per Standard."""
+    return os.environ.get("LLM_JSON_MODE") == "1"
+
+
 DEFAULT_MCP_URL = "https://hackatum26-mcp-stage.goorange.sixt.com/customer/mcp"
 
 

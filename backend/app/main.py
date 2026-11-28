@@ -2,13 +2,14 @@ from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
-from .api import bookings, health, locations, offers, spin
+from .api import bookings, health, locations, offers, reservations, spin
 from .config import cors_origins
 from .logging_setup import setup_logging
 from .mcp.client import McpError
 from .services.bookings import (AlreadyConfirmed, BookingDisabled, BookingNotFound, BookingNotReady,
                                 InvalidChoice, PriceChanged)
 from .services.offers import InvalidLocation
+from .services.reservations import CancellationCostChanged, CancellationNotPossible, ReservationNotFound
 
 
 def create_app() -> FastAPI:
@@ -57,11 +58,25 @@ def create_app() -> FastAPI:
         return JSONResponse(status_code=409, content={
             "detail": str(exc), "total_price": exc.total_price, "currency": exc.currency})
 
+    # My Garage
+    @app.exception_handler(ReservationNotFound)
+    async def reservation_not_found_handler(request: Request, exc: ReservationNotFound) -> JSONResponse:
+        return JSONResponse(status_code=404, content={"detail": str(exc)})
+
+    @app.exception_handler(CancellationNotPossible)
+    async def cancellation_not_possible_handler(request: Request, exc: CancellationNotPossible) -> JSONResponse:
+        return JSONResponse(status_code=409, content={"detail": str(exc)})
+
+    @app.exception_handler(CancellationCostChanged)
+    async def cancellation_cost_changed_handler(request: Request, exc: CancellationCostChanged) -> JSONResponse:
+        return JSONResponse(status_code=409, content={"detail": str(exc), "cancellation_cost": exc.cost.model_dump()})
+
     app.include_router(health.router)
     app.include_router(locations.router)
     app.include_router(offers.router)
     app.include_router(spin.router)
     app.include_router(bookings.router)
+    app.include_router(reservations.router)
     return app
 
 

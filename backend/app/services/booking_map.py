@@ -10,9 +10,10 @@ import datetime as dt
 import re
 from typing import Any
 
-from ..schemas_booking import (AddOn, BookingSummary, BookingVehicle, DriverInfo, MileagePlan,
-                               PriceLine, PriceSection, PriceTag, ProtectionPackage, Stop,
-                               SummaryItem, Term, Totals)
+from ..mcp.client import McpError
+from ..schemas_booking import (AddOn, BookingSummary, BookingVehicle, CancelCost, CancelPreview,
+                               DriverInfo, MileagePlan, PriceLine, PriceSection, PriceTag,
+                               ProtectionPackage, ReservationDetails, Stop, SummaryItem, Term, Totals)
 
 # Der Server nennt zwei Fahrerfelder in missing_driver_fields anders als ConfigureDriver sie annimmt.
 _DRIVER_FIELD_NAMES = {"phone": "phone_number", "birthdate": "date_of_birth"}
@@ -97,6 +98,78 @@ def _stop(location: str | None, at: str | None) -> Stop:
         return Stop(location=location)
     moment = dt.datetime.fromisoformat(at)  # "2026-12-02 10:00:00"
     return Stop(location=location, date=moment.date(), time=moment.strftime("%H:%M"))
+
+
+# --- My Garage -------------------------------------------------------------------------------------
+# ACHTUNG: Von GetBooking und CancelBooking haben wir nie eine echte Antwort gesehen (dafür bräuchte es eine
+# echte Reservierung). Die Feldnamen sind aus den Tool-Beschreibungen und den verwandten Antworten
+# (GetBookingSummary) abgeleitet. Deshalb wird hier tolerant gelesen: mehrere mögliche Namen, fehlende
+# Felder bleiben leer. Sobald eine echte Antwort vorliegt, gehört sie als Fixture in die Tests.
+
+def _first(raw: dict[str, Any], *keys: str) -> Any:
+    return next((raw[key] for key in keys if raw.get(key) not in (None, "")), None)
+
+
+def _amount(value: Any) -> tuple[float | None, str | None]:
+    """Betrag und Währung aus einer Zahl, einem Text ("25.00 EUR") oder einem Objekt ({amount, currency})."""
+    if isinstance(value, bool) or value is None:
+        return None, None
+    if isinstance(value, (int, float)):
+        return float(value), None
+    if isinstance(value, str):
+        try:
+            return parse_money(value)
+        except ValueError:
+            return None, None
+    if isinstance(value, dict):
+        amount = _first(value, "amount", "value")
+        currency = _first(value, "currency", "currency_code")
+        try:
+            return (float(amount) if amount is not None else None), currency
+        except (TypeError, ValueError):
+            return None, None
+    return None, None
+
+
+def _safe_stop(location: str | None, at: str | None) -> Stop:
+    try:
+        return _stop(location, at)
+    except ValueError:  # unbekanntes Datumsformat
+        return Stop(location=location)
+
+
+def normalize_reservation(raw: dict[str, Any], fallback_number: str) -> ReservationDetails:
+    try:
+        vehicle = normalize_vehicle(raw["vehicle"])
+    except (KeyError, TypeError):
+        vehicle = None
+    driver = raw.get("driver")
+    total, currency = _amount(raw.get("total_price"))
+    return ReservationDetails(
+        reservation_number=str(_first(raw, "reservation_id", "reservation_number", "reservation_no") or fallback_number),
+        status=str(_first(raw, "status", "state") or "unknown").lower(),
+        vehicle=vehicle,
+        pickup=_safe_stop(raw.get("pickup_location"), raw.get("pickup_at")),
+        dropoff=_safe_stop(raw.get("return_location"), raw.get("return_at")),
+        driver=DriverInfo(**{k: driver.get(k) for k in DriverInfo.model_fields}) if isinstance(driver, dict) and driver else None,
+        total_price=total,
+        currency=currency or raw.get("currency"),
+    )
+
+
+def normalize_cancel_preview(raw: dict[str, Any], reservation_number: str) -> CancelPreview:
+    can_cancel = next((raw[key] for key in ("can_cancel", "cancellable", "is_cancellable", "cancelable")
+                       if isinstance(raw.get(key), bool)), None)
+    amount, currency = _amount(raw.get("cancellation_cost"))
+    cost = None
+    if amount is not None:
+        currency = currency or _first(raw, "cancellation_currency", "currency")
+        if not currency:
+            # Ohne Währung ließe sich dem Betrag nicht sicher zustimmen (CancelBooking verlangt agreed_currency).
+            raise McpError(f"CancelBooking returned a cancellation cost without currency: {str(raw)[:200]}")
+        cost = CancelCost(amount=amount, currency=str(currency).upper())
+    return CancelPreview(reservation_number=reservation_number, can_cancel=can_cancel, cancellation_cost=cost,
+                         reason=_first(raw, "reason", "message", "status_message"))
 
 
 def normalize_summary(raw: dict[str, Any]) -> BookingSummary:

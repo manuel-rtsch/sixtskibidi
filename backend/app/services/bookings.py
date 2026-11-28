@@ -148,6 +148,7 @@ class _Draft:
     addons: dict[str, int] = field(default_factory=dict)
     driver: DriverDetails | None = None
     reservation: Reservation | None = None
+    cancelled: bool = False
 
 
 def _find_car(offer_id: str) -> Car | None:
@@ -184,6 +185,11 @@ class MockBookingService:
         self._drafts: dict[str, _Draft] = {}
 
     # --- Hilfen ---
+
+    def find_by_reservation(self, reservation_number: str) -> _Draft | None:
+        """Der bestätigte Entwurf zu einer Reservierungsnummer (für My Garage)."""
+        return next((d for d in self._drafts.values()
+                     if d.reservation and d.reservation.reservation_number == reservation_number), None)
 
     def _draft(self, booking_id: str, *, editable: bool = True) -> _Draft:
         draft = self._drafts.get(booking_id)
