@@ -102,3 +102,19 @@ SPIN_HEADER_V2_PROMPT = (
     "Keep the letters crisp and spelled exactly SIXT / SKIBIDI with a capital I. No other text, no watermark, "
     "keep it full-bleed with no border."
 )
+
+
+# Page backdrop continuing the bottom edge of spin-header-v2.png (edit endpoint).
+SPIN_BACKDROP_PROMPT = (
+    "This image is the bottom strip of a vibrant festive banner (deep navy with magenta, electric blue and orange glows) "
+    "at the very top of a tall portrait canvas; the rest of the canvas is flat navy placeholder. "
+    "Continue the artwork seamlessly DOWNWARD from the exact bottom edge of that strip, filling the entire canvas: "
+    "the glows and colours at the strip's bottom edge flow outward and smoothly diffuse into large soft, heavily blurred "
+    "gradient blobs of magenta, electric blue, violet and a little warm orange, over a deep navy background, "
+    "gradually darkening to solid deep navy #0f1138 at the very bottom. Pure smooth out-of-focus colour gradients only: "
+    "no objects, no cars, no text, no shapes, no hard edges, no lines, no confetti, no border. "
+    "Do not change the strip at the top; the first rows below it must continue its colours with no visible seam."
+)
+
+# Continuation strip source: bottom-edge generator reads this header file.
+SPIN_BACKDROP_SOURCE = "spin-header-v2.png"

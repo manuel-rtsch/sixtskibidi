@@ -17,7 +17,7 @@ export default function SpinHeader() {
 
   return (
     <header className="spin-header">
-      <img className="spin-header__art" src="/assets/game/spin-header-soft.png" alt="SIXTSKIBIDI" width="1536" height="1024" />
+      <img className="spin-header__art" src="/assets/game/spin-header-v2.png" alt="SIXTSKIBIDI" width="1536" height="1024" />
       <span className="spin-header__tag">Limitless fun!</span>
       <div className="spin-header__timer">
         <time aria-label="Time left" dateTime={`PT${remaining}S`}>{format(remaining)}</time>
