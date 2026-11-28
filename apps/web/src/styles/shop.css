@@ -1,0 +1,83 @@
+/* Shared building blocks of the Cars page and the checkout: panels, form fields, buttons, notices.
+   Colours and spacing come from tokens.css, the look follows the top bar and the bottom nav
+   (navy panels, gold borders, orange/yellow gradients). */
+
+.panel {
+  padding: 14px;
+  border: 2px solid var(--gold);
+  border-radius: 16px;
+  background: #15184bee;
+  box-shadow: 0 3px 0 #11133d;
+}
+
+.field {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  flex: 1;
+}
+.field > span { font-size: 12px; font-weight: 800; text-transform: uppercase; color: var(--yellow); }
+.field input,
+.field select {
+  width: 100%;
+  min-width: 0;
+  padding: 10px 12px;
+  border: 2px solid #3b3f9a;
+  border-radius: 10px;
+  background: #0b0d30;
+  color: var(--text);
+  font: inherit;
+  font-size: 16px; /* 16px keeps phones from zooming into the field */
+}
+.field input:focus,
+.field select:focus { outline: 3px solid var(--yellow); outline-offset: 1px; }
+.field input::placeholder { color: #8d90cf; }
+
+.check {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 14px;
+  line-height: 1.35;
+}
+.check input { flex: none; width: 20px; height: 20px; margin: 1px 0 0; accent-color: var(--orange); }
+
+.btn {
+  padding: 12px 18px;
+  border: 0;
+  border-radius: 12px;
+  font-weight: 900;
+  font-size: 16px;
+  color: #fff;
+  text-shadow: 0 1px 2px #17113f99;
+}
+.btn--primary {
+  background: linear-gradient(160deg, #ffe34c 0%, #ffad1c 48%, #f05a35 100%);
+  box-shadow: inset 0 2px #ffffff66, inset 0 -8px 12px #17113f22, 0 3px 0 #11133d;
+}
+.btn--primary:hover:not(:disabled) { filter: brightness(1.08); }
+.btn--ghost { background: #24206b; border: 2px solid #3b3f9a; }
+.btn--wide { width: 100%; }
+.btn:disabled { opacity: 0.55; filter: grayscale(0.4); }
+
+.link {
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  color: var(--yellow);
+  font-weight: 800;
+  text-decoration: underline;
+}
+
+.notice {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #24206b;
+  font-weight: 700;
+  font-size: 14px;
+}
+.notice--error { background: #5a1a2e; border: 2px solid var(--red); }
+
+.fineprint { font-size: 12px; opacity: 0.7; line-height: 1.4; }

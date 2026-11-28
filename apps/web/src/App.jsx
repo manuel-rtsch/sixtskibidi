@@ -6,24 +6,37 @@ import Home from './components/Home.jsx'
 import SpinHeader from './components/SpinHeader.jsx'
 import LuckySpin from './components/LuckySpin.jsx'
 import BattlePass from './components/BattlePass.jsx'
+import Cars from './components/Cars.jsx'
+import Checkout from './components/Checkout.jsx'
 import ComingSoon from './components/ComingSoon.jsx'
+
+const BUILT_TABS = ['home', 'cars', 'spin', 'pass']
 
 export default function App() {
   const [activeId, setActiveId] = useState(new URLSearchParams(location.search).get('tab') || 'home')
+  // The car the player is booking right now: { offer, offerMatrixId, search }. It replaces the tab content.
+  const [checkout, setCheckout] = useState(null)
   const tab = TABS.find((t) => t.id === activeId)
+
+  const go = (id) => {
+    setCheckout(null)
+    setActiveId(id)
+  }
 
   return (
     <div className="app-shell">
       <div className="app-bg" aria-hidden="true"><div className="app-bg__blur" /></div>
-      <TopBar onHome={() => setActiveId('home')} onGarage={() => setActiveId('garage')} />
+      <TopBar onHome={() => go('home')} onGarage={() => go('garage')} />
       <SpinHeader />
       <main className="app-main">
-        {activeId === 'home' && <Home />}
-        {activeId === 'spin' && <LuckySpin />}
-        {activeId === 'pass' && <BattlePass />}
-        {!['home', 'spin', 'pass'].includes(activeId) && <ComingSoon tab={tab} />}
+        {checkout && <Checkout {...checkout} onClose={() => setCheckout(null)} />}
+        {!checkout && activeId === 'home' && <Home />}
+        {!checkout && activeId === 'cars' && <Cars onBook={setCheckout} />}
+        {!checkout && activeId === 'spin' && <LuckySpin />}
+        {!checkout && activeId === 'pass' && <BattlePass />}
+        {!checkout && !BUILT_TABS.includes(activeId) && <ComingSoon tab={tab} />}
       </main>
-      <BottomNav tabs={TABS} activeId={activeId} onSelect={setActiveId} />
+      <BottomNav tabs={TABS} activeId={activeId} onSelect={go} />
     </div>
   )
 }

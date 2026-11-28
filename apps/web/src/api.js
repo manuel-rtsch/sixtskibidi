@@ -29,13 +29,93 @@ export async function playSlot(search) {
 
 async function errorMessage(res) {
   try {
-    const { detail } = await res.json()
     // Our own errors have a string `detail`. FastAPI's validation errors (422 for a malformed
-    // request) have a list of objects, each with a `msg`.
-    if (typeof detail === 'string') return detail
-    if (Array.isArray(detail)) return detail.map((d) => d.msg).join(', ')
+    // request) have a list of objects, one per field.
+    return messageFrom(await res.json(), res.status)
   } catch {
-    // body was not JSON, fall through
+    return `Server error (${res.status})` // body was not JSON
   }
-  return `Server error (${res.status})`
 }
+
+// ---------------------------------------------------------------------------------------------
+// Cars page and booking flow (see backend/README.md, "Booking flow").
+// ---------------------------------------------------------------------------------------------
+
+/** An error from the backend. `status` is the HTTP status, `body` the parsed JSON (e.g. the new
+ *  `total_price` after a 409 "price changed"). `message` is safe to show to the player. */
+export class ApiError extends Error {
+  constructor(message, { status = 0, body = null } = {}) {
+    super(message)
+    this.name = 'ApiError'
+    this.status = status
+    this.body = body
+  }
+}
+
+function messageFrom(payload, status) {
+  const detail = payload?.detail
+  if (typeof detail === 'string') return detail
+  if (Array.isArray(detail)) {
+    // FastAPI validation errors: one object per field, e.g. "phone number: must include the country code".
+    return detail
+      .map((d) => {
+        const field = d.loc?.[d.loc.length - 1]
+        const msg = String(d.msg).replace(/^Value error, /, '')
+        return typeof field === 'string' ? `${field.replace(/_/g, ' ')}: ${msg}` : msg
+      })
+      .join('; ')
+  }
+  return `Server error (${status})`
+}
+
+async function request(method, path, { query, body } = {}) {
+  const url = new URL(`${API_BASE}${path}`)
+  for (const [key, value] of Object.entries(query ?? {})) {
+    // Unset filters are simply not sent (empty text, null, false).
+    if (value !== undefined && value !== null && value !== '' && value !== false) url.searchParams.set(key, value)
+  }
+  let res
+  try {
+    res = await fetch(url, {
+      method,
+      headers: body ? { 'Content-Type': 'application/json' } : undefined,
+      body: body ? JSON.stringify(body) : undefined,
+    })
+  } catch {
+    throw new ApiError('Cannot reach the server. Is the backend running?')
+  }
+  if (!res.ok) {
+    let payload = null
+    try {
+      payload = await res.json()
+    } catch {
+      // not JSON, the generic message below is used
+    }
+    throw new ApiError(messageFrom(payload, res.status), { status: res.status, body: payload })
+  }
+  return res.json()
+}
+
+/** Location suggestions for a search text (at least 2 characters). */
+export const fetchLocations = (query) => request('GET', '/api/locations', { query: { query } })
+
+/** One page of offers (8, cheapest first). Pass `page` and `offer_matrix_id` for the next pages. */
+export const fetchOffers = (params) => request('GET', '/api/offers', { query: params })
+
+const booking = (id, path) => `/api/bookings/${encodeURIComponent(id)}/${path}`
+
+export const createBooking = (offerMatrixId, offerId, search) =>
+  request('POST', '/api/bookings', { body: { offer_matrix_id: offerMatrixId, offer_id: offerId, search } })
+export const getMileagePlans = (id) => request('GET', booking(id, 'mileage-plans'))
+export const chooseMileage = (id, planNumber) => request('PUT', booking(id, 'mileage-plan'), { body: { plan_number: planNumber } })
+export const getProtection = (id) => request('GET', booking(id, 'protection'))
+export const chooseProtection = (id, packageId) => request('PUT', booking(id, 'protection'), { body: { package_id: packageId } })
+export const getAddons = (id) => request('GET', booking(id, 'addons'))
+export const chooseAddons = (id, items) => request('PUT', booking(id, 'addons'), { body: { items } })
+export const setDriver = (id, driver) => request('PUT', booking(id, 'driver'), { body: driver })
+export const getSummary = (id) => request('GET', booking(id, 'summary'))
+/** Final. Only call after the player said yes to the summary they saw (`agreedTotalPrice`). */
+export const confirmBooking = (id, agreedTotalPrice, consentIds) =>
+  request('POST', booking(id, 'confirm'), {
+    body: { confirmed: true, agreed_total_price: agreedTotalPrice, consent_ids: consentIds },
+  })
