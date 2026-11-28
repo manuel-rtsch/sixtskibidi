@@ -4,17 +4,7 @@
   flex-direction: column;
   align-items: center;
   gap: 12px;
-}
-/* warm glow carrying the header colours down behind the machine */
-.spin::before {
-  content: '';
-  position: absolute;
-  inset: 40% -16px 0;
-  z-index: -1;
-  background:
-    radial-gradient(ellipse 80% 45% at 50% 30%, #ff500055, transparent 70%),
-    radial-gradient(ellipse 60% 40% at 50% 85%, #8b4dff44, transparent 70%);
-  pointer-events: none;
+  height: 100%;
 }
 
 /* ---------- Free-spin ribbon (sits under the header) ---------- */
@@ -37,6 +27,18 @@
 .free-spin strong { font-size: 32px; font-weight: 900; }
 .free-spin span { font-size: 17px; font-weight: 900; }
 
+/* Fills the height left on screen; the machine scales to fit (frame 2/3 of width + 19% overhang). */
+.machine-fit {
+  --w: min(100cqw, calc(100cqh / 0.857));
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  container-type: size;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+}
+
 /* ---------- Slot machine ----------
    The frame art (1536x1024) has a transparent window whose bounds are written
    by the pipeline to slot-machine-frame.window.json. The reels sit behind the
@@ -47,11 +49,10 @@
   --win-width: 65.76%;
   --win-height: 35.45%;
   position: relative;
-  width: 100%;
+  width: var(--w);
   aspect-ratio: 3 / 2;
-  margin-top: 8px;
-  /* room for the spin button overhanging the frame bottom (% = of container width) */
-  margin-bottom: 17%;
+  /* room for the spin button overhanging the frame bottom */
+  margin-bottom: calc(var(--w) * 0.19);
   container-type: inline-size;
   filter: drop-shadow(0 10px 18px #ff500044);
 }
@@ -120,7 +121,7 @@
   height: 14.2%;
   display: grid;
   place-items: center;
-  font-size: 5.6cqw;
+  font-size: 4cqw;
   font-weight: 900;
   line-height: 1;
   white-space: nowrap;
@@ -128,6 +129,28 @@
   text-transform: uppercase;
   text-shadow: 0 0.4cqw 0 var(--orange), 0 0.8cqw 0 #0b0d30;
 }
+
+/* Live status text inside the frame's bottom tray */
+.machine__status {
+  position: absolute;
+  z-index: 2;
+  left: 20%;
+  right: 20%;
+  top: 77.5%;
+  height: 11.5%;
+  display: grid;
+  place-items: center;
+  font-size: 3.6cqw;
+  font-weight: 900;
+  line-height: 1;
+  text-align: center;
+  white-space: nowrap;
+  color: var(--yellow);
+  text-transform: uppercase;
+  text-shadow: 0 0.3cqw 0 #0b0d30;
+}
+.machine--spinning .machine__status { animation: status-pulse 0.7s ease-in-out infinite alternate; }
+@keyframes status-pulse { from { opacity: 0.55; } to { opacity: 1; } }
 
 /* Invisible hotspot over the lever painted into the frame art */
 .machine__lever {
@@ -147,8 +170,8 @@
   position: absolute;
   z-index: 2;
   left: 50%;
-  top: 76%;
-  width: 32cqw;
+  top: 90%;
+  width: 34cqw;
   padding: 0;
   border: 0;
   background: none;
@@ -157,13 +180,15 @@
   transition: transform 0.15s, filter 0.15s;
 }
 .machine__spin img { width: 100%; height: auto; aspect-ratio: 1; object-fit: contain; }
+.machine__spin:not(:disabled) img { animation: spin-idle 1.6s ease-in-out infinite; }
+@keyframes spin-idle { 50% { transform: scale(1.06); } }
 .machine__spin:not(:disabled):active { transform: translateX(-50%) scale(0.94); }
 .machine__spin:disabled { filter: grayscale(0.6) brightness(0.8) drop-shadow(0 5px 0 #0b0d30); }
 
-.spin__message { min-height: 1.4em; text-align: center; font-weight: 800; color: var(--yellow); }
-
 @media (prefers-reduced-motion: reduce) {
   .reel__strip { transition-duration: 1ms !important; }
+  .machine--spinning .machine__status { animation: none; }
+  .machine__spin img { animation: none !important; }
 }
 
 /* ---------- Header banner with overlays ----------
@@ -171,8 +196,8 @@
 .spin-header {
   position: relative;
   /* bleed to the shell edges and up under the overlay top bar */
-  margin: calc(var(--gutter) * -1) calc(var(--gutter) * -1) 0;
-  aspect-ratio: 3 / 2;
+  margin: 0 0 calc(var(--gutter) * -1);
+  aspect-ratio: 100 / 58;
   align-self: stretch;
   overflow: hidden;
   color: #fff;
@@ -183,8 +208,7 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  -webkit-mask-image: linear-gradient(#000 78%, transparent);
-  mask-image: linear-gradient(#000 78%, transparent);
+  object-position: center bottom;
 }
 
 .spin-header__tag {

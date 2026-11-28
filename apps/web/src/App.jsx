@@ -3,6 +3,7 @@ import { TABS } from './data.js'
 import TopBar from './components/TopBar.jsx'
 import BottomNav from './components/BottomNav.jsx'
 import Home from './components/Home.jsx'
+import SpinHeader from './components/SpinHeader.jsx'
 import LuckySpin from './components/LuckySpin.jsx'
 import BattlePass from './components/BattlePass.jsx'
 import ComingSoon from './components/ComingSoon.jsx'
@@ -13,7 +14,9 @@ export default function App() {
 
   return (
     <div className="app-shell">
-      <TopBar overlay={activeId === 'spin'} onHome={() => setActiveId('home')} onGarage={() => setActiveId('garage')} />
+      <div className="app-bg" aria-hidden="true"><div className="app-bg__blur" /></div>
+      <TopBar onHome={() => setActiveId('home')} onGarage={() => setActiveId('garage')} />
+      <SpinHeader />
       <main className="app-main">
         {activeId === 'home' && <Home />}
         {activeId === 'spin' && <LuckySpin />}

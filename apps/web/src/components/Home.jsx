@@ -6,7 +6,6 @@ const PROMOS = [
 export default function Home() {
   return (
     <section className="home">
-      <img className="home__banner" src="/assets/sixtskibidi-banner.png" alt="SIXTSKIBIDI" width="1536" height="1024" />
       <div className="home__promos">
         {PROMOS.map((p) => (
           <button key={p.title} type="button" className={`promo promo--${p.variant}`}>

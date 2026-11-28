@@ -3,15 +3,39 @@
   display: flex;
   flex-direction: column;
   width: min(100%, var(--shell-width));
-  min-height: 100dvh;
+  height: 100dvh;
+  overflow: hidden;
   margin: 0 auto;
   background:
     radial-gradient(circle at 85% 0%, #3b287e 0, transparent 35%),
     linear-gradient(155deg, #171b57, var(--navy-900));
 }
 
+.app-shell > * { position: relative; z-index: 1; }
+
+/* Page background: generated backdrop whose first rows are the bottom strip of the
+   header art (identical), then free colour gradients down to the page bottom.
+   It is anchored so that strip overlaps the header's bottom edge exactly. */
+.app-shell > .app-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  container-type: inline-size;
+  background: var(--navy-900);
+}
+.app-bg__blur {
+  position: absolute;
+  inset: 0;
+  /* header height 58cqw minus the 15.625cqw strip shared with the backdrop */
+  background: url('/assets/game/spin-backdrop.png') center 42.4cqw / 100% auto no-repeat;
+}
+
 .app-main {
   flex: 1;
+  min-height: 0;
+  overflow-y: auto;
   padding: var(--gutter) var(--gutter) calc(var(--nav-height) + var(--gutter));
 }
 

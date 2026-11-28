@@ -1,7 +1,7 @@
 export const TABS = [
-  { id: 'home', label: 'Home', icon: '/assets/nav/home-lock.png', color: 'pink' },
   { id: 'cars', label: 'Cars', icon: '/assets/nav/cars-sportscar.png', color: 'orange' },
   { id: 'spin', label: 'Lucky Spin', icon: '/assets/nav/lucky-spin.png', color: 'purple' },
+  { id: 'home', label: 'Home', icon: '/assets/nav/home-lock.png', color: 'pink' },
   { id: 'pass', label: 'Battle Pass', icon: '/assets/nav/battle-pass.png', color: 'blue' },
   { id: 'garage', label: 'My Garage', icon: '/assets/nav/my-garage.png', color: 'red' },
 ]

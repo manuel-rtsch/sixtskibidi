@@ -1,6 +1,6 @@
-export default function TopBar({ onHome, onGarage, overlay = false }) {
+export default function TopBar({ onHome, onGarage }) {
   return (
-    <header className={`top-bar${overlay ? ' top-bar--overlay' : ''}`}>
+    <header className={'top-bar top-bar--overlay'}>
       <div className="brand">
         <button type="button" className="avatar" onClick={onGarage} aria-label="Open garage">
           <img src="/assets/game/steering-wheel.png" alt="" width="36" height="36" />
