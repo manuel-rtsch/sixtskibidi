@@ -58,6 +58,15 @@ def test_the_request_has_the_openai_shape_and_only_the_necessary_fields():
     # kein temperature/max_tokens: manche Modelle lehnen sie ab
 
 
+def test_temperature_is_only_sent_when_set():
+    client, seen = make(lambda r: answer("{}"))
+    client.complete_json("s", "u")
+    assert "temperature" not in json.loads(seen[0].content)  # manche Modelle lehnen den Parameter ab
+    client, seen = make(lambda r: answer("{}"), temperature=0)
+    client.complete_json("s", "u")
+    assert json.loads(seen[0].content)["temperature"] == 0
+
+
 def test_json_mode_is_opt_in():
     client, seen = make(lambda r: answer("{}"), json_mode=True)
     client.complete_json("s", "u")
@@ -146,7 +155,9 @@ def test_the_log_has_neither_key_nor_prompt(caplog):
 
 @pytest.fixture
 def fresh_factory(monkeypatch):
-    for name in ("LLM_PROVIDER", "LLM_MODEL", "SIXT_LLM_API_KEY", "SIXT_IMAGE_API_KEY", "SIXT_IMAGE_KEY", "LLM_API_KEY"):
+    for name in ("LLM_PROVIDER", "LLM_MODEL", "LLM_BASE_URL", "LLM_TIMEOUT", "LLM_JSON_MODE", "LLM_TEMPERATURE",
+                 "LLM_FALLBACK_MODEL", "LLM_FALLBACK_BASE_URL",
+                 "SIXT_LLM_API_KEY", "SIXT_IMAGE_API_KEY", "SIXT_IMAGE_KEY", "LLM_API_KEY"):
         monkeypatch.delenv(name, raising=False)
     get_llm.cache_clear()
     yield monkeypatch
@@ -177,3 +188,215 @@ def test_a_key_alone_never_switches_the_llm_on(fresh_factory):
     fresh_factory.setenv("SIXT_LLM_API_KEY", KEY)
     fresh_factory.setenv("LLM_MODEL", "some-model")
     assert get_llm() is None  # LLM_PROVIDER fehlt: Standard bleibt "mock"
+
+
+# --- lokales Modell (zum Beispiel Ollama) -----------------------------------------------------
+
+LOCAL = "http://localhost:11434/v1"
+
+
+def test_a_local_model_needs_no_key(fresh_factory):
+    fresh_factory.setenv("LLM_PROVIDER", "gateway")
+    fresh_factory.setenv("LLM_MODEL", "qwen2.5:3b")
+    fresh_factory.setenv("LLM_BASE_URL", LOCAL)
+    client = get_llm()
+    assert isinstance(client, OpenAICompatClient) and client._base == LOCAL
+
+
+def test_the_real_gateway_key_is_never_sent_to_a_local_server(fresh_factory):
+    fresh_factory.setenv("LLM_PROVIDER", "gateway")
+    fresh_factory.setenv("LLM_MODEL", "qwen2.5:3b")
+    fresh_factory.setenv("LLM_BASE_URL", LOCAL)
+    fresh_factory.setenv("SIXT_LLM_API_KEY", KEY)  # liegt in der Umgebung, soll aber nicht an localhost gehen
+    assert get_llm()._key == "local"
+
+
+@pytest.mark.parametrize("url", ["http://127.0.0.1:11434/v1", "http://localhost:8080/v1"])
+def test_loopback_addresses_count_as_local(fresh_factory, url):
+    fresh_factory.setenv("LLM_PROVIDER", "gateway")
+    fresh_factory.setenv("LLM_MODEL", "m")
+    fresh_factory.setenv("LLM_BASE_URL", url)
+    assert get_llm()._key == "local"
+
+
+def test_a_remote_server_still_needs_the_key(fresh_factory):
+    fresh_factory.setenv("LLM_PROVIDER", "gateway")
+    fresh_factory.setenv("LLM_MODEL", "m")
+    fresh_factory.setenv("LLM_BASE_URL", "https://llm.example.com/v1")
+    assert get_llm() is None
+    get_llm.cache_clear()
+    fresh_factory.setenv("SIXT_LLM_API_KEY", KEY)
+    assert get_llm()._key == KEY
+
+
+def test_a_hostname_that_only_starts_with_localhost_is_not_local(fresh_factory):
+    fresh_factory.setenv("LLM_PROVIDER", "gateway")
+    fresh_factory.setenv("LLM_MODEL", "m")
+    fresh_factory.setenv("LLM_BASE_URL", "https://localhost.evil.example/v1")
+    assert get_llm() is None  # kein Key, und keine Ausnahme für diesen Namen
+
+
+def test_the_timeout_comes_from_the_environment(fresh_factory):
+    fresh_factory.setenv("LLM_PROVIDER", "gateway")
+    fresh_factory.setenv("LLM_MODEL", "m")
+    fresh_factory.setenv("LLM_BASE_URL", LOCAL)
+    fresh_factory.setenv("LLM_TIMEOUT", "90")
+    assert get_llm()._http.timeout.read == 90.0
+    get_llm.cache_clear()
+    fresh_factory.setenv("LLM_TIMEOUT", "kaputt")
+    assert get_llm()._http.timeout.read == 30.0
+
+
+# --- Kette: erst das Gateway, dann das lokale Modell --------------------------------------------------
+
+import threading  # noqa: E402
+
+from app.llm.client import FallbackLLM, LLMUnavailable  # noqa: E402
+
+
+class Stub:
+    """Ein Modell, das antwortet oder einen Fehler wirft; zählt seine Aufrufe."""
+
+    def __init__(self, model, answer=None, error=None):
+        self.model, self.answer, self.error, self.calls = model, answer or {"from": model}, error, 0
+
+    def complete_json(self, system, user):
+        self.calls += 1
+        if self.error:
+            raise self.error
+        return self.answer
+
+
+class Clock:
+    def __init__(self):
+        self.now = 0.0
+
+    def __call__(self):
+        return self.now
+
+
+def chain(*clients, cooldown=60.0):
+    clock = Clock()
+    return FallbackLLM(list(clients), cooldown=cooldown, clock=clock), clock
+
+
+def test_the_first_model_answers_when_it_works():
+    a, b = Stub("gateway"), Stub("local")
+    llm, _ = chain(a, b)
+    assert llm.complete_json("s", "u") == {"from": "gateway"}
+    assert (a.calls, b.calls) == (1, 0) and llm.model_used == "gateway"
+
+
+def test_an_unavailable_model_falls_through_to_the_next():
+    a, b = Stub("gateway", error=LLMUnavailable("HTTP 429 budget")), Stub("local")
+    llm, _ = chain(a, b)
+    assert llm.complete_json("s", "u") == {"from": "local"} and llm.model_used == "local"
+
+
+def test_an_unavailable_model_is_skipped_for_a_while_then_tried_again():
+    a, b = Stub("gateway", error=LLMUnavailable("HTTP 429")), Stub("local")
+    llm, clock = chain(a, b, cooldown=60)
+    llm.complete_json("s", "1")
+    llm.complete_json("s", "2")
+    assert a.calls == 1  # beim zweiten Mal übersprungen, niemand wartet noch auf den Fehler
+    clock.now = 61
+    a.error = None  # das Gateway ist wieder da
+    llm.complete_json("s", "3")
+    assert a.calls == 2 and llm.model_used == "gateway"
+
+
+def test_an_unusable_answer_does_not_put_a_model_on_hold():
+    a, b = Stub("gateway", error=LLMError("not json")), Stub("local")
+    llm, _ = chain(a, b)
+    llm.complete_json("s", "1")
+    llm.complete_json("s", "2")
+    assert a.calls == 2 and b.calls == 2  # ein einzelner Formatfehler sperrt das beste Modell nicht
+
+
+def test_when_every_model_fails_the_last_error_is_raised():
+    llm, _ = chain(Stub("a", error=LLMUnavailable("first")), Stub("b", error=LLMUnavailable("second")))
+    with pytest.raises(LLMUnavailable, match="second"):
+        llm.complete_json("s", "u")
+
+
+def test_when_every_model_is_on_hold_they_are_tried_anyway():
+    a, b = Stub("a", error=LLMUnavailable("x")), Stub("b", error=LLMUnavailable("y"))
+    llm, _ = chain(a, b)
+    for _ in range(2):
+        with pytest.raises(LLMUnavailable):
+            llm.complete_json("s", "u")
+    assert (a.calls, b.calls) == (2, 2)  # nie dauerhaft "nichts probieren"
+
+
+def test_an_empty_chain_is_an_error():
+    llm, _ = chain()
+    with pytest.raises(LLMError):
+        llm.complete_json("s", "u")
+
+
+def test_model_used_is_per_thread():
+    llm, _ = chain(Stub("gateway"))
+    seen = {}
+
+    def work(name):
+        llm.complete_json("s", name)
+        seen[name] = llm.model_used
+
+    threads = [threading.Thread(target=work, args=(n,)) for n in ("a", "b")]
+    [t.start() for t in threads]
+    [t.join() for t in threads]
+    assert seen == {"a": "gateway", "b": "gateway"} and llm.model_used is None  # der Hauptthread hat nichts gesehen
+
+
+def test_http_and_rate_limit_failures_are_unavailable_but_a_bad_format_is_not():
+    for status in (401, 429, 500):
+        client, _ = make(lambda r, s=status: httpx.Response(s, text="x"))
+        with pytest.raises(LLMUnavailable):
+            client.complete_json("s", "u")
+    client, _ = make(lambda r: answer("no json here"))
+    with pytest.raises(LLMError) as info:
+        client.complete_json("s", "u")
+    assert not isinstance(info.value, LLMUnavailable)
+    client, _ = make(lambda r: answer("{}"), limiter=RateLimiter(max_calls=0))
+    with pytest.raises(LLMUnavailable):
+        client.complete_json("s", "u")
+
+
+def test_the_client_knows_its_model_name():
+    client, _ = make(lambda r: answer("{}"))
+    assert client.model == "test-model"
+
+
+# --- Kette aus der Umgebung --------------------------------------------------------------------------
+
+def test_a_fallback_model_builds_a_chain_with_a_local_second_link(fresh_factory):
+    fresh_factory.setenv("LLM_PROVIDER", "gateway")
+    fresh_factory.setenv("LLM_MODEL", "gpt-4.1-mini")
+    fresh_factory.setenv("SIXT_LLM_API_KEY", KEY)
+    fresh_factory.setenv("LLM_FALLBACK_MODEL", "qwen2.5:3b")
+    llm = get_llm()
+    assert isinstance(llm, FallbackLLM)
+    primary, local = llm._clients
+    assert (primary.model, primary._key, primary._base) == ("gpt-4.1-mini", KEY, "https://llm.orange.sixt.com/v1")
+    assert (local.model, local._key, local._base) == ("qwen2.5:3b", "local", "http://localhost:11434/v1")  # nie der echte Key
+
+
+def test_without_a_key_the_chain_starts_with_the_local_model(fresh_factory):
+    fresh_factory.setenv("LLM_PROVIDER", "gateway")
+    fresh_factory.setenv("LLM_MODEL", "gpt-4.1-mini")
+    fresh_factory.setenv("LLM_FALLBACK_MODEL", "qwen2.5:3b")
+    llm = get_llm()
+    assert isinstance(llm, OpenAICompatClient) and llm.model == "qwen2.5:3b"
+
+
+def test_the_fallback_address_can_be_changed(fresh_factory):
+    fresh_factory.setenv("LLM_PROVIDER", "gateway")
+    fresh_factory.setenv("LLM_MODEL", "m")
+    fresh_factory.setenv("SIXT_LLM_API_KEY", KEY)
+    fresh_factory.setenv("LLM_FALLBACK_MODEL", "other")
+    fresh_factory.setenv("LLM_FALLBACK_BASE_URL", "http://127.0.0.1:8080/v1/")
+    assert get_llm()._clients[1]._base == "http://127.0.0.1:8080/v1"
+
+
+def test_the_chain_environment_is_cleaned_between_tests(fresh_factory):
+    assert get_llm() is None

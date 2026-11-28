@@ -2,7 +2,7 @@ from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
-from .api import bookings, health, locations, offers, reservations, spin
+from .api import bookings, concierge, health, locations, offers, reservations, spin
 from .config import cors_origins
 from .logging_setup import setup_logging
 from .mcp.client import McpError
@@ -77,6 +77,7 @@ def create_app() -> FastAPI:
     app.include_router(spin.router)
     app.include_router(bookings.router)
     app.include_router(reservations.router)
+    app.include_router(concierge.router)
     return app
 
 

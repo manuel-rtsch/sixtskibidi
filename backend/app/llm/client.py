@@ -25,7 +25,14 @@ log = logging.getLogger("sixtskibidi.llm")
 
 
 class LLMError(Exception):
-    """Das Modell ist nicht erreichbar oder hat etwas Unbrauchbares geliefert."""
+    """Das Modell hat etwas Unbrauchbares geliefert oder ist nicht erreichbar."""
+
+
+class LLMUnavailable(LLMError):
+    """Das Modell ist nicht erreichbar oder lehnt ab (Netz, HTTP-Fehler, Budget, Limit).
+
+    Anders als ein Formatfehler ("kein JSON") ist das ein Grund, das Modell kurz zu überspringen.
+    """
 
 
 class LLMClient(Protocol):
@@ -67,15 +74,21 @@ def extract_json(text: str) -> dict[str, Any]:
 
 class OpenAICompatClient:
     def __init__(self, api_key: str, model: str, base_url: str = DEFAULT_LLM_BASE_URL, *, timeout: float = 30.0,
-                 json_mode: bool = False, transport: httpx.BaseTransport | None = None,
+                 json_mode: bool = False, temperature: float | None = None,
+                 transport: httpx.BaseTransport | None = None,
                  limiter: RateLimiter | None = None, cache: TTLCache | None = None):
         self._key = api_key
         self._model = model
         self._base = base_url.rstrip("/")
         self._json_mode = json_mode
+        self._temperature = temperature
         self._http = httpx.Client(timeout=timeout, transport=transport)
         self._limiter = limiter or RateLimiter()
         self._cache = cache
+
+    @property
+    def model(self) -> str:
+        return self._model
 
     def _scrub(self, text: str) -> str:
         return text.replace(self._key, "***")
@@ -86,20 +99,22 @@ class OpenAICompatClient:
             log.info("LLM %s answered from cache", self._model)
             return cached
         if not self._limiter.allow():
-            raise LLMError("LLM rate limit reached (the team shares one budget), try again in a moment")
+            raise LLMUnavailable("LLM rate limit reached (the team shares one budget), try again in a moment")
 
         payload: dict[str, Any] = {"model": self._model,
                                    "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}]}
         if self._json_mode:
             payload["response_format"] = {"type": "json_object"}
+        if self._temperature is not None:
+            payload["temperature"] = self._temperature
         started = time.monotonic()
         try:
             response = self._http.post(f"{self._base}/chat/completions", json=payload,
                                        headers={"Authorization": f"Bearer {self._key}"})
         except httpx.HTTPError as exc:
-            raise LLMError(f"LLM request failed ({type(exc).__name__})") from exc
+            raise LLMUnavailable(f"LLM request failed ({type(exc).__name__})") from exc
         if response.status_code >= 400:
-            raise LLMError(f"LLM answered HTTP {response.status_code}: {self._scrub(response.text)[:200]}")
+            raise LLMUnavailable(f"LLM answered HTTP {response.status_code}: {self._scrub(response.text)[:200]}")
         try:
             data = response.json()
             content = data["choices"][0]["message"]["content"]
@@ -112,3 +127,44 @@ class OpenAICompatClient:
         if self._cache is not None:
             self._cache.set(cache_key, result)
         return result
+
+
+class FallbackLLM:
+    """Probiert mehrere Modelle der Reihe nach (zum Beispiel Gateway, dann lokales Modell).
+
+    Fällt ein Modell aus (`LLMUnavailable`), wird es `cooldown` Sekunden lang übersprungen, damit nicht jede
+    Anfrage erst auf den Fehler wartet. Liefert ein Modell nur etwas Unbrauchbares (`LLMError`), wird das nächste
+    probiert, das Modell bleibt aber im Rennen. Sind alle fehlgeschlagen, wird der letzte Fehler geworfen.
+    """
+
+    def __init__(self, clients: list[Any], cooldown: float = 60.0, clock: Callable[[], float] = time.monotonic):
+        self._clients = list(clients)
+        self._down_until: dict[int, float] = {}
+        self._cooldown = cooldown
+        self._clock = clock
+        self._seen = threading.local()  # welches Modell auf diesem Thread zuletzt geantwortet hat
+
+    @property
+    def model_used(self) -> str | None:
+        return getattr(self._seen, "model", None)
+
+    def complete_json(self, system: str, user: str) -> dict[str, Any]:
+        now = self._clock()
+        order = [i for i in range(len(self._clients)) if self._down_until.get(i, 0.0) <= now]
+        order = order or list(range(len(self._clients)))  # alle gerade "aus": trotzdem versuchen
+        last_error: LLMError | None = None
+        for i in order:
+            client = self._clients[i]
+            try:
+                result = client.complete_json(system, user)
+            except LLMUnavailable as exc:
+                self._down_until[i] = self._clock() + self._cooldown
+                log.warning("LLM %s unavailable (%s), skipping it for %d s", getattr(client, "model", "?"), exc, self._cooldown)
+                last_error = exc
+            except LLMError as exc:
+                log.warning("LLM %s gave an unusable answer (%s), trying the next one", getattr(client, "model", "?"), exc)
+                last_error = exc
+            else:
+                self._seen.model = getattr(client, "model", None)
+                return result
+        raise last_error or LLMError("no LLM configured")

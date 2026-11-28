@@ -52,6 +52,15 @@ class MockLocationService:
         return matches or locations
 
 
+    def suggest_strict(self, query: str) -> list[Location]:
+        """Wie suggest, aber ohne den Rückfall auf alle Standorte: nichts gefunden heißt leere Liste."""
+        data = json.loads(self._fixture_path.read_text(encoding="utf-8"))
+        needle = query.strip().casefold()
+        terms = {needle, MOCK_ALIASES.get(needle, needle)}
+        return [loc for loc in (normalize_location(s) for s in data["suggestions"])
+                if any(term in loc.title.casefold() for term in terms)]
+
+
 class McpLocationService:
     def __init__(self, client: McpClient, language: str = "de",
                  cache: TTLCache | None = None):

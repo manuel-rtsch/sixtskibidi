@@ -46,6 +46,31 @@ def llm_base_url() -> str:
     return os.environ.get("LLM_BASE_URL", DEFAULT_LLM_BASE_URL).rstrip("/")
 
 
+def llm_timeout() -> float:
+    """Wartezeit auf das Modell in Sekunden. Ein lokales Modell auf der CPU braucht länger als ein Gateway."""
+    try:
+        return max(1.0, float(os.environ.get("LLM_TIMEOUT", "30")))
+    except ValueError:
+        return 30.0
+
+
+def llm_temperature() -> float | None:
+    """Optional. Nicht gesetzt = nicht mitschicken (manche Modelle lehnen den Parameter ab). 0 = möglichst gleich."""
+    try:
+        return float(os.environ["LLM_TEMPERATURE"])
+    except (KeyError, ValueError):
+        return None
+
+
+def llm_fallback_model() -> str | None:
+    """Zweites Modell für den Fall, dass das erste ausfällt (zum Beispiel das lokale Ollama-Modell)."""
+    return os.environ.get("LLM_FALLBACK_MODEL") or None
+
+
+def llm_fallback_base_url() -> str:
+    return os.environ.get("LLM_FALLBACK_BASE_URL", "http://localhost:11434/v1").rstrip("/")
+
+
 def llm_json_mode() -> bool:
     """`response_format: json_object` mitschicken. Nicht jedes Modell versteht es, deshalb aus per Standard."""
     return os.environ.get("LLM_JSON_MODE") == "1"
