@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import math
 from dataclasses import dataclass
 from datetime import date
 from pathlib import Path
@@ -17,6 +18,7 @@ POOL_FIXTURE_PATH = FIXTURES / "get_offers_pool_muc.json"
 
 CAR = 1  # vehicle_type laut MCP: 1 = CAR
 PICKUP, RETURN = 1, 2  # location_purpose laut MCP
+PAGE_SIZE = 8  # so viele Angebote liefert GetOffers pro Seite
 
 
 class InvalidLocation(Exception):
@@ -36,6 +38,19 @@ class SearchParams:
     pickup_time: str | None = None  # "HH:MM"
     return_time: str | None = None
     driver_age: int | None = None
+
+
+@dataclass(frozen=True)
+class OfferFilters:
+    """Filter für den Katalog (Cars-Seite). Leer bedeutet: kein Filter."""
+
+    transmission: str | None = None  # "automatic" | "manual"
+    electric_only: bool = False
+    min_passengers: int | None = None
+    min_bags: int | None = None
+
+
+NO_FILTERS = OfferFilters()
 
 
 @dataclass(frozen=True)
@@ -59,6 +74,9 @@ class OfferPool:
 
 class OfferService(Protocol):
     def get_offers(self, search: SearchParams) -> list[Car]: ...
+
+    def get_page(self, search: SearchParams, filters: OfferFilters = NO_FILTERS, page: int = 1,
+                 offer_matrix_id: str | None = None) -> OfferPage: ...
 
     def get_pool(self, search: SearchParams) -> OfferPool: ...
 
@@ -108,6 +126,24 @@ def pool_pages(total_pages: int) -> list[int]:
     })
 
 
+def _filter_arguments(filters: OfferFilters) -> dict[str, Any]:
+    """Filter als GetOffers-Parameter. None wird vom Client weggelassen."""
+    return {
+        "transmission_type": filters.transmission,
+        "show_electric_only": True if filters.electric_only else None,
+        "min_passengers_count": filters.min_passengers,
+        "min_bags_count": filters.min_bags,
+    }
+
+
+def _matches(car: Car, filters: OfferFilters) -> bool:
+    """Dieselben Filter wie beim Server, für den Mock."""
+    return ((filters.transmission is None or car.transmission == filters.transmission)
+            and (not filters.electric_only or car.is_electric)
+            and (filters.min_passengers is None or car.passengers >= filters.min_passengers)
+            and (filters.min_bags is None or car.bags >= filters.min_bags))
+
+
 class MockOfferService:
     """Liefert gespeicherte echte Antworten (München Flughafen)."""
 
@@ -118,6 +154,16 @@ class MockOfferService:
     def get_offers(self, search: SearchParams) -> list[Car]:
         data = json.loads(self._fixture_path.read_text(encoding="utf-8"))
         return [normalize_offer(raw) for raw in data["offers"]]
+
+    def get_page(self, search: SearchParams, filters: OfferFilters = NO_FILTERS, page: int = 1,
+                 offer_matrix_id: str | None = None) -> OfferPage:
+        """Blättert und filtert die 36 gespeicherten Autos so, wie es der Server täte."""
+        data = json.loads(self._pool_fixture_path.read_text(encoding="utf-8"))
+        cars = [normalize_offer(raw) for raw in data["offers"]]
+        cars = sorted((c for c in cars if _matches(c, filters)), key=lambda c: (c.price_total, c.offer_id))
+        start = (page - 1) * PAGE_SIZE
+        return OfferPage(cars=cars[start:start + PAGE_SIZE], offer_matrix_id=data["offer_matrix_id"],
+                         page=page, total_pages=math.ceil(len(cars) / PAGE_SIZE), total_offers=len(cars))
 
     def get_pool(self, search: SearchParams) -> OfferPool:
         data = json.loads(self._pool_fixture_path.read_text(encoding="utf-8"))
@@ -205,6 +251,15 @@ class McpOfferService:
 
     def get_offers(self, search: SearchParams) -> list[Car]:
         return self._fetch_page(self._base_arguments(search)).cars
+
+    def get_page(self, search: SearchParams, filters: OfferFilters = NO_FILTERS, page: int = 1,
+                 offer_matrix_id: str | None = None) -> OfferPage:
+        """Eine Seite des Katalogs. Für page > 1 muss die offer_matrix_id der ersten Seite und
+        dieselbe Suche samt Filtern mitgeschickt werden (so verlangt es GetOffers)."""
+        base = {**self._base_arguments(search), **_filter_arguments(filters)}
+        if page > 1:
+            return self._fetch_page(base, page, offer_matrix_id)
+        return self._fetch_page(base)
 
     def get_pool(self, search: SearchParams) -> OfferPool:
         if self._pools is not None:

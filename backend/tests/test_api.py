@@ -26,9 +26,10 @@ def test_offers_returns_mock_cars():
     assert response.status_code == 200
     offers = response.json()["offers"]
     assert len(offers) == 8
+    prices = [o["price_total"] for o in offers]
+    assert prices == sorted(prices)  # aufsteigend nach Preis
     first = offers[0]
-    assert first["title"] == "Fiat 500"
-    assert first["price_total"] == 50.98
+    assert first["title"] and first["price_total"] > 0
     assert first["currency"] == "EUR"
     assert first["image_url"].startswith("https://www.sixt.com/")
 

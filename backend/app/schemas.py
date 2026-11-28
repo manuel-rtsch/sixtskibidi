@@ -26,6 +26,11 @@ class Car(BaseModel):
 
 class OffersResponse(BaseModel):
     offers: list[Car]
+    page: int = 1
+    total_pages: int = 1
+    total_offers: int = 0
+    # Zum Weiterblättern mit page=2, 3, ... mitschicken. None, wenn es keine Treffer gibt.
+    offer_matrix_id: str | None = None
 
 
 class Location(BaseModel):

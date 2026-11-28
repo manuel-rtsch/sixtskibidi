@@ -78,9 +78,19 @@ Offers for a place and a period. `location_id` comes from `/api/locations`.
 | `pickup_date`, `return_date` | yes | `YYYY-MM-DD`, separate, so multi-day rentals work |
 | `pickup_time`, `return_time` | no | `HH:MM` |
 | `driver_age` | no | 18 to 99, can change the price |
+| `transmission` | no | filter: `automatic` or `manual` |
+| `electric_only` | no | filter: `true` = only electric cars |
+| `min_passengers`, `min_bags` | no | filters: at least this many seats / bags |
+| `page` | no | page number, 8 offers per page, cheapest first (default 1) |
+| `offer_matrix_id` | for `page` > 1 | taken from the first page's response (`422` if missing) |
+
+This is the endpoint for a catalogue page ("Cars"): search, filter, then page through the results.
+To get the next page, send the **same search and filters** again plus `page` and the `offer_matrix_id`
+from the first response. If the user changes the search or a filter, start again at page 1.
 
 ```json
-{"offers": [{
+{"page": 1, "total_pages": 12, "total_offers": 93, "offer_matrix_id": "856bc43a-...",
+ "offers": [{
   "offer_id": "MBMR-11-11", "title": "Fiat 500", "group_type": "SEDAN",
   "transmission": "manual", "passengers": 2, "bags": 2,
   "price_total": 78.98, "currency": "EUR",
@@ -89,8 +99,12 @@ Offers for a place and a period. `location_id` comes from `/api/locations`.
 }]}
 ```
 
-Only the first page (the 8 cheapest offers) is returned here; `/api/spin` uses a larger pool.
+**Pages overlap by one offer.** The Sixt server repeats the last offer of a page as the first offer
+of the next page (seen on the real server, several times). When appending pages in the UI, drop
+offers whose `offer_id` is already in the list.
+A search without matches returns `"offers": []` with `total_offers: 0` (not an error).
 Prices and cars depend on the date, and they also change between calls: the Sixt offers are live.
+In mock mode the 36 stored cars are paged and filtered the same way.
 `image_url` is the original Sixt photo, not the stylized AI image.
 
 ### `POST /api/spin`
