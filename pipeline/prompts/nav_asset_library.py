@@ -7,8 +7,28 @@ BANNER_PROMPT = f"""{STYLE}
 Create a wide horizontal promotional banner for the app brand "SIXTSKIBIDI". The exact text SIXTSKIBIDI must be large, bold, centered, and clearly readable, rendered as chunky orange #ff5000 and yellow-gold 3D arcade lettering with a deep purple shadow. Surround it with playful car-rental game elements: a tiny orange-red sports car, gold coins, sparkles, confetti, neon pink and cyan accents. Use a rich electric-blue to purple gradient background with a glossy game-promo finish, while keeping orange as the strongest brand accent. Keep the composition wide and uncluttered, with generous padding around the lettering. No other words, no numbers, no watermark, no realistic photography."""
 
 GAME_ASSETS = {
+    "dollar-coin": "A glossy SIXT-orange #ff5000 arcade dollar coin with a bold dollar symbol and a distinctive abstract upward-sweeping orange line motif inspired by a modern mobility brand mark, clearly original and not a copied logo. Add gold rim details, yellow highlights, tiny sparkles, and a playful game icon finish.",
+    "steering-wheel": "A glossy SIXT-orange #ff5000 racing steering wheel icon, front-facing and centered, with a dark charcoal grip, gold hub, cyan and pink accent buttons, bold cartoon outlines, and energetic sparkles.",
     "flame": "A bold stylized orange flame icon for a reward button, with a hot yellow core, red-orange outer tongues, glossy highlights, and tiny sparks.",
     "lightning": "A powerful stylized orange lightning bolt icon for an action button, with a bright yellow center, electric cyan edge glow, glossy highlights, and energetic sparks.",
+}
+
+CAR_RARITY_ASSETS = {
+    "car-sedan-common": "A common-rarity version of the SIXT-orange sedan: practical compact proportions, a matte grey rarity frame, simple details and restrained highlights. Keep the car itself SIXT orange #ff5000.",
+    "car-sedan-rare": "A rare-rarity version of the SIXT-orange sedan: refined proportions, upgraded gold trim, metallic gold rarity frame and brighter highlights. Keep the car itself SIXT orange #ff5000.",
+    "car-sedan-epic": "An epic-rarity version of the SIXT-orange sedan: dramatic premium proportions, aerodynamic body kit, glowing accents and abundant sparkles, with a vivid purple rarity frame. Keep the car itself SIXT orange #ff5000.",
+    "car-hatchback-common": "A common-rarity version of the SIXT-orange hatchback: friendly compact proportions, a matte grey rarity frame, simple details and restrained highlights. Keep the car itself SIXT orange #ff5000.",
+    "car-hatchback-rare": "A rare-rarity version of the SIXT-orange hatchback: sportier proportions, upgraded gold trim, metallic gold rarity frame and brighter highlights. Keep the car itself SIXT orange #ff5000.",
+    "car-hatchback-epic": "An epic-rarity version of the SIXT-orange hatchback: exaggerated sporty body kit, glowing accents and abundant sparkles, with a vivid purple rarity frame. Keep the car itself SIXT orange #ff5000.",
+    "car-suv-common": "A common-rarity version of the SIXT-orange SUV: sturdy practical proportions, a matte grey rarity frame, simple details and restrained highlights. Keep the car itself SIXT orange #ff5000.",
+    "car-suv-rare": "A rare-rarity version of the SIXT-orange SUV: upgraded off-road trim, metallic gold rarity frame, larger tires and brighter highlights. Keep the car itself SIXT orange #ff5000.",
+    "car-suv-epic": "An epic-rarity version of the SIXT-orange SUV: imposing lifted proportions, dramatic roof gear, glowing accents and abundant sparkles, with a vivid purple rarity frame. Keep the car itself SIXT orange #ff5000.",
+    "car-convertible-common": "A common-rarity version of the SIXT-orange convertible car: compact, friendly and practical, with a matte grey rarity frame, a few simple details, and restrained highlights. Keep the car itself SIXT orange #ff5000.",
+    "car-convertible-rare": "A rare-rarity version of the SIXT-orange convertible car: sleeker proportions, upgraded gold trim and brighter highlights, with a metallic gold rarity frame and a few extra sparkles. Keep the car itself SIXT orange #ff5000.",
+    "car-convertible-epic": "An epic-rarity version of the SIXT-orange convertible car: dramatic aerodynamic proportions, an expressive spoiler, glowing accents and abundant sparkles, with a vivid purple rarity frame. Keep the car itself SIXT orange #ff5000.",
+    "car-van-common": "A common-rarity version of the SIXT-orange passenger van: roomy practical proportions, a matte grey rarity frame, simple details and restrained highlights. Keep the van itself SIXT orange #ff5000.",
+    "car-van-rare": "A rare-rarity version of the SIXT-orange passenger van: upgraded touring trim, metallic gold rarity frame, refined proportions and brighter highlights. Keep the van itself SIXT orange #ff5000.",
+    "car-van-epic": "An epic-rarity version of the SIXT-orange passenger van: dramatic oversized proportions, neon touring details, glowing accents and abundant sparkles, with a vivid purple rarity frame. Keep the van itself SIXT orange #ff5000.",
 }
 
 CAR_ASSETS = {

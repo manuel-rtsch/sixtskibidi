@@ -14,12 +14,13 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
 from pipeline.asset_pipeline import AssetSpec, generate_assets
-from pipeline.prompts.nav_asset_library import ASSETS, BANNER_PROMPT, CAR_ASSETS, GAME_ASSETS, STYLE
+from pipeline.prompts.nav_asset_library import ASSETS, BANNER_PROMPT, CAR_ASSETS, CAR_RARITY_ASSETS, GAME_ASSETS, STYLE
 
 REGISTRY = {
     **{name: ("nav", prompt, "1024x1024") for name, prompt in ASSETS.items()},
     **{name: ("game", prompt, "1024x1024") for name, prompt in GAME_ASSETS.items()},
-    **{name: ("cars", prompt, "1024x1024") for name, prompt in CAR_ASSETS.items()},
+    **{name: ("cars/orange", prompt, "1024x1024") for name, prompt in CAR_ASSETS.items()},
+    **{name: ("cars/rarity", prompt, "1024x1024") for name, prompt in CAR_RARITY_ASSETS.items()},
     "sixtskibidi-banner": ("brand", "Transparent-background brand banner asset.", "1536x1024"),
 }
 

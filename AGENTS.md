@@ -82,6 +82,10 @@ Existing reservations:
 
 (Other 2: the `ConfigureAddOns`/`SelectLocation`/`SuggestLocations`/`GetOffers` filters already listed above.)
 
+## Asset generation rule
+
+Image generation is expensive. Never regenerate existing assets unless the user explicitly asks for those assets to be regenerated. When adding or changing assets, generate only the specifically requested new assets; do not run an all-assets generation command by default.
+
 ## Rules I must follow
 
 - **Never invent ids.** Every tool result names the next step and returns the ids it
