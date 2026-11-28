@@ -42,10 +42,22 @@ _FALLBACK_ORDER: dict[Rarity, tuple[Rarity, ...]] = {
 }
 
 
+REELS = 3  # Anzahl der Walzen: drei Ziehungen pro Runde
+
+
 @dataclass(frozen=True)
 class SpinResult:
     rarity: Rarity  # Seltenheit des tatsächlich gezogenen Autos (nach einem evtl. Fallback)
     car: Car
+
+
+@dataclass(frozen=True)
+class SlotResult:
+    """Eine Runde an der Slot-Machine: drei Walzen und das Urteil."""
+
+    reels: list[SpinResult]
+    won: bool  # gewonnen, wenn alle Walzen dieselbe Seltenheit haben
+    prize: SpinResult | None  # bei Sieg eines der drei Autos, sonst None
 
 
 def assign_tiers(cars: list[Car]) -> dict[Rarity, list[Car]]:
@@ -73,14 +85,62 @@ def assign_tiers(cars: list[Car]) -> dict[Rarity, list[Car]]:
     return tiers
 
 
+def _draw_one(rng: random.Random, tiers: dict[Rarity, list[Car]], taken: set[str]) -> SpinResult:
+    """Seltenheit würfeln, dann ein Auto dieser Stufe, das noch nicht gezogen wurde (`taken`)."""
+    drawn = rng.choices(list(WEIGHTS), weights=list(WEIGHTS.values()))[0]
+    for rarity in _FALLBACK_ORDER[drawn]:
+        candidates = [car for car in tiers[rarity] if car.offer_id not in taken]
+        if candidates:
+            return SpinResult(rarity=rarity, car=rng.choice(candidates))
+    raise AssertionError("unreachable: some car is always left")  # pragma: no cover
+
+
 def spin(cars: list[Car], seed: int | None = None) -> SpinResult:
-    """Ein Spin: Seltenheit würfeln, dann ein Auto dieser Stufe."""
+    """Ein einzelner Spin: Seltenheit würfeln, dann ein Auto dieser Stufe."""
     if not cars:
         raise ValueError("cannot spin with an empty pool")
     rng = random.Random(seed)
-    tiers = assign_tiers(cars)
-    drawn = rng.choices(list(WEIGHTS), weights=list(WEIGHTS.values()))[0]
-    for rarity in _FALLBACK_ORDER[drawn]:
-        if tiers[rarity]:
-            return SpinResult(rarity=rarity, car=rng.choice(tiers[rarity]))
-    raise AssertionError("unreachable: pool is not empty")  # pragma: no cover
+    return _draw_one(rng, assign_tiers(cars), taken=set())
+
+
+def spin_slot(cars: list[Car], seed: int | None = None, reels: int = REELS) -> SlotResult:
+    """Eine Runde mit `reels` Walzen: jede Walze ist ein eigener Spin.
+
+    - Die Walzen ziehen ohne Zurücklegen, es kommen also verschiedene Autos vor. Hat der Pool
+      weniger Autos als Walzen, geht es nicht anders, dann dürfen sich Autos wiederholen.
+    - Gewonnen hat man, wenn alle Walzen dieselbe Seltenheit zeigen.
+    - Der Preis ist bei einem Sieg eines der gezogenen Autos, zufällig gewählt.
+    """
+    if not cars:
+        raise ValueError("cannot spin with an empty pool")
+    rng = random.Random(seed)
+    tiers = assign_tiers(cars)  # einmal berechnet: die Stufen verschieben sich nicht zwischen den Walzen
+    distinct = len(cars) >= reels
+    taken: set[str] = set()
+    results: list[SpinResult] = []
+    for _ in range(reels):
+        result = _draw_one(rng, tiers, taken)
+        results.append(result)
+        if distinct:
+            taken.add(result.car.offer_id)
+    won = len({result.rarity for result in results}) == 1
+    prize = rng.choice(results) if won else None
+    return SlotResult(reels=results, won=won, prize=prize)
+
+
+def win_chance_percent(reels: int = REELS) -> float:
+    """Nominale Gewinnchance einer Runde in Prozent, aus WEIGHTS berechnet.
+
+    "Nominal" heißt: ohne Sondereffekte sehr kleiner Pools (leere Stufen, Fallback).
+    Mit 60/30/10 und 3 Walzen: 0,6³ + 0,3³ + 0,1³ = 24,4 %.
+    """
+    total = sum(WEIGHTS.values())
+    return 100 * sum((weight / total) ** reels for weight in WEIGHTS.values())
+
+
+def win_share_percent(reels: int = REELS) -> dict[Rarity, float]:
+    """Welcher Anteil der Gewinne auf welche Seltenheit entfällt (Summe 100)."""
+    total = sum(WEIGHTS.values())
+    per_rarity = {rarity: (weight / total) ** reels for rarity, weight in WEIGHTS.items()}
+    wins = sum(per_rarity.values())
+    return {rarity: 100 * value / wins for rarity, value in per_rarity.items()}

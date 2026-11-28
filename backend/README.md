@@ -136,16 +136,84 @@ Optional body fields: `return_location_id`, `pickup_time`, `return_time`, `drive
 
 Constants to tune: `WEIGHTS` and `TIER_PERCENT` in `app/game/rarity.py`.
 
+### `POST /api/slot`
+
+One round of the slot machine with **three reels**. Same request body as `/api/spin`. The server
+decides the verdict, the frontend only animates it.
+
+```json
+{
+  "reels": [
+    {"rarity": "common", "car": {"title": "Seat Ibiza", "...": "..."}, "body": "sedan",
+     "sprite": "/assets/cars/rarity/car-sedan-common.png"},
+    {"rarity": "common", "car": {"...": "..."}, "body": "suv", "sprite": "/assets/cars/rarity/car-suv-common.png"},
+    {"rarity": "rare", "car": {"...": "..."}, "body": "sedan", "sprite": "/assets/cars/rarity/car-sedan-rare.png"}
+  ],
+  "won": false,
+  "prize": null,
+  "seed": 3622792653,
+  "offer_matrix_id": "72765e8f-812d-4dde-b2cc-9dc1ee619041",
+  "odds": {"common": 60, "rare": 30, "epic": 10},
+  "win_chance": 24.4,
+  "win_share": {"common": 88.5, "rare": 11.1, "epic": 0.4}
+}
+```
+
+- **Each reel is its own spin** (rarity first, then a car of that tier). The three cars are
+  different (drawn without replacement), unless the pool has fewer than three cars.
+- **You win if all three reels have the same rarity.** Then `prize` is one of the three cars,
+  picked at random; otherwise `prize` is `null`. The body type does not have to match.
+- `win_chance` and `win_share` are computed from the weights, so they stay correct if the weights
+  change: with 60/30/10 you win about 24 % of the rounds, and 88.5 % of the wins are `common` cars
+  ("Sixt wins most of the time"). They ignore side effects of very small pools.
+- `offer_matrix_id` and `prize.car.offer_id` are what `CreateBooking` will need later.
+
+`/api/spin` (a single reel) is still available.
+
 ### Errors
 
 | Status | Meaning |
 |---|---|
-| `403` | `/api/spin`: a `seed` was sent but `ALLOW_SPIN_SEED` is not set |
-| `404` | `/api/spin`: Sixt has no offers for this search |
+| `403` | `/api/spin`, `/api/slot`: a `seed` was sent but `ALLOW_SPIN_SEED` is not set |
+| `404` | `/api/spin`, `/api/slot`: Sixt has no offers for this search |
 | `422` | invalid input: wrong format, return before pickup, unknown location id, or a location that is not a branch |
 | `502` | the Sixt MCP reports an error or cannot be reached (`detail` gives the reason) |
 
 In mock mode `/api/offers` always returns the same Munich offers, whichever id you pass.
+
+## Using it from the frontend
+
+The server allows requests from the Vite dev server (`http://localhost:5173`), so the frontend can
+call it directly, no proxy needed:
+
+```js
+const API = 'http://localhost:8000'
+
+async function spin(search) {
+  const res = await fetch(`${API}/api/spin`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(search),   // { pickup_location_id, pickup_date, return_date, ... }
+  })
+  if (!res.ok) throw new Error(await errorMessage(res))
+  return res.json()                 // { rarity, car, body, sprite, seed, offer_matrix_id, odds }
+}
+
+async function errorMessage(res) {
+  const { detail } = await res.json()
+  // Our own errors have a string `detail`. FastAPI's validation errors (422 for a malformed
+  // request) have a list of objects, each with a `msg`.
+  return typeof detail === 'string' ? detail : detail.map((d) => d.msg).join(', ')
+}
+```
+
+- `spin.sprite` can go straight into `<img src={spin.sprite} />`. It is served by the Vite dev
+  server from `apps/web/public/`, not by the backend.
+- `car.image_url` is Sixt's own photo, hosted on sixt.com.
+- Dates are `YYYY-MM-DD`, times `HH:MM`. Locations come from `/api/locations`: show the
+  suggestions, let the user pick one and send its `location_id`.
+- Without the backend running, calls fail with a network error. Mock mode (the default) needs no
+  Sixt access.
 
 ## Structure
 

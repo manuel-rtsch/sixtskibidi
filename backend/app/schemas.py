@@ -55,6 +55,28 @@ class SpinRequest(BaseModel):
                              description="nur mit ALLOW_SPIN_SEED=1 erlaubt (Tests, Demo)")
 
 
+class ReelResult(BaseModel):
+    """Ergebnis einer Walze."""
+
+    rarity: str  # "common" | "rare" | "epic"
+    car: Car
+    body: str  # "sedan" | "suv" | "hatchback" | "convertible" | "van"
+    sprite: str  # Pfad auf dem Frontend-Server, z. B. /assets/cars/rarity/car-suv-epic.png
+
+
+class SlotResponse(BaseModel):
+    """Eine Runde mit allen Walzen. Der Server entscheidet, ob man gewonnen hat."""
+
+    reels: list[ReelResult]
+    won: bool  # alle Walzen haben dieselbe Seltenheit
+    prize: ReelResult | None  # bei Sieg eines der drei Autos, sonst null
+    seed: int
+    offer_matrix_id: str  # wird später für CreateBooking gebraucht
+    odds: dict[str, int]  # Wahrscheinlichkeit pro Seltenheit und Walze in Prozent
+    win_chance: float  # nominale Gewinnchance der Runde in Prozent (z. B. 24.4)
+    win_share: dict[str, float]  # Anteil der Gewinne pro Seltenheit in Prozent
+
+
 class SpinResponse(BaseModel):
     rarity: str  # "common" | "rare" | "epic"
     car: Car

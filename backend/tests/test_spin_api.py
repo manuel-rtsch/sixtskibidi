@@ -22,17 +22,6 @@ BODY = {
 }
 
 
-@pytest.fixture
-def seeds_allowed(monkeypatch):
-    monkeypatch.setenv("ALLOW_SPIN_SEED", "1")
-
-
-@pytest.fixture(autouse=True)
-def clean_overrides():
-    yield
-    app.dependency_overrides.clear()
-
-
 def mock_pool():
     return MockOfferService().get_pool(SearchParams("BRANCH:11", None, None, None))
 
