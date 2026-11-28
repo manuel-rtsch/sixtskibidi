@@ -43,6 +43,7 @@ The tests need no network and never call the real MCP.
 | `SIXT_MCP_URL` | hackathon stage URL | address of the MCP server |
 | `CORS_ORIGINS` | `http://localhost:5173,http://127.0.0.1:5173` | allowed frontend origins (Vite) |
 | `ALLOW_SPIN_SEED` | off | `1` = clients may send a `seed` to `/api/spin` (tests, deterministic demos) |
+| `LOG_LEVEL` | `INFO` | `DEBUG`, `INFO`, `WARNING`, ... (see "Logging") |
 | `ALLOW_REAL_BOOKING` | off | `1` = `POST /api/bookings/{id}/confirm` may create a **real** reservation at Sixt (needs `USE_MOCK_MCP=0`) |
 
 The MCP needs no API key. Keys never go into files, only into environment variables.
@@ -285,6 +286,26 @@ async function errorMessage(res) {
 - Without the backend running, calls fail with a network error. Mock mode (the default) needs no
   Sixt access.
 
+## Logging
+
+The server prints one line per event to the terminal it runs in (`LOG_LEVEL=DEBUG` for more,
+`LOG_LEVEL=WARNING` for less). Logger names are `sixtskibidi.game`, `sixtskibidi.mcp` and
+`sixtskibidi.booking`.
+
+```
+19:37:07 INFO sixtskibidi.game: slot seed=1634120239 search=BRANCH:11 2026-11-29..2026-12-02 pool=36 reels=[common:VW Arteon Shooting Brake | common:Mazda CX-80 | common:VW Tiguan Allspace] won=True prize='VW Arteon Shooting Brake'
+19:37:08 INFO sixtskibidi.mcp: MCP GetOffers ok in 640 ms
+19:37:20 WARNING sixtskibidi.booking: confirm BLOCKED (ALLOW_REAL_BOOKING is not set) booking=3adc2b62-...
+```
+
+- **Every spin and slot round is logged once, when it is drawn.** Use this to see what the page really
+  got: reloading a response in the browser's network tab sends the request again and draws a new round.
+  With the `seed` from the line you can replay a round (`ALLOW_SPIN_SEED=1`).
+- **MCP calls** are logged with tool name and duration only, never their arguments (the driver step
+  carries email, phone and date of birth). Nothing personal and no key is ever logged.
+- **Booking:** drafts, confirmations and, loudly, anything around a real confirmation
+  (`confirm BLOCKED`, `sending ConfirmBooking`, `REAL RESERVATION CREATED number=...`).
+
 ## Structure
 
 ```
@@ -294,6 +315,7 @@ backend/
     config.py          settings from environment variables
     schemas.py         API models (the contract with the frontend): Car, Location, ...
     cache.py           TTLCache (in-memory cache whose entries expire after a while)
+    logging_setup.py   sets up the `sixtskibidi` logger (LOG_LEVEL)
     api/               endpoints (health, locations, offers)
     services/          business logic: one interface each, with a mock and an MCP variant
     mcp/
