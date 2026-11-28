@@ -22,3 +22,16 @@ class Car(BaseModel):
 
 class OffersResponse(BaseModel):
     offers: list[Car]
+
+
+class Location(BaseModel):
+    """Ein Standortvorschlag aus SuggestLocations."""
+
+    location_id: str  # z. B. "BRANCH:11"; wird später für SelectLocation gebraucht
+    title: str
+    type: str  # z. B. "airport"
+    is_branch: bool
+
+
+class LocationsResponse(BaseModel):
+    locations: list[Location]

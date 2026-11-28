@@ -1,8 +1,10 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 
-from .api import health, offers
+from .api import health, locations, offers
 from .config import cors_origins
+from .mcp.client import McpError
 
 
 def create_app() -> FastAPI:
@@ -13,7 +15,14 @@ def create_app() -> FastAPI:
         allow_methods=["*"],
         allow_headers=["*"],
     )
+
+    @app.exception_handler(McpError)
+    async def mcp_error_handler(request: Request, exc: McpError) -> JSONResponse:
+        # Der Sixt-Server ist schuld, nicht unser Client: 502 Bad Gateway.
+        return JSONResponse(status_code=502, content={"detail": f"Sixt MCP error: {exc}"})
+
     app.include_router(health.router)
+    app.include_router(locations.router)
     app.include_router(offers.router)
     return app
 

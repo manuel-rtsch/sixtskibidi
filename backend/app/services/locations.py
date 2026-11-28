@@ -1,0 +1,60 @@
+"""Standortsuche: Interface, Normalisierung, Mock und MCP-Variante."""
+from __future__ import annotations
+
+import json
+from pathlib import Path
+from typing import Any, Protocol
+
+from ..mcp.client import McpClient
+from ..schemas import Location
+
+FIXTURE_PATH = Path(__file__).resolve().parents[2] / "tests" / "fixtures" / "suggest_locations.json"
+
+CAR = 1  # vehicle_type laut MCP: 1 = CAR, 2 = TRUCK
+
+
+class LocationService(Protocol):
+    def suggest(self, query: str, purpose: int | None = None) -> list[Location]: ...
+
+
+def normalize_location(raw: dict[str, Any]) -> Location:
+    """Ein Eintrag aus `suggestions[]` -> Location."""
+    loc = raw["location"]
+    return Location(
+        location_id=loc["location_id"],
+        title=loc["title"],
+        type=loc.get("type", "unknown"),
+        is_branch=bool(loc.get("is_sixt_branch", False)),
+    )
+
+
+class MockLocationService:
+    """Filtert die gespeicherten Vorschläge nach dem Suchtext.
+
+    Gibt es keinen Treffer, kommen alle zurück, damit das Frontend nie eine leere Liste sieht.
+    """
+
+    def __init__(self, fixture_path: Path = FIXTURE_PATH):
+        self._fixture_path = fixture_path
+
+    def suggest(self, query: str, purpose: int | None = None) -> list[Location]:
+        data = json.loads(self._fixture_path.read_text(encoding="utf-8"))
+        locations = [normalize_location(s) for s in data["suggestions"]]
+        needle = query.strip().casefold()
+        matches = [loc for loc in locations if needle in loc.title.casefold()]
+        return matches or locations
+
+
+class McpLocationService:
+    def __init__(self, client: McpClient, language: str = "de"):
+        self._client = client
+        self._language = language
+
+    def suggest(self, query: str, purpose: int | None = None) -> list[Location]:
+        result = self._client.call_tool("SuggestLocations", {
+            "query": query,
+            "location_purpose": purpose,  # None wird vom Client weggelassen
+            "vehicle_type": CAR,
+            "language": self._language,
+        })
+        return [normalize_location(s) for s in result.get("suggestions", [])]
