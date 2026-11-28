@@ -36,10 +36,8 @@ This project asks the obvious question: **what if the website committed even har
 ```text
 sixtskibidi/
 ├── index.html                  # planned — single-page site (hero, spin, battle pass, duel, boxes, receipts, FAQ)
-├── css/
-│   └── style.css               # planned — all styling, no framework, no build step
-├── js/
-│   └── main.js                 # planned — countdown, slot machine, toasts, modal, cookie banner, easter egg
+├── apps/
+│   └── web/                    # React/Vite mobile frontend
 ├── assets/
 │   ├── favicon.svg             # planned — flaming S coin
 │   └── img/
@@ -48,7 +46,7 @@ sixtskibidi/
 └── README.md
 ```
 
-No `package.json`, no bundler, no node_modules. If you can open a file, you can run it.
+The frontend is a React/Vite app in `apps/web`; the booking/image pipeline lives in `pipeline`; and the FastAPI backend lives in `backend/`.
 
 ---
 
@@ -94,8 +92,8 @@ bottom tab bar, toasts, coin rain, and an easter egg for typing **`skibidi`**.
 There is nothing to install. Any static server works:
 
 ```bash
-python3 -m http.server 6969
-# http://localhost:6969
+npm run dev
+# http://localhost:5173
 ```
 
 Double-clicking `index.html` should also work, since there is no fetch-based data loading.
@@ -114,10 +112,9 @@ static site. No build command, no output directory, no environment variables. Sh
 - [x] Move the source image into `assets/img/`
 - [x] Make a web-optimized copy for the page
 - [x] Write the README
-- [ ] `index.html`
-- [ ] `css/style.css`
-- [ ] `js/main.js`
-- [ ] `assets/favicon.svg`
+- [x] `apps/web/index.html`
+- [x] `apps/web/src/styles.css`
+- [x] `apps/web/src/main.jsx`
 - [ ] Spin physics that feel illegal
 - [ ] Season 4
 

@@ -1,0 +1,19 @@
+:root {
+  --font: 'Nunito', system-ui, sans-serif;
+  --navy-900: #0f1138;
+  --navy-800: #15184b;
+  --navy-700: #24206b;
+  --gold: #ffb91d;
+  --yellow: #ffe23b;
+  --orange: #ff5000;
+  --pink: #ff3d8b;
+  --purple: #8b4dff;
+  --blue: #2f7bff;
+  --red: #ff3b3b;
+  --text: #fff;
+
+  --shell-width: 480px;
+  --topbar-height: 64px;
+  --nav-height: 84px;
+  --gutter: 16px;
+}

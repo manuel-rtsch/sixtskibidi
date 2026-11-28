@@ -1,0 +1,200 @@
+.app-shell {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: min(100%, var(--shell-width));
+  height: 100dvh;
+  overflow: hidden;
+  margin: 0 auto;
+  background:
+    radial-gradient(circle at 85% 0%, #3b287e 0, transparent 35%),
+    linear-gradient(155deg, #171b57, var(--navy-900));
+}
+
+.app-shell > * { position: relative; z-index: 1; }
+
+/* Page background: generated backdrop whose first rows are the bottom strip of the
+   header art (identical), then free colour gradients down to the page bottom.
+   It is anchored so that strip overlaps the header's bottom edge exactly. */
+.app-shell > .app-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  container-type: inline-size;
+  background: var(--navy-900);
+}
+.app-bg__blur {
+  position: absolute;
+  inset: 0;
+  /* header height 58cqw minus the 15.625cqw strip shared with the backdrop */
+  background: url('/assets/game/spin-backdrop.png') center 42.4cqw / 100% auto no-repeat;
+}
+
+.app-main {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--gutter) var(--gutter) calc(var(--nav-height) + var(--gutter));
+}
+
+/* ---------- Top bar ---------- */
+.top-bar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  height: var(--topbar-height);
+  padding: 0 var(--gutter);
+  background: linear-gradient(var(--navy-700), #17174f);
+  border-bottom: 3px solid var(--gold);
+}
+
+/* Over the spin header art: no bar chrome, the art is the background. */
+.top-bar--overlay {
+  position: absolute;
+  inset: 0 0 auto;
+  background: linear-gradient(#0b0d3099, transparent);
+  border-bottom: 0;
+}
+.top-bar--overlay .brand__name { text-shadow: 0 2px 0 #0b0d30; }
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-weight: 900;
+  font-size: 18px;
+  letter-spacing: 0.02em;
+}
+.brand__mark {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--orange);
+  border: 2px solid var(--gold);
+  font-size: 20px;
+}
+.brand__name span { color: var(--yellow); }
+
+.top-bar__stats { display: flex; align-items: center; gap: 6px; }
+
+.pill {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 36px;
+  padding: 0 10px 0 4px;
+  border: 2px solid var(--gold);
+  border-radius: 999px;
+  background: #0b0d30;
+  font-size: 14px;
+}
+.pill img { width: 24px; height: 24px; object-fit: contain; }
+
+.avatar {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 2px solid var(--gold);
+  border-radius: 50%;
+  background: var(--navy-800);
+  overflow: hidden;
+}
+.avatar img { width: 30px; height: 30px; object-fit: contain; }
+
+/* ---------- Bottom nav ---------- */
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  z-index: 10;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 2px;
+  width: min(100%, var(--shell-width));
+  padding: 7px 7px max(7px, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  background: transparent;
+}
+
+.nav-item {
+  --tile: linear-gradient(160deg, #ffe34c 0%, #ffad1c 48%, #f05a35 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  min-width: 0;
+  padding: 4px 1px 7px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--tile);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 900;
+  text-shadow: 0 1px 2px #17113f99;
+  box-shadow: inset 0 2px #ffffff66, inset 0 -8px 12px #17113f22, 0 3px 0 #11133d;
+  transition: filter 0.2s ease;
+}
+.nav-item--pink { --tile: linear-gradient(160deg, #ff6aae 0%, #e52d9b 48%, #7937d4 100%); }
+.nav-item--purple { --tile: linear-gradient(160deg, #d75df2 0%, #8c43df 48%, #3159d4 100%); }
+.nav-item--blue { --tile: linear-gradient(160deg, #51d8f5 0%, #238edc 48%, #3155c7 100%); }
+.nav-item--red { --tile: linear-gradient(160deg, #ff7584 0%, #e83c6d 48%, #9c31be 100%); }
+
+.nav-item:hover,
+.nav-item[aria-current='page'] { filter: brightness(1.1) saturate(0.9); }
+
+.nav-item__icon {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 39px;
+  transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.nav-item__icon img {
+  width: 46px;
+  height: 46px;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 1px #08072b88);
+}
+.nav-item[aria-current='page'] .nav-item__icon { transform: translateY(-13px); }
+.nav-item[aria-current='page'] span:last-child { color: #fffdf0; }
+
+/* ---------- Coming soon ---------- */
+.coming-soon {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding-top: 48px;
+  text-align: center;
+}
+.coming-soon img { width: 160px; height: 160px; object-fit: contain; }
+.coming-soon h1 { font-size: 28px; font-weight: 900; text-transform: uppercase; color: var(--yellow); }
+.coming-soon p { opacity: 0.7; font-weight: 700; }
+
+/* ---------- Desktop framing ---------- */
+@media (min-width: 481px) {
+  body { background: #070820; }
+  .app-shell { box-shadow: 0 0 60px #000a; }
+}
+
+.brand__home {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+}

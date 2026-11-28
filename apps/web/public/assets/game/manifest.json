@@ -1,0 +1,132 @@
+{
+  "pipeline": "sixtskibidi-asset-pipeline",
+  "model": "gpt-image-2",
+  "assets": [
+    {
+      "name": "flame",
+      "file": "apps/web/public/assets/game/flame.png",
+      "prompt": "Create a single square mobile-app navigation icon in the same visual language as a wildly gamified car-rental app inspired by Temu/Aliexpress promotional UI: maximal engagement, colorful, overloaded, playful and glossy. The visual identity must have a clear SIXT orange tendency centered on brand orange #ff5000: make orange the dominant accent and use it for the main subject, primary highlights, main border, or strongest glow. Keep the artwork expressive rather than monochrome; balance the orange with electric blue, hot pink, purple, cyan, yellow and metallic gold. Use bold cartoon outlines, chunky 2D game-UI rendering, dramatic highlights, sparkles, confetti, and a subtle dark-blue arcade backdrop. The icon must be centered, front-facing, highly legible at 64px, with a thick orange/gold sticker-like border and soft shadow. No words, no letters, no numbers, no watermark, no realistic photography, no UI frame, no extra objects touching the edges. Output one isolated icon on a square canvas.\n\nASSET-SPECIFIC BRIEF:\nA bold stylized orange flame icon for a reward button, with a hot yellow core, red-orange outer tongues, glossy highlights, and tiny sparks.",
+      "model": "gpt-image-2",
+      "size": "1024x1024",
+      "sha256": "a067063ee087c9e3f2b8b4bd2282a73030d2781da18862a720d32b89ed87af8e",
+      "generated_at_utc": "2026-11-28T13:18:30.015822+00:00"
+    },
+    {
+      "name": "lightning",
+      "file": "apps/web/public/assets/game/lightning.png",
+      "prompt": "Create a single square mobile-app navigation icon in the same visual language as a wildly gamified car-rental app inspired by Temu/Aliexpress promotional UI: maximal engagement, colorful, overloaded, playful and glossy. The visual identity must have a clear SIXT orange tendency centered on brand orange #ff5000: make orange the dominant accent and use it for the main subject, primary highlights, main border, or strongest glow. Keep the artwork expressive rather than monochrome; balance the orange with electric blue, hot pink, purple, cyan, yellow and metallic gold. Use bold cartoon outlines, chunky 2D game-UI rendering, dramatic highlights, sparkles, confetti, and a subtle dark-blue arcade backdrop. The icon must be centered, front-facing, highly legible at 64px, with a thick orange/gold sticker-like border and soft shadow. No words, no letters, no numbers, no watermark, no realistic photography, no UI frame, no extra objects touching the edges. Output one isolated icon on a square canvas.\n\nASSET-SPECIFIC BRIEF:\nA powerful stylized orange lightning bolt icon for an action button, with a bright yellow center, electric cyan edge glow, glossy highlights, and energetic sparks.",
+      "model": "gpt-image-2",
+      "size": "1024x1024",
+      "sha256": "6d39d0bbc2da2c6b62889ca342b07169cd7ae768194b40ca674d875d0c6ed211",
+      "generated_at_utc": "2026-11-28T13:16:07.315245+00:00"
+    },
+    {
+      "name": "dollar-coin",
+      "file": "apps/web/public/assets/game/dollar-coin.png",
+      "prompt": "Create a single square mobile-app navigation icon in the same visual language as a wildly gamified car-rental app inspired by Temu/Aliexpress promotional UI: maximal engagement, colorful, overloaded, playful and glossy. The visual identity must have a clear SIXT orange tendency centered on brand orange #ff5000: make orange the dominant accent and use it for the main subject, primary highlights, main border, or strongest glow. Keep the artwork expressive rather than monochrome; balance the orange with electric blue, hot pink, purple, cyan, yellow and metallic gold. Use bold cartoon outlines, chunky 2D game-UI rendering, dramatic highlights, sparkles, confetti, and a subtle dark-blue arcade backdrop. The icon must be centered, front-facing, highly legible at 64px, with a thick orange/gold sticker-like border and soft shadow. No words, no letters, no numbers, no watermark, no realistic photography, no UI frame, no extra objects touching the edges. Output one isolated icon on a square canvas.\n\nASSET-SPECIFIC BRIEF:\nA glossy SIXT-orange #ff5000 arcade dollar coin with a bold dollar symbol and a distinctive abstract upward-sweeping orange line motif inspired by a modern mobility brand mark, clearly original and not a copied logo. Add gold rim details, yellow highlights, tiny sparkles, and a playful game icon finish.",
+      "model": "gpt-image-2",
+      "size": "1024x1024",
+      "sha256": "36cf582435a14637799d0a841de6b86d84b798371ed791e6d0e79078a226483e",
+      "generated_at_utc": "2026-11-28T13:22:45.161442+00:00"
+    },
+    {
+      "name": "steering-wheel",
+      "file": "apps/web/public/assets/game/steering-wheel.png",
+      "prompt": "Create a single square mobile-app navigation icon in the same visual language as a wildly gamified car-rental app inspired by Temu/Aliexpress promotional UI: maximal engagement, colorful, overloaded, playful and glossy. The visual identity must have a clear SIXT orange tendency centered on brand orange #ff5000: make orange the dominant accent and use it for the main subject, primary highlights, main border, or strongest glow. Keep the artwork expressive rather than monochrome; balance the orange with electric blue, hot pink, purple, cyan, yellow and metallic gold. Use bold cartoon outlines, chunky 2D game-UI rendering, dramatic highlights, sparkles, confetti, and a subtle dark-blue arcade backdrop. The icon must be centered, front-facing, highly legible at 64px, with a thick orange/gold sticker-like border and soft shadow. No words, no letters, no numbers, no watermark, no realistic photography, no UI frame, no extra objects touching the edges. Output one isolated icon on a square canvas.\n\nASSET-SPECIFIC BRIEF:\nA glossy SIXT-orange #ff5000 racing steering wheel icon, front-facing and centered, with a dark charcoal grip, gold hub, cyan and pink accent buttons, bold cartoon outlines, and energetic sparkles.",
+      "model": "gpt-image-2",
+      "size": "1024x1024",
+      "sha256": "7ceea7e41bc4abdc3497a6d79de1e509a01e4bc54774905a377e02ab3636d954",
+      "generated_at_utc": "2026-11-28T13:23:02.357511+00:00"
+    },
+    {
+      "name": "slot-machine-container",
+      "file": "apps/web/public/assets/game/slot-machine-container.png",
+      "prompt": "Create a single square mobile-app navigation icon in the same visual language as a wildly gamified car-rental app inspired by Temu/Aliexpress promotional UI: maximal engagement, colorful, overloaded, playful and glossy. The visual identity must have a clear SIXT orange tendency centered on brand orange #ff5000: make orange the dominant accent and use it for the main subject, primary highlights, main border, or strongest glow. Keep the artwork expressive rather than monochrome; balance the orange with electric blue, hot pink, purple, cyan, yellow and metallic gold. Use bold cartoon outlines, chunky 2D game-UI rendering, dramatic highlights, sparkles, confetti, and a subtle dark-blue arcade backdrop. The icon must be centered, front-facing, highly legible at 64px, with a thick orange/gold sticker-like border and soft shadow. No words, no letters, no numbers, no watermark, no realistic photography, no UI frame, no extra objects touching the edges. Output one isolated icon on a square canvas.\n\nASSET-SPECIFIC BRIEF:\nA wide portrait-oriented arcade slot-machine cabinet for a mobile car-rental game, inspired by colorful casino game interfaces: deep electric-blue body, thick gold and orange trim, a large rounded three-reel window, chrome highlights, glowing bulbs, playful confetti, and a small side lever. Leave the central reel window clean and empty for UI overlays. No words, no letters, no numbers, no cars, no buttons, no watermark. Output a single isolated machine cabinet on a transparent or very dark navy background, designed to sit behind HTML/CSS controls.",
+      "model": "gpt-image-2",
+      "size": "1024x1536",
+      "sha256": "493ee8824e5e1b7bfccb8aab4a81c4707cd8abb87e2f01f4f2fe69b239e6daae",
+      "generated_at_utc": "2026-11-28T13:47:02.954104+00:00"
+    },
+    {
+      "name": "spin-button",
+      "file": "apps/web/public/assets/game/spin-button.png",
+      "prompt": "Create a single square mobile-app navigation icon in the same visual language as a wildly gamified car-rental app inspired by Temu/Aliexpress promotional UI: maximal engagement, colorful, overloaded, playful and glossy. The visual identity must have a clear SIXT orange tendency centered on brand orange #ff5000: make orange the dominant accent and use it for the main subject, primary highlights, main border, or strongest glow. Keep the artwork expressive rather than monochrome; balance the orange with electric blue, hot pink, purple, cyan, yellow and metallic gold. Use bold cartoon outlines, chunky 2D game-UI rendering, dramatic highlights, sparkles, confetti, and a subtle dark-blue arcade backdrop. The icon must be centered, front-facing, highly legible at 64px, with a thick orange/gold sticker-like border and soft shadow. No words, no letters, no numbers, no watermark, no realistic photography, no UI frame, no extra objects touching the edges. Output one isolated icon on a square canvas.\n\nASSET-SPECIFIC BRIEF:\nA single large circular arcade SPIN button for a mobile slot machine, isolated and centered on a square transparent background. Use a glossy gold and orange casino medallion with a thick dark-blue outline, crown and coin details, colorful blue and pink accents, and the exact readable words SPIN plus 1 SPIN = 1 RENTAL! inside the button. The button must be fully visible from edge to edge with generous transparent padding, no clipping, no neighboring buttons, no sprite sheet, no background glow or scene, no other objects, no watermark. Preserve a true circular silhouette and clean alpha around the entire object; output exactly one button asset suitable for CSS background-image use.",
+      "model": "gpt-image-2",
+      "size": "1024x1024",
+      "sha256": "79b578fc99603281b23f95f17550b4b5dbf9659c6a065b6139519155cb1f1ffb",
+      "generated_at_utc": "2026-11-28T14:03:16.840513+00:00"
+    },
+    {
+      "name": "spin-header",
+      "file": "apps/web/public/assets/game/spin-header.png",
+      "prompt": "Create a single square mobile-app navigation icon in the same visual language as a wildly gamified car-rental app inspired by Temu/Aliexpress promotional UI: maximal engagement, colorful, overloaded, playful and glossy. The visual identity must have a clear SIXT orange tendency centered on brand orange #ff5000: make orange the dominant accent and use it for the main subject, primary highlights, main border, or strongest glow. Keep the artwork expressive rather than monochrome; balance the orange with electric blue, hot pink, purple, cyan, yellow and metallic gold. Use bold cartoon outlines, chunky 2D game-UI rendering, dramatic highlights, sparkles, confetti, and a subtle dark-blue arcade backdrop. The icon must be centered, front-facing, highly legible at 64px, with a thick orange/gold sticker-like border and soft shadow. No words, no letters, no numbers, no watermark, no realistic photography, no UI frame, no extra objects touching the edges. Output one isolated icon on a square canvas.\n\nASSET-SPECIFIC BRIEF:\nA wide full-bleed hero header for the Lucky Spin screen of the SIXTSKIBIDI mobile game, in the style of a 'CAR DEALER PARTY' casino-ad header. Background: a radiant SIXT-orange #ff5000 to yellow sunburst with rays, confetti, sparkles and floating gold coins, fading to deep navy blue along the bottom edge. Left side: the exact title text SIXTSKIBIDI stacked or tilted slightly, in huge chunky 3D cartoon lettering (orange and yellow with cyan accents, thick dark outline and purple shadow), fully readable and never cropped. Right side: a glossy SIXT-orange sports supercar in dynamic three-quarter view with glowing blue headlights, speed streaks and coins flying around it. IMPORTANT: leave clean, low-detail background areas in the top-right corner, the bottom-left corner and the bottom-right corner, because HTML overlays (a limitless-fun tag, a free-spin badge and a countdown timer) will be placed there. Do NOT render any other words, numbers, badges, timers or buttons. TOP SAFE ZONE: the top 20% of the canvas must contain ONLY the plain orange sunburst rays with soft faint confetti and sparkles, and no title lettering, car, coins or other focal elements, because the app's status/top bar will overlay it. Place the title, car and coins entirely within the lower 80% of the canvas. The title must read exactly SIXT on the first line and SKIBIDI on the second line, with a capital letter I (no dots, no lowercase). Full-bleed rectangular composition that fills the whole canvas edge to edge, no border, no transparent margin.",
+      "model": "gpt-image-2",
+      "size": "1536x1024",
+      "sha256": "8a9e2828d39a5dba84836dbaac1fcb6ecf3975f4574beb29e08991856137fad5",
+      "generated_at_utc": "2026-11-28T15:13:05.444804+00:00"
+    },
+    {
+      "name": "slot-machine-frame",
+      "file": "apps/web/public/assets/game/slot-machine-frame.png",
+      "prompt": "Create a single square mobile-app navigation icon in the same visual language as a wildly gamified car-rental app inspired by Temu/Aliexpress promotional UI: maximal engagement, colorful, overloaded, playful and glossy. The visual identity must have a clear SIXT orange tendency centered on brand orange #ff5000: make orange the dominant accent and use it for the main subject, primary highlights, main border, or strongest glow. Keep the artwork expressive rather than monochrome; balance the orange with electric blue, hot pink, purple, cyan, yellow and metallic gold. Use bold cartoon outlines, chunky 2D game-UI rendering, dramatic highlights, sparkles, confetti, and a subtle dark-blue arcade backdrop. The icon must be centered, front-facing, highly legible at 64px, with a thick orange/gold sticker-like border and soft shadow. No words, no letters, no numbers, no watermark, no realistic photography, no UI frame, no extra objects touching the edges. Output one isolated icon on a square canvas.\n\nASSET-SPECIFIC BRIEF:\nA WIDE LANDSCAPE slot-machine front panel for the SIXTSKIBIDI mobile car-rental game, shown perfectly front-on and symmetrical, filling the canvas width almost edge to edge. Glossy SIXT-orange #ff5000 and gold body with thick gold trim, chunky cartoon outlines, glowing yellow marquee bulbs along the top edge, small stars and confetti. Centered in the panel is ONE large perfectly RECTANGULAR window (slightly rounded corners, about 80% of the panel width and 50% of its height) with a thick gold bezel. The window interior must be a FLAT, SOLID, PURE WHITE (#ffffff) fill: no reels, no cars, no gradients, no shading, no reflections, no glare, no shadow inside it, so it can be cut out. Above the window: an empty blank dark-blue title plaque (no text). Below the window: a wide empty recessed dark-blue tray for a button (no button). A small red-ball lever on the right outer edge. No words, no letters, no numbers, no watermark. Transparent background outside the machine, with no scene and no floor.",
+      "model": "gpt-image-2",
+      "size": "1536x1024",
+      "sha256": "c1ada3f1d114f599e35c34ca354f561d007eb63e172c5903253e702c6c4e12bb",
+      "generated_at_utc": "2026-11-28T15:20:11.149734+00:00"
+    },
+    {
+      "name": "mystery-box-gold",
+      "file": "apps/web/public/assets/game/mystery-box-gold.png",
+      "prompt": "Create a single square mobile-app navigation icon in the same visual language as a wildly gamified car-rental app inspired by Temu/Aliexpress promotional UI: maximal engagement, colorful, overloaded, playful and glossy. The visual identity must have a clear SIXT orange tendency centered on brand orange #ff5000: make orange the dominant accent and use it for the main subject, primary highlights, main border, or strongest glow. Keep the artwork expressive rather than monochrome; balance the orange with electric blue, hot pink, purple, cyan, yellow and metallic gold. Use bold cartoon outlines, chunky 2D game-UI rendering, dramatic highlights, sparkles, confetti, and a subtle dark-blue arcade backdrop. The icon must be centered, front-facing, highly legible at 64px, with a thick orange/gold sticker-like border and soft shadow. No words, no letters, no numbers, no watermark, no realistic photography, no UI frame, no extra objects touching the edges. Output one isolated icon on a square canvas.\n\nASSET-SPECIFIC BRIEF:\nA portrait rounded-rectangle game card button for a mobile car-rental game, with a thick gold and orange border and a rich purple-to-violet gradient interior with a soft radial glow, sparkles, and small stars. Centered in the upper 75%: one large glossy golden gift box with a big golden bow and ribbon, star patterns on the sides, shiny highlights, and a few floating sparkles. The bottom 25% of the card interior is a clean, plain dark-purple area left EMPTY for an HTML text label. No words, no letters, no numbers, no watermark. The card fills the canvas with transparent area only outside its rounded corners.",
+      "model": "gpt-image-2",
+      "size": "1024x1536",
+      "sha256": "1d639f2b0dc037656f76c9cc35bce40fd85ccc5116adf5025898b154c09ae410",
+      "generated_at_utc": "2026-11-28T15:24:13.129780+00:00"
+    },
+    {
+      "name": "mystery-box-car",
+      "file": "apps/web/public/assets/game/mystery-box-car.png",
+      "prompt": "Create a single square mobile-app navigation icon in the same visual language as a wildly gamified car-rental app inspired by Temu/Aliexpress promotional UI: maximal engagement, colorful, overloaded, playful and glossy. The visual identity must have a clear SIXT orange tendency centered on brand orange #ff5000: make orange the dominant accent and use it for the main subject, primary highlights, main border, or strongest glow. Keep the artwork expressive rather than monochrome; balance the orange with electric blue, hot pink, purple, cyan, yellow and metallic gold. Use bold cartoon outlines, chunky 2D game-UI rendering, dramatic highlights, sparkles, confetti, and a subtle dark-blue arcade backdrop. The icon must be centered, front-facing, highly legible at 64px, with a thick orange/gold sticker-like border and soft shadow. No words, no letters, no numbers, no watermark, no realistic photography, no UI frame, no extra objects touching the edges. Output one isolated icon on a square canvas.\n\nASSET-SPECIFIC BRIEF:\nA portrait rounded-rectangle game card button for a mobile car-rental game, with a thick gold and orange border and a rich purple-to-violet gradient interior with a soft radial glow, sparkles, and small stars. Centered in the upper 75%: one large glossy golden mystery crate/gift box, bigger and more luxurious than a plain gift, with a golden bow, and a big bold white-and-gold question mark on its front. A dark, mysterious silhouette of a sports car peeks out from behind the box on the right side. The bottom 25% of the card interior is a clean, plain dark-purple area left EMPTY for an HTML text label. No words, no letters, no numbers other than the single question-mark symbol, no watermark. The card fills the canvas with transparent area only outside its rounded corners.",
+      "model": "gpt-image-2",
+      "size": "1024x1536",
+      "sha256": "edfd3ad91c97a0caf72e18abba170d283a7c867d55297b78d651db2f336f2e31",
+      "generated_at_utc": "2026-11-28T15:24:30.505216+00:00"
+    },
+    {
+      "name": "bp-trophy",
+      "file": "apps/web/public/assets/game/bp-trophy.png",
+      "prompt": "Create a single square mobile-app navigation icon in the same visual language as a wildly gamified car-rental app inspired by Temu/Aliexpress promotional UI: maximal engagement, colorful, overloaded, playful and glossy. The visual identity must have a clear SIXT orange tendency centered on brand orange #ff5000: make orange the dominant accent and use it for the main subject, primary highlights, main border, or strongest glow. Keep the artwork expressive rather than monochrome; balance the orange with electric blue, hot pink, purple, cyan, yellow and metallic gold. Use bold cartoon outlines, chunky 2D game-UI rendering, dramatic highlights, sparkles, confetti, and a subtle dark-blue arcade backdrop. The icon must be centered, front-facing, highly legible at 64px, with a thick orange/gold sticker-like border and soft shadow. No words, no letters, no numbers, no watermark, no realistic photography, no UI frame, no extra objects touching the edges. Output one isolated icon on a square canvas.\n\nASSET-SPECIFIC BRIEF:\nA single glossy golden trophy cup (pokal) with two handles, a bright star on the cup, a small orange gem on the base, shiny highlights and tiny sparkles. Isolated object on a fully transparent background, no backdrop, no frame, no card, no rectangle.",
+      "model": "gpt-image-2",
+      "size": "1024x1024",
+      "sha256": "f533a15c0f154dd162fd36bc9afd6e9634488171a23781816e565261d54de9e1",
+      "generated_at_utc": "2026-11-28T15:49:57.426292+00:00"
+    },
+    {
+      "name": "bp-gift",
+      "file": "apps/web/public/assets/game/bp-gift.png",
+      "prompt": "Create a single square mobile-app navigation icon in the same visual language as a wildly gamified car-rental app inspired by Temu/Aliexpress promotional UI: maximal engagement, colorful, overloaded, playful and glossy. The visual identity must have a clear SIXT orange tendency centered on brand orange #ff5000: make orange the dominant accent and use it for the main subject, primary highlights, main border, or strongest glow. Keep the artwork expressive rather than monochrome; balance the orange with electric blue, hot pink, purple, cyan, yellow and metallic gold. Use bold cartoon outlines, chunky 2D game-UI rendering, dramatic highlights, sparkles, confetti, and a subtle dark-blue arcade backdrop. The icon must be centered, front-facing, highly legible at 64px, with a thick orange/gold sticker-like border and soft shadow. No words, no letters, no numbers, no watermark, no realistic photography, no UI frame, no extra objects touching the edges. Output one isolated icon on a square canvas.\n\nASSET-SPECIFIC BRIEF:\nA single glossy gift box in SIXT orange #ff5000 with a yellow ribbon and a big bow, bold cartoon outline, shiny highlights and tiny sparkles. Isolated object on a fully transparent background, no backdrop, no frame, no card, no rectangle.",
+      "model": "gpt-image-2",
+      "size": "1024x1024",
+      "sha256": "310efd55dea9c4f6253da4576dd00d3e8c6d2a1f0bb2a5ff7ab674bff53c0178",
+      "generated_at_utc": "2026-11-28T15:50:10.954367+00:00"
+    },
+    {
+      "name": "bp-gift-golden",
+      "file": "apps/web/public/assets/game/bp-gift-golden.png",
+      "prompt": "Create a single square mobile-app navigation icon in the same visual language as a wildly gamified car-rental app inspired by Temu/Aliexpress promotional UI: maximal engagement, colorful, overloaded, playful and glossy. The visual identity must have a clear SIXT orange tendency centered on brand orange #ff5000: make orange the dominant accent and use it for the main subject, primary highlights, main border, or strongest glow. Keep the artwork expressive rather than monochrome; balance the orange with electric blue, hot pink, purple, cyan, yellow and metallic gold. Use bold cartoon outlines, chunky 2D game-UI rendering, dramatic highlights, sparkles, confetti, and a subtle dark-blue arcade backdrop. The icon must be centered, front-facing, highly legible at 64px, with a thick orange/gold sticker-like border and soft shadow. No words, no letters, no numbers, no watermark, no realistic photography, no UI frame, no extra objects touching the edges. Output one isolated icon on a square canvas.\n\nASSET-SPECIFIC BRIEF:\nA single luxurious all-golden gift box with a golden ribbon and bow, star patterns on its sides, strong shiny highlights and a few sparkles, looking more valuable than a normal gift. Isolated object on a fully transparent background, no backdrop, no frame, no card, no rectangle.",
+      "model": "gpt-image-2",
+      "size": "1024x1024",
+      "sha256": "b353c47ebc9aaa0aacf3d308f3ec486b0630315bf99497e9a6ddcc94b4ec126d",
+      "generated_at_utc": "2026-11-28T15:50:25.082502+00:00"
+    },
+    {
+      "name": "bp-level-shield",
+      "file": "apps/web/public/assets/game/bp-level-shield.png",
+      "prompt": "Create a single square mobile-app navigation icon in the same visual language as a wildly gamified car-rental app inspired by Temu/Aliexpress promotional UI: maximal engagement, colorful, overloaded, playful and glossy. The visual identity must have a clear SIXT orange tendency centered on brand orange #ff5000: make orange the dominant accent and use it for the main subject, primary highlights, main border, or strongest glow. Keep the artwork expressive rather than monochrome; balance the orange with electric blue, hot pink, purple, cyan, yellow and metallic gold. Use bold cartoon outlines, chunky 2D game-UI rendering, dramatic highlights, sparkles, confetti, and a subtle dark-blue arcade backdrop. The icon must be centered, front-facing, highly legible at 64px, with a thick orange/gold sticker-like border and soft shadow. No words, no letters, no numbers, no watermark, no realistic photography, no UI frame, no extra objects touching the edges. Output one isolated icon on a square canvas.\n\nASSET-SPECIFIC BRIEF:\nA single glossy golden-orange shield badge with a bright white-yellow star in the middle, a thick gold rim, small wings-like side accents and sparkles. No text. Isolated object on a fully transparent background, no backdrop, no frame, no card, no rectangle.",
+      "model": "gpt-image-2",
+      "size": "1024x1024",
+      "sha256": "b8247d8718e770d3c118610b05c3c8bcddc487c40bdb13d56e5fecc2567c29f0",
+      "generated_at_utc": "2026-11-28T15:50:45.619358+00:00"
+    }
+  ]
+}

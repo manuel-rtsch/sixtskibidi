@@ -82,6 +82,19 @@ Existing reservations:
 
 (Other 2: the `ConfigureAddOns`/`SelectLocation`/`SuggestLocations`/`GetOffers` filters already listed above.)
 
+## Asset generation rule
+
+Image generation is expensive. Never regenerate existing assets unless the user explicitly asks for those assets to be regenerated. When adding or changing assets, generate only the specifically requested new assets; do not run an all-assets generation command by default.
+
+### No rectangular borders on assets
+
+Assets must never show a rectangular border, box, or opaque background around the object.
+Every icon/sprite/card PNG must have a real alpha channel: pixels outside the object's own
+silhouette (including the rounded corners of cards) are fully transparent. Check the four
+corners of every new or regenerated asset (`alpha == 0`), and remove any dark/white/checkerboard
+backdrop (flood-fill from the border) before using it in the UI. Full-bleed art (e.g. the
+spin header) is the only exception.
+
 ## Rules I must follow
 
 - **Never invent ids.** Every tool result names the next step and returns the ids it

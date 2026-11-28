@@ -1,0 +1,141 @@
+{
+  "pipeline": "sixtskibidi-asset-pipeline",
+  "model": "gpt-image-2",
+  "assets": [
+    {
+      "name": "car-convertible-common",
+      "file": "apps/web/public/assets/cars/rarity/car-convertible-common.png",
+      "prompt": "Create a single square mobile-app navigation icon in the same visual language as a wildly gamified car-rental app inspired by Temu/Aliexpress promotional UI: maximal engagement, colorful, overloaded, playful and glossy. The visual identity must have a clear SIXT orange tendency centered on brand orange #ff5000: make orange the dominant accent and use it for the main subject, primary highlights, main border, or strongest glow. Keep the artwork expressive rather than monochrome; balance the orange with electric blue, hot pink, purple, cyan, yellow and metallic gold. Use bold cartoon outlines, chunky 2D game-UI rendering, dramatic highlights, sparkles, confetti, and a subtle dark-blue arcade backdrop. The icon must be centered, front-facing, highly legible at 64px, with a thick orange/gold sticker-like border and soft shadow. No words, no letters, no numbers, no watermark, no realistic photography, no UI frame, no extra objects touching the edges. Output one isolated icon on a square canvas.\n\nASSET-SPECIFIC BRIEF:\nA common-rarity version of the SIXT-orange convertible car: compact, friendly and practical, with a matte grey rarity frame, a few simple details, and restrained highlights. Keep the car itself SIXT orange #ff5000.",
+      "model": "gpt-image-2",
+      "size": "1024x1024",
+      "sha256": "14dc82d6a7b2f9a094c0b85be370dd61577c9ef8ba6f808e23dd379e7534ca06",
+      "generated_at_utc": "2026-11-28T13:30:52.686048+00:00"
+    },
+    {
+      "name": "car-convertible-rare",
+      "file": "apps/web/public/assets/cars/rarity/car-convertible-rare.png",
+      "prompt": "Create a single square mobile-app navigation icon in the same visual language as a wildly gamified car-rental app inspired by Temu/Aliexpress promotional UI: maximal engagement, colorful, overloaded, playful and glossy. The visual identity must have a clear SIXT orange tendency centered on brand orange #ff5000: make orange the dominant accent and use it for the main subject, primary highlights, main border, or strongest glow. Keep the artwork expressive rather than monochrome; balance the orange with electric blue, hot pink, purple, cyan, yellow and metallic gold. Use bold cartoon outlines, chunky 2D game-UI rendering, dramatic highlights, sparkles, confetti, and a subtle dark-blue arcade backdrop. The icon must be centered, front-facing, highly legible at 64px, with a thick orange/gold sticker-like border and soft shadow. No words, no letters, no numbers, no watermark, no realistic photography, no UI frame, no extra objects touching the edges. Output one isolated icon on a square canvas.\n\nASSET-SPECIFIC BRIEF:\nA rare-rarity version of the SIXT-orange convertible car: sleeker proportions, upgraded gold trim and brighter highlights, with a metallic gold rarity frame and a few extra sparkles. Keep the car itself SIXT orange #ff5000.",
+      "model": "gpt-image-2",
+      "size": "1024x1024",
+      "sha256": "7add522d3bedf3af5e6cb903d51db9be450e7f3decae6fc55a84a62ec2d05e84",
+      "generated_at_utc": "2026-11-28T13:31:09.402855+00:00"
+    },
+    {
+      "name": "car-convertible-epic",
+      "file": "apps/web/public/assets/cars/rarity/car-convertible-epic.png",
+      "prompt": "Create a single square mobile-app navigation icon in the same visual language as a wildly gamified car-rental app inspired by Temu/Aliexpress promotional UI: maximal engagement, colorful, overloaded, playful and glossy. The visual identity must have a clear SIXT orange tendency centered on brand orange #ff5000: make orange the dominant accent and use it for the main subject, primary highlights, main border, or strongest glow. Keep the artwork expressive rather than monochrome; balance the orange with electric blue, hot pink, purple, cyan, yellow and metallic gold. Use bold cartoon outlines, chunky 2D game-UI rendering, dramatic highlights, sparkles, confetti, and a subtle dark-blue arcade backdrop. The icon must be centered, front-facing, highly legible at 64px, with a thick orange/gold sticker-like border and soft shadow. No words, no letters, no numbers, no watermark, no realistic photography, no UI frame, no extra objects touching the edges. Output one isolated icon on a square canvas.\n\nASSET-SPECIFIC BRIEF:\nAn epic-rarity version of the SIXT-orange convertible car: dramatic aerodynamic proportions, an expressive spoiler, glowing accents and abundant sparkles, with a vivid purple rarity frame. Keep the car itself SIXT orange #ff5000.",
+      "model": "gpt-image-2",
+      "size": "1024x1024",
+      "sha256": "32cb411ec110f2a759c175fc6750acdc3290c29e06824e66559aac4e75ec64eb",
+      "generated_at_utc": "2026-11-28T13:31:26.003972+00:00"
+    },
+    {
+      "name": "car-sedan-common",
+      "file": "apps/web/public/assets/cars/rarity/car-sedan-common.png",
+      "prompt": "Create a single square mobile-app navigation icon in the same visual language as a wildly gamified car-rental app inspired by Temu/Aliexpress promotional UI: maximal engagement, colorful, overloaded, playful and glossy. The visual identity must have a clear SIXT orange tendency centered on brand orange #ff5000: make orange the dominant accent and use it for the main subject, primary highlights, main border, or strongest glow. Keep the artwork expressive rather than monochrome; balance the orange with electric blue, hot pink, purple, cyan, yellow and metallic gold. Use bold cartoon outlines, chunky 2D game-UI rendering, dramatic highlights, sparkles, confetti, and a subtle dark-blue arcade backdrop. The icon must be centered, front-facing, highly legible at 64px, with a thick orange/gold sticker-like border and soft shadow. No words, no letters, no numbers, no watermark, no realistic photography, no UI frame, no extra objects touching the edges. Output one isolated icon on a square canvas.\n\nASSET-SPECIFIC BRIEF:\nA common-rarity version of the SIXT-orange sedan: practical compact proportions, a matte grey rarity frame, simple details and restrained highlights. Keep the car itself SIXT orange #ff5000.",
+      "model": "gpt-image-2",
+      "size": "1024x1024",
+      "sha256": "ba1660278d5430ac9b199d8a0d39bb4f702fbfbe96e18aae5e02a23f42f6f4f5",
+      "generated_at_utc": "2026-11-28T13:36:50.162903+00:00"
+    },
+    {
+      "name": "car-sedan-rare",
+      "file": "apps/web/public/assets/cars/rarity/car-sedan-rare.png",
+      "prompt": "Create a single square mobile-app navigation icon in the same visual language as a wildly gamified car-rental app inspired by Temu/Aliexpress promotional UI: maximal engagement, colorful, overloaded, playful and glossy. The visual identity must have a clear SIXT orange tendency centered on brand orange #ff5000: make orange the dominant accent and use it for the main subject, primary highlights, main border, or strongest glow. Keep the artwork expressive rather than monochrome; balance the orange with electric blue, hot pink, purple, cyan, yellow and metallic gold. Use bold cartoon outlines, chunky 2D game-UI rendering, dramatic highlights, sparkles, confetti, and a subtle dark-blue arcade backdrop. The icon must be centered, front-facing, highly legible at 64px, with a thick orange/gold sticker-like border and soft shadow. No words, no letters, no numbers, no watermark, no realistic photography, no UI frame, no extra objects touching the edges. Output one isolated icon on a square canvas.\n\nASSET-SPECIFIC BRIEF:\nA rare-rarity version of the SIXT-orange sedan: refined proportions, upgraded gold trim, metallic gold rarity frame and brighter highlights. Keep the car itself SIXT orange #ff5000.",
+      "model": "gpt-image-2",
+      "size": "1024x1024",
+      "sha256": "948801d057c7cd3c457412d7e0089a0f91caedc7fc6fab63e2341a61a5a3b101",
+      "generated_at_utc": "2026-11-28T13:37:11.142601+00:00"
+    },
+    {
+      "name": "car-sedan-epic",
+      "file": "apps/web/public/assets/cars/rarity/car-sedan-epic.png",
+      "prompt": "Create a single square mobile-app navigation icon in the same visual language as a wildly gamified car-rental app inspired by Temu/Aliexpress promotional UI: maximal engagement, colorful, overloaded, playful and glossy. The visual identity must have a clear SIXT orange tendency centered on brand orange #ff5000: make orange the dominant accent and use it for the main subject, primary highlights, main border, or strongest glow. Keep the artwork expressive rather than monochrome; balance the orange with electric blue, hot pink, purple, cyan, yellow and metallic gold. Use bold cartoon outlines, chunky 2D game-UI rendering, dramatic highlights, sparkles, confetti, and a subtle dark-blue arcade backdrop. The icon must be centered, front-facing, highly legible at 64px, with a thick orange/gold sticker-like border and soft shadow. No words, no letters, no numbers, no watermark, no realistic photography, no UI frame, no extra objects touching the edges. Output one isolated icon on a square canvas.\n\nASSET-SPECIFIC BRIEF:\nAn epic-rarity version of the SIXT-orange sedan: dramatic premium proportions, aerodynamic body kit, glowing accents and abundant sparkles, with a vivid purple rarity frame. Keep the car itself SIXT orange #ff5000.",
+      "model": "gpt-image-2",
+      "size": "1024x1024",
+      "sha256": "44dc9845aa054b7822f0c56f44bd574e562897885297afebf9ee1d55d8970d5a",
+      "generated_at_utc": "2026-11-28T13:37:27.899235+00:00"
+    },
+    {
+      "name": "car-hatchback-common",
+      "file": "apps/web/public/assets/cars/rarity/car-hatchback-common.png",
+      "prompt": "Create a single square mobile-app navigation icon in the same visual language as a wildly gamified car-rental app inspired by Temu/Aliexpress promotional UI: maximal engagement, colorful, overloaded, playful and glossy. The visual identity must have a clear SIXT orange tendency centered on brand orange #ff5000: make orange the dominant accent and use it for the main subject, primary highlights, main border, or strongest glow. Keep the artwork expressive rather than monochrome; balance the orange with electric blue, hot pink, purple, cyan, yellow and metallic gold. Use bold cartoon outlines, chunky 2D game-UI rendering, dramatic highlights, sparkles, confetti, and a subtle dark-blue arcade backdrop. The icon must be centered, front-facing, highly legible at 64px, with a thick orange/gold sticker-like border and soft shadow. No words, no letters, no numbers, no watermark, no realistic photography, no UI frame, no extra objects touching the edges. Output one isolated icon on a square canvas.\n\nASSET-SPECIFIC BRIEF:\nA common-rarity version of the SIXT-orange hatchback: friendly compact proportions, a matte grey rarity frame, simple details and restrained highlights. Keep the car itself SIXT orange #ff5000.",
+      "model": "gpt-image-2",
+      "size": "1024x1024",
+      "sha256": "45cdf8c2ef588269fb906a4a270e89f4f74bafb2f87f6cf46daf8d5be5f95e96",
+      "generated_at_utc": "2026-11-28T13:37:48.366459+00:00"
+    },
+    {
+      "name": "car-hatchback-rare",
+      "file": "apps/web/public/assets/cars/rarity/car-hatchback-rare.png",
+      "prompt": "Create a single square mobile-app navigation icon in the same visual language as a wildly gamified car-rental app inspired by Temu/Aliexpress promotional UI: maximal engagement, colorful, overloaded, playful and glossy. The visual identity must have a clear SIXT orange tendency centered on brand orange #ff5000: make orange the dominant accent and use it for the main subject, primary highlights, main border, or strongest glow. Keep the artwork expressive rather than monochrome; balance the orange with electric blue, hot pink, purple, cyan, yellow and metallic gold. Use bold cartoon outlines, chunky 2D game-UI rendering, dramatic highlights, sparkles, confetti, and a subtle dark-blue arcade backdrop. The icon must be centered, front-facing, highly legible at 64px, with a thick orange/gold sticker-like border and soft shadow. No words, no letters, no numbers, no watermark, no realistic photography, no UI frame, no extra objects touching the edges. Output one isolated icon on a square canvas.\n\nASSET-SPECIFIC BRIEF:\nA rare-rarity version of the SIXT-orange hatchback: sportier proportions, upgraded gold trim, metallic gold rarity frame and brighter highlights. Keep the car itself SIXT orange #ff5000.",
+      "model": "gpt-image-2",
+      "size": "1024x1024",
+      "sha256": "a93272163fe47c2e8fdc3f67685ad6a72acc48942634e4cc9b910a1326456dcc",
+      "generated_at_utc": "2026-11-28T13:38:03.611015+00:00"
+    },
+    {
+      "name": "car-hatchback-epic",
+      "file": "apps/web/public/assets/cars/rarity/car-hatchback-epic.png",
+      "prompt": "Create a single square mobile-app navigation icon in the same visual language as a wildly gamified car-rental app inspired by Temu/Aliexpress promotional UI: maximal engagement, colorful, overloaded, playful and glossy. The visual identity must have a clear SIXT orange tendency centered on brand orange #ff5000: make orange the dominant accent and use it for the main subject, primary highlights, main border, or strongest glow. Keep the artwork expressive rather than monochrome; balance the orange with electric blue, hot pink, purple, cyan, yellow and metallic gold. Use bold cartoon outlines, chunky 2D game-UI rendering, dramatic highlights, sparkles, confetti, and a subtle dark-blue arcade backdrop. The icon must be centered, front-facing, highly legible at 64px, with a thick orange/gold sticker-like border and soft shadow. No words, no letters, no numbers, no watermark, no realistic photography, no UI frame, no extra objects touching the edges. Output one isolated icon on a square canvas.\n\nASSET-SPECIFIC BRIEF:\nAn epic-rarity version of the SIXT-orange hatchback: exaggerated sporty body kit, glowing accents and abundant sparkles, with a vivid purple rarity frame. Keep the car itself SIXT orange #ff5000.",
+      "model": "gpt-image-2",
+      "size": "1024x1024",
+      "sha256": "ab2692181302e5f398500e4e7dad70e28be690a9212cac09daeec00694c919a1",
+      "generated_at_utc": "2026-11-28T13:38:19.772007+00:00"
+    },
+    {
+      "name": "car-suv-common",
+      "file": "apps/web/public/assets/cars/rarity/car-suv-common.png",
+      "prompt": "Create a single square mobile-app navigation icon in the same visual language as a wildly gamified car-rental app inspired by Temu/Aliexpress promotional UI: maximal engagement, colorful, overloaded, playful and glossy. The visual identity must have a clear SIXT orange tendency centered on brand orange #ff5000: make orange the dominant accent and use it for the main subject, primary highlights, main border, or strongest glow. Keep the artwork expressive rather than monochrome; balance the orange with electric blue, hot pink, purple, cyan, yellow and metallic gold. Use bold cartoon outlines, chunky 2D game-UI rendering, dramatic highlights, sparkles, confetti, and a subtle dark-blue arcade backdrop. The icon must be centered, front-facing, highly legible at 64px, with a thick orange/gold sticker-like border and soft shadow. No words, no letters, no numbers, no watermark, no realistic photography, no UI frame, no extra objects touching the edges. Output one isolated icon on a square canvas.\n\nASSET-SPECIFIC BRIEF:\nA common-rarity version of the SIXT-orange SUV: sturdy practical proportions, a matte grey rarity frame, simple details and restrained highlights. Keep the car itself SIXT orange #ff5000.",
+      "model": "gpt-image-2",
+      "size": "1024x1024",
+      "sha256": "6bb26c01b4cd4c7fbeeb49001423bc8335e65501133cf370b2d1037574968efb",
+      "generated_at_utc": "2026-11-28T13:38:39.668719+00:00"
+    },
+    {
+      "name": "car-suv-rare",
+      "file": "apps/web/public/assets/cars/rarity/car-suv-rare.png",
+      "prompt": "Create a single square mobile-app navigation icon in the same visual language as a wildly gamified car-rental app inspired by Temu/Aliexpress promotional UI: maximal engagement, colorful, overloaded, playful and glossy. The visual identity must have a clear SIXT orange tendency centered on brand orange #ff5000: make orange the dominant accent and use it for the main subject, primary highlights, main border, or strongest glow. Keep the artwork expressive rather than monochrome; balance the orange with electric blue, hot pink, purple, cyan, yellow and metallic gold. Use bold cartoon outlines, chunky 2D game-UI rendering, dramatic highlights, sparkles, confetti, and a subtle dark-blue arcade backdrop. The icon must be centered, front-facing, highly legible at 64px, with a thick orange/gold sticker-like border and soft shadow. No words, no letters, no numbers, no watermark, no realistic photography, no UI frame, no extra objects touching the edges. Output one isolated icon on a square canvas.\n\nASSET-SPECIFIC BRIEF:\nA rare-rarity version of the SIXT-orange SUV: upgraded off-road trim, metallic gold rarity frame, larger tires and brighter highlights. Keep the car itself SIXT orange #ff5000.",
+      "model": "gpt-image-2",
+      "size": "1024x1024",
+      "sha256": "3e8cda751ae7d2369f6443c396fd49be77ff43847110237f5041ff08a84ca766",
+      "generated_at_utc": "2026-11-28T13:38:55.921946+00:00"
+    },
+    {
+      "name": "car-suv-epic",
+      "file": "apps/web/public/assets/cars/rarity/car-suv-epic.png",
+      "prompt": "Create a single square mobile-app navigation icon in the same visual language as a wildly gamified car-rental app inspired by Temu/Aliexpress promotional UI: maximal engagement, colorful, overloaded, playful and glossy. The visual identity must have a clear SIXT orange tendency centered on brand orange #ff5000: make orange the dominant accent and use it for the main subject, primary highlights, main border, or strongest glow. Keep the artwork expressive rather than monochrome; balance the orange with electric blue, hot pink, purple, cyan, yellow and metallic gold. Use bold cartoon outlines, chunky 2D game-UI rendering, dramatic highlights, sparkles, confetti, and a subtle dark-blue arcade backdrop. The icon must be centered, front-facing, highly legible at 64px, with a thick orange/gold sticker-like border and soft shadow. No words, no letters, no numbers, no watermark, no realistic photography, no UI frame, no extra objects touching the edges. Output one isolated icon on a square canvas.\n\nASSET-SPECIFIC BRIEF:\nAn epic-rarity version of the SIXT-orange SUV: imposing lifted proportions, dramatic roof gear, glowing accents and abundant sparkles, with a vivid purple rarity frame. Keep the car itself SIXT orange #ff5000.",
+      "model": "gpt-image-2",
+      "size": "1024x1024",
+      "sha256": "80353e42f002e1f1a3c5028fb2911757b104ba5f0dbaaf5eab001f56c9f00ec4",
+      "generated_at_utc": "2026-11-28T13:39:12.205617+00:00"
+    },
+    {
+      "name": "car-van-common",
+      "file": "apps/web/public/assets/cars/rarity/car-van-common.png",
+      "prompt": "Create a single square mobile-app navigation icon in the same visual language as a wildly gamified car-rental app inspired by Temu/Aliexpress promotional UI: maximal engagement, colorful, overloaded, playful and glossy. The visual identity must have a clear SIXT orange tendency centered on brand orange #ff5000: make orange the dominant accent and use it for the main subject, primary highlights, main border, or strongest glow. Keep the artwork expressive rather than monochrome; balance the orange with electric blue, hot pink, purple, cyan, yellow and metallic gold. Use bold cartoon outlines, chunky 2D game-UI rendering, dramatic highlights, sparkles, confetti, and a subtle dark-blue arcade backdrop. The icon must be centered, front-facing, highly legible at 64px, with a thick orange/gold sticker-like border and soft shadow. No words, no letters, no numbers, no watermark, no realistic photography, no UI frame, no extra objects touching the edges. Output one isolated icon on a square canvas.\n\nASSET-SPECIFIC BRIEF:\nA common-rarity version of the SIXT-orange passenger van: roomy practical proportions, a matte grey rarity frame, simple details and restrained highlights. Keep the van itself SIXT orange #ff5000.",
+      "model": "gpt-image-2",
+      "size": "1024x1024",
+      "sha256": "9c226fcd818fcf5d6602969b002b1cc4b2f95f67b14f6f5938e5c0c922a075a8",
+      "generated_at_utc": "2026-11-28T13:39:30.867181+00:00"
+    },
+    {
+      "name": "car-van-rare",
+      "file": "apps/web/public/assets/cars/rarity/car-van-rare.png",
+      "prompt": "Create a single square mobile-app navigation icon in the same visual language as a wildly gamified car-rental app inspired by Temu/Aliexpress promotional UI: maximal engagement, colorful, overloaded, playful and glossy. The visual identity must have a clear SIXT orange tendency centered on brand orange #ff5000: make orange the dominant accent and use it for the main subject, primary highlights, main border, or strongest glow. Keep the artwork expressive rather than monochrome; balance the orange with electric blue, hot pink, purple, cyan, yellow and metallic gold. Use bold cartoon outlines, chunky 2D game-UI rendering, dramatic highlights, sparkles, confetti, and a subtle dark-blue arcade backdrop. The icon must be centered, front-facing, highly legible at 64px, with a thick orange/gold sticker-like border and soft shadow. No words, no letters, no numbers, no watermark, no realistic photography, no UI frame, no extra objects touching the edges. Output one isolated icon on a square canvas.\n\nASSET-SPECIFIC BRIEF:\nA rare-rarity version of the SIXT-orange passenger van: upgraded touring trim, metallic gold rarity frame, refined proportions and brighter highlights. Keep the van itself SIXT orange #ff5000.",
+      "model": "gpt-image-2",
+      "size": "1024x1024",
+      "sha256": "d2f971ff72c5bb85798c668881875ca5763d1e28510f872c83377be4a075ad65",
+      "generated_at_utc": "2026-11-28T13:39:54.075291+00:00"
+    },
+    {
+      "name": "car-van-epic",
+      "file": "apps/web/public/assets/cars/rarity/car-van-epic.png",
+      "prompt": "Create a single square mobile-app navigation icon in the same visual language as a wildly gamified car-rental app inspired by Temu/Aliexpress promotional UI: maximal engagement, colorful, overloaded, playful and glossy. The visual identity must have a clear SIXT orange tendency centered on brand orange #ff5000: make orange the dominant accent and use it for the main subject, primary highlights, main border, or strongest glow. Keep the artwork expressive rather than monochrome; balance the orange with electric blue, hot pink, purple, cyan, yellow and metallic gold. Use bold cartoon outlines, chunky 2D game-UI rendering, dramatic highlights, sparkles, confetti, and a subtle dark-blue arcade backdrop. The icon must be centered, front-facing, highly legible at 64px, with a thick orange/gold sticker-like border and soft shadow. No words, no letters, no numbers, no watermark, no realistic photography, no UI frame, no extra objects touching the edges. Output one isolated icon on a square canvas.\n\nASSET-SPECIFIC BRIEF:\nAn epic-rarity version of the SIXT-orange passenger van: dramatic oversized proportions, neon touring details, glowing accents and abundant sparkles, with a vivid purple rarity frame. Keep the van itself SIXT orange #ff5000.",
+      "model": "gpt-image-2",
+      "size": "1024x1024",
+      "sha256": "5c765c842038fbb82e7b82a481b35f63c4d347a8218af03252bd9d5e8af8c4d8",
+      "generated_at_utc": "2026-11-28T13:40:11.782941+00:00"
+    }
+  ]
+}

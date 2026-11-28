@@ -5,7 +5,7 @@ from __future__ import annotations
 import argparse
 import json
 
-from pipeline import run_pipeline
+from . import run_pipeline
 
 
 def main() -> None:

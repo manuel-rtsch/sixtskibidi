@@ -1,0 +1,268 @@
+.spin {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  height: 100%;
+}
+
+/* ---------- Free-spin ribbon (sits under the header) ---------- */
+.free-spin {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-top: -22px;
+  padding: 6px 24px 8px;
+  border: 3px solid var(--yellow);
+  border-radius: 16px;
+  background: linear-gradient(180deg, #ff9a2e 0%, var(--orange) 55%, #d93a00 100%);
+  box-shadow: inset 0 2px #ffffff80, 0 4px 0 #0b0d30, 0 8px 18px #ff500055;
+  text-transform: uppercase;
+  line-height: 1;
+  text-shadow: 0 2px 0 #7a1d00;
+}
+.free-spin strong { font-size: 32px; font-weight: 900; }
+.free-spin span { font-size: 17px; font-weight: 900; }
+
+/* Fills the height left on screen; the machine scales to fit (frame 2/3 of width + 19% overhang). */
+.machine-fit {
+  --w: min(100cqw, calc(100cqh / 0.857));
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  container-type: size;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+}
+
+/* ---------- Slot machine ----------
+   The frame art (1536x1024) has a transparent window whose bounds are written
+   by the pipeline to slot-machine-frame.window.json. The reels sit behind the
+   frame and are sized to that exact rect (percent of the frame). */
+.machine {
+  --win-left: 17.12%;
+  --win-top: 35.84%;
+  --win-width: 65.76%;
+  --win-height: 35.45%;
+  position: relative;
+  width: var(--w);
+  aspect-ratio: 3 / 2;
+  /* room for the spin button overhanging the frame bottom */
+  margin-bottom: calc(var(--w) * 0.19);
+  container-type: inline-size;
+  filter: drop-shadow(0 10px 18px #ff500044);
+}
+
+.machine__frame {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.machine__frame--pulled { visibility: hidden; }
+.machine--spinning .machine__frame:not(.machine__frame--pulled) { visibility: hidden; }
+.machine--spinning .machine__frame--pulled { visibility: visible; }
+
+.machine__reels {
+  position: absolute;
+  z-index: 0;
+  /* 0.4% bleed hides behind the bezel so no seam shows */
+  left: calc(var(--win-left) - 0.4%);
+  top: calc(var(--win-top) - 0.6%);
+  width: calc(var(--win-width) + 0.8%);
+  height: calc(var(--win-height) + 1.2%);
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.2%;
+  background: #0b0d30;
+}
+
+.reel {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  background: linear-gradient(#e9e3d6, #fffaf0 30%, #fffaf0 70%, #e9e3d6);
+}
+/* depth shading over the reel face */
+.reel::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(#0000004d, transparent 22%, transparent 78%, #0000004d);
+}
+
+.reel__strip {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: calc(var(--strip-length) * 100%);
+  display: flex;
+  flex-direction: column;
+  will-change: transform;
+}
+.reel__strip img { flex: 1 1 0; width: 100%; min-height: 0; object-fit: contain; padding: 2%; }
+
+/* Title in the top plaque */
+.machine__title {
+  position: absolute;
+  z-index: 2;
+  left: 28%;
+  right: 28%;
+  top: 14.8%;
+  height: 14.2%;
+  display: grid;
+  place-items: center;
+  font-size: 4cqw;
+  font-weight: 900;
+  line-height: 1;
+  white-space: nowrap;
+  color: var(--yellow);
+  text-transform: uppercase;
+  text-shadow: 0 0.4cqw 0 var(--orange), 0 0.8cqw 0 #0b0d30;
+}
+
+/* Live status text inside the frame's bottom tray */
+.machine__status {
+  position: absolute;
+  z-index: 2;
+  left: 20%;
+  right: 20%;
+  top: 77.5%;
+  height: 11.5%;
+  display: grid;
+  place-items: center;
+  font-size: 3.6cqw;
+  font-weight: 900;
+  line-height: 1;
+  text-align: center;
+  white-space: nowrap;
+  color: var(--yellow);
+  text-transform: uppercase;
+  text-shadow: 0 0.3cqw 0 #0b0d30;
+}
+.machine--spinning .machine__status { animation: status-pulse 0.7s ease-in-out infinite alternate; }
+@keyframes status-pulse { from { opacity: 0.55; } to { opacity: 1; } }
+
+/* Invisible hotspot over the lever painted into the frame art */
+.machine__lever {
+  position: absolute;
+  z-index: 2;
+  left: 86%;
+  top: 33%;
+  width: 11%;
+  height: 40%;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+/* Spin button sits in the bottom tray and overhangs the frame */
+.machine__spin {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  top: 90%;
+  width: 34cqw;
+  padding: 0;
+  border: 0;
+  background: none;
+  transform: translateX(-50%);
+  filter: drop-shadow(0 5px 0 #0b0d30) drop-shadow(0 0 14px #ffb91d88);
+  transition: transform 0.15s, filter 0.15s;
+}
+.machine__spin img { width: 100%; height: auto; aspect-ratio: 1; object-fit: contain; }
+.machine__spin:not(:disabled) img { animation: spin-idle 1.6s ease-in-out infinite; }
+@keyframes spin-idle { 50% { transform: scale(1.06); } }
+.machine__spin:not(:disabled):active { transform: translateX(-50%) scale(0.94); }
+.machine__spin:disabled { filter: grayscale(0.6) brightness(0.8) drop-shadow(0 5px 0 #0b0d30); }
+
+@media (prefers-reduced-motion: reduce) {
+  .reel__strip { transition-duration: 1ms !important; }
+  .machine--spinning .machine__status { animation: none; }
+  .machine__spin img { animation: none !important; }
+}
+
+/* ---------- Header banner with overlays ----------
+   The art keeps its top ~25% free for the (transparent) top bar. */
+.spin-header {
+  position: relative;
+  /* bleed to the shell edges and up under the overlay top bar */
+  margin: 0 0 calc(var(--gutter) * -1);
+  aspect-ratio: 100 / 58;
+  align-self: stretch;
+  overflow: hidden;
+  color: #fff;
+  text-transform: uppercase;
+  container-type: inline-size;
+}
+.spin-header__art {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center bottom;
+}
+
+.spin-header__tag {
+  position: absolute;
+  top: 17cqw;
+  right: 0;
+  padding: 1.2cqw 3cqw;
+  border-radius: 2.5cqw 0 0 2.5cqw;
+  background: #0b0d30aa;
+  font-size: 3.8cqw;
+  font-weight: 900;
+}
+
+.spin-header__badge {
+  position: absolute;
+  top: 25cqw;
+  right: 4cqw;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 1.5cqw 4cqw;
+  border: 0.6cqw solid var(--yellow);
+  border-radius: 3cqw;
+  background: linear-gradient(#ff3b3b, #b81d1d);
+  box-shadow: 0 1cqw 0 #0b0d30;
+  line-height: 1;
+  transform: rotate(3deg);
+}
+.spin-header__badge strong { font-size: 8cqw; font-weight: 900; }
+.spin-header__badge span { font-size: 3.8cqw; font-weight: 900; }
+
+.spin-header__timer {
+  position: absolute;
+  bottom: 2.5cqw;
+  left: 4cqw;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-shadow: 0 0.5cqw 0 #0b0d30, 0 0 2cqw #0b0d30cc;
+}
+.spin-header__timer time {
+  font-size: 8cqw;
+  font-weight: 900;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  display: inline-block;
+  transform-origin: left center;
+  animation: timer-pulse 1s ease-in-out infinite;
+}
+@keyframes timer-pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.03); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .spin-header__timer time { animation: none; }
+}
+.spin-header__timer small { font-size: 3cqw; font-weight: 800; }
