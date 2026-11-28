@@ -2,6 +2,8 @@
 
 STYLE = """Create a single square mobile-app navigation icon in the same visual language as a wildly gamified car-rental app inspired by Temu/Aliexpress promotional UI: maximal engagement, colorful, overloaded, playful and glossy. The visual identity must have a clear SIXT orange tendency centered on brand orange #ff5000: make orange the dominant accent and use it for the main subject, primary highlights, main border, or strongest glow. Keep the artwork expressive rather than monochrome; balance the orange with electric blue, hot pink, purple, cyan, yellow and metallic gold. Use bold cartoon outlines, chunky 2D game-UI rendering, dramatic highlights, sparkles, confetti, and a subtle dark-blue arcade backdrop. The icon must be centered, front-facing, highly legible at 64px, with a thick orange/gold sticker-like border and soft shadow. No words, no letters, no numbers, no watermark, no realistic photography, no UI frame, no extra objects touching the edges. Output one isolated icon on a square canvas."""
 
+NAV_STYLE = """Create a single, very simple mobile-app bottom-navigation icon. It must read instantly at 40px: ONE bold central object, flat-ish chunky 2D game-UI rendering, a thick dark outline, 2-3 colors only plus one soft highlight. SIXT orange #ff5000 is the dominant color, with gold/yellow as the secondary accent. No sparkles, no confetti, no stars, no glow, no background scene, no extra objects, no border or frame, no text. Centered on a fully transparent background with generous padding, no rectangle behind it."""
+
 BANNER_PROMPT = f"""{STYLE}
 
 Create a wide horizontal promotional banner for the app brand "SIXTSKIBIDI". The exact text SIXTSKIBIDI must be large, bold, centered, and clearly readable, rendered as chunky orange #ff5000 and yellow-gold 3D arcade lettering with a deep purple shadow. Surround it with playful car-rental game elements: a tiny orange-red sports car, gold coins, sparkles, confetti, neon pink and cyan accents. Use a rich electric-blue to purple gradient background with a glossy game-promo finish, while keeping orange as the strongest brand accent. Keep the composition wide and uncluttered, with generous padding around the lettering. No other words, no numbers, no watermark, no realistic photography."""
@@ -44,6 +46,10 @@ GAME_ASSETS = {
     "slot-machine-container": "A wide portrait-oriented arcade slot-machine cabinet for a mobile car-rental game, inspired by colorful casino game interfaces: deep electric-blue body, thick gold and orange trim, a large rounded three-reel window, chrome highlights, glowing bulbs, playful confetti, and a small side lever. Leave the central reel window clean and empty for UI overlays. No words, no letters, no numbers, no cars, no buttons, no watermark. Output a single isolated machine cabinet on a transparent or very dark navy background, designed to sit behind HTML/CSS controls.",
     "mystery-box-gold": "A portrait rounded-rectangle game card button for a mobile car-rental game, with a thick gold and orange border and a rich purple-to-violet gradient interior with a soft radial glow, sparkles, and small stars. Centered in the upper 75%: one large glossy golden gift box with a big golden bow and ribbon, star patterns on the sides, shiny highlights, and a few floating sparkles. The bottom 25% of the card interior is a clean, plain dark-purple area left EMPTY for an HTML text label. No words, no letters, no numbers, no watermark. The card fills the canvas with transparent area only outside its rounded corners.",
     "mystery-box-car": "A portrait rounded-rectangle game card button for a mobile car-rental game, with a thick gold and orange border and a rich purple-to-violet gradient interior with a soft radial glow, sparkles, and small stars. Centered in the upper 75%: one large glossy golden mystery crate/gift box, bigger and more luxurious than a plain gift, with a golden bow, and a big bold white-and-gold question mark on its front. A dark, mysterious silhouette of a sports car peeks out from behind the box on the right side. The bottom 25% of the card interior is a clean, plain dark-purple area left EMPTY for an HTML text label. No words, no letters, no numbers other than the single question-mark symbol, no watermark. The card fills the canvas with transparent area only outside its rounded corners.",
+    "bp-trophy": "A single glossy golden trophy cup (pokal) with two handles, a bright star on the cup, a small orange gem on the base, shiny highlights and tiny sparkles. Isolated object on a fully transparent background, no backdrop, no frame, no card, no rectangle.",
+    "bp-gift": "A single glossy gift box in SIXT orange #ff5000 with a yellow ribbon and a big bow, bold cartoon outline, shiny highlights and tiny sparkles. Isolated object on a fully transparent background, no backdrop, no frame, no card, no rectangle.",
+    "bp-gift-golden": "A single luxurious all-golden gift box with a golden ribbon and bow, star patterns on its sides, strong shiny highlights and a few sparkles, looking more valuable than a normal gift. Isolated object on a fully transparent background, no backdrop, no frame, no card, no rectangle.",
+    "bp-level-shield": "A single glossy golden-orange shield badge with a bright white-yellow star in the middle, a thick gold rim, small wings-like side accents and sparkles. No text. Isolated object on a fully transparent background, no backdrop, no frame, no card, no rectangle.",
     "spin-button": "A single large circular arcade SPIN button for a mobile slot machine, isolated and centered on a square transparent background. Use a glossy gold and orange casino medallion with a thick dark-blue outline, crown and coin details, colorful blue and pink accents, and the exact readable words SPIN plus 1 SPIN = 1 RENTAL! inside the button. The button must be fully visible from edge to edge with generous transparent padding, no clipping, no neighboring buttons, no sprite sheet, no background glow or scene, no other objects, no watermark. Preserve a true circular silhouette and clean alpha around the entire object; output exactly one button asset suitable for CSS background-image use."
 }
 
@@ -74,23 +80,25 @@ CAR_ASSETS = {
 }
 
 ASSETS = {
-    "home-lock": "A cute oversized orange-and-gold padlock with a tiny car-shaped keyhole, glowing orange shackle, pink enamel details, and a small burst of victory stars.",
-    "cars-sportscar": "A flashy low SIXT-orange #ff5000 exotic sports car viewed in three-quarter front view, with cyan windows, gold rims, exaggerated cartoon highlights, and orange speed streaks.",
-    "lucky-spin": "A colorful casino prize wheel with a gold rim, wedges in pink, yellow, cyan and purple, tiny car prizes around the rim, and a shiny red pointer at the top.",
-    "battle-pass": "A golden shield badge with a bright star and a small golden trophy in front, surrounded by a vivid blue XP glow, level-up sparkles, and a purple ribbon.",
-    "my-garage": "A cute orange-and-purple garage building with a raised door revealing a shiny orange sports car inside, a gold roof sign shape without text, neon pink trim, and celebratory sparkles."
+    "home-lock": "A simple chunky orange house icon with a gold roof and a small round door, nothing else.",
+    "cars-sportscar": "A simple side-view low orange sports car silhouette with a dark window and two gold wheels, nothing else.",
+    "lucky-spin": "A simple round prize wheel with 6 wedges alternating orange and yellow, a gold rim and a small dark pointer at the top, nothing else.",
+    "battle-pass": "A simple golden shield with a single bold orange star in the middle, nothing else.",
+    "my-garage": "A simple chunky orange garage building with a raised door and a small orange car inside, nothing else.",
 }
 
 
-def prompt_for(asset: str) -> str:
-    return f"{STYLE}\n\nSubject: {ASSETS[asset]}"
-
-
-# Variant of slot-machine-frame with only the lever changed (edit endpoint).
-LEVER_PULLED_PROMPT = (
-    "Edit this slot machine image with exactly ONE change: the lever on the right side is pulled DOWN. "
-    "The red ball knob now sits low, near the bottom of the lever housing, and the gold arm points downward/forward "
-    "toward the viewer in a pulled position. Keep absolutely everything else identical: same frame, same white window, "
-    "same colors, same composition, same canvas."
+# spin-header-v2: re-composition of spin-header.png (edit endpoint).
+SPIN_HEADER_V2_PROMPT = (
+    "Re-compose this exact banner artwork (same SIXT SKIBIDI title lettering and style, same orange hypercar, same coins, "
+    "confetti, sunburst and colour palette) with a NEW LAYOUT: "
+    "(1) Move the whole title (SIXT on line 1, SKIBIDI on line 2), the car and the coins UP so the content sits in the "
+    "upper-middle of the canvas; the title starts near the top-left, only a small margin from the top edge. "
+    "(2) The BOTTOM 30% of the canvas must contain NO title, car, coins or objects: only calm, smooth, soft out-of-focus "
+    "sunburst glow and colour (deep navy, magenta, electric blue, orange) fading gently darker toward the bottom edge, "
+    "with at most a few very faint tiny sparkles; it must be easy to blur. "
+    "(3) The TOP-RIGHT corner (about 45% of the width and 18% of the height) must be kept free of the car, the coins and "
+    "the title: only plain sunburst rays and faint confetti there. The top-left corner may contain the title. "
+    "Keep the letters crisp and spelled exactly SIXT / SKIBIDI with a capital I. No other text, no watermark, "
+    "keep it full-bleed with no border."
 )
-LEVER_REGION = (1300, 300, 1536, 880)  # left, top, right, bottom in the 1536x1024 frame

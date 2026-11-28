@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
 from pipeline.asset_pipeline import AssetSpec, generate_assets
-from pipeline.prompts.nav_asset_library import ASSETS, BANNER_PROMPT, SLOT_FRAME_PROMPT, SPIN_HEADER_PROMPT, CAR_ASSETS, CAR_RARITY_ASSETS, GAME_ASSETS, STYLE
+from pipeline.prompts.nav_asset_library import ASSETS, BANNER_PROMPT, SLOT_FRAME_PROMPT, SPIN_HEADER_PROMPT, CAR_ASSETS, CAR_RARITY_ASSETS, GAME_ASSETS, NAV_STYLE, STYLE
 
 REGISTRY = {
     **{name: ("nav", prompt, "1024x1024") for name, prompt in ASSETS.items()},
@@ -27,6 +27,10 @@ REGISTRY = {
     "slot-machine-container": ("game", GAME_ASSETS["slot-machine-container"], "1024x1536"),
     "mystery-box-gold": ("game", GAME_ASSETS["mystery-box-gold"], "1024x1536"),
     "mystery-box-car": ("game", GAME_ASSETS["mystery-box-car"], "1024x1536"),
+    "bp-trophy": ("game", GAME_ASSETS["bp-trophy"], "1024x1024"),
+    "bp-gift": ("game", GAME_ASSETS["bp-gift"], "1024x1024"),
+    "bp-gift-golden": ("game", GAME_ASSETS["bp-gift-golden"], "1024x1024"),
+    "bp-level-shield": ("game", GAME_ASSETS["bp-level-shield"], "1024x1024"),
     "spin-button": ("game", GAME_ASSETS["spin-button"], "1024x1024", "circle"),
 }
 
@@ -44,7 +48,7 @@ def main() -> None:
                                                            output_name=f"{name}.png",
                                                            alpha_mask=options[0] if options else None))
     for directory, specs in by_dir.items():
-        branding = BANNER_PROMPT if directory == "brand" else STYLE
+        branding = BANNER_PROMPT if directory == "brand" else NAV_STYLE if directory == "nav" else STYLE
         manifest = generate_assets(branding, specs, Path(args.output_root) / directory)
         print(f"Manifest written to {manifest}")
 
