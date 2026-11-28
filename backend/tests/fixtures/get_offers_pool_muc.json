@@ -1,0 +1,1484 @@
+{
+ "_note": "Echte GetOffers-Antworten (Muenchen Flughafen, 2026-12-02 bis 2026-12-05), Seiten [1, 6, 12, 18, 24] von 24.",
+ "offer_matrix_id": "8848fe9b-826c-4666-b06a-59da66bd8728",
+ "total_offers": 188,
+ "total_pages": 24,
+ "offers": [
+  {
+   "offer_id": "EFAE-11-11",
+   "offer_matrix_id": "8848fe9b-826c-4666-b06a-59da66bd8728",
+   "group_type": "SUV",
+   "title": "Citroen e-C3",
+   "subtitle": "oder ähnlich | SUV",
+   "body_style": "SUV",
+   "vehicle_images_v2": [
+    {
+     "key": "sideview",
+     "images": [
+      {
+       "small_url": "https://www.sixt.com/fileadmin2/files/global/sideview/user_upload/fleet/png/350x200/citroen-c3-e-bev-5d-blue-2024.png",
+       "medium_url": "https://www.sixt.com/fileadmin2/files/global/sideview/user_upload/fleet/png/752x500/citroen-c3-e-bev-5d-blue-2024.png",
+       "large_url": "https://www.sixt.com/fileadmin2/files/global/sideview/user_upload/fleet/png/1050x600/citroen-c3-e-bev-5d-blue-2024.png"
+      }
+     ]
+    }
+   ],
+   "transmission_type": "automatic",
+   "transmission_display": "Automatik",
+   "passengers_count": 5,
+   "bags_count": 2,
+   "price_total": {
+    "display_amount": {
+     "currency_code": "EUR",
+     "value": 122.96
+    },
+    "display_suffix": "Gesamt"
+   },
+   "price_per_day": {
+    "display_amount": {
+     "currency_code": "EUR",
+     "value": 40.99
+    },
+    "display_suffix": "/ Tag"
+   },
+   "booking_url": "",
+   "is_electric": true,
+   "is_hybrid": false
+  },
+  {
+   "offer_id": "EDMR-11-11",
+   "offer_matrix_id": "8848fe9b-826c-4666-b06a-59da66bd8728",
+   "group_type": "SEDAN",
+   "title": "Seat Ibiza",
+   "subtitle": "oder ähnlich | Sedan",
+   "body_style": "Sedan",
+   "vehicle_images_v2": [
+    {
+     "key": "sideview",
+     "images": [
+      {
+       "small_url": "https://www.sixt.com/fileadmin2/files/global/sideview/user_upload/fleet/png/350x200/seat-ibiza-hatch-4d-grey-2021-JV.png",
+       "medium_url": "https://www.sixt.com/fileadmin2/files/global/sideview/user_upload/fleet/png/752x500/seat-ibiza-hatch-4d-grey-2021-JV.png",
+       "large_url": "https://www.sixt.com/fileadmin2/files/global/sideview/user_upload/fleet/png/1050x600/seat-ibiza-hatch-4d-grey-2021-JV.png"
+      }
+     ]
+    }
+   ],
+   "transmission_type": "manual",
+   "transmission_display": "Manuell",
+   "passengers_count": 5,
+   "bags_count": 2,
+   "price_total": {
+    "display_amount": {
+     "currency_code": "EUR",
+     "value": 123.95
+    },
+    "display_suffix": "Gesamt"
+   },
+   "price_per_day": {
+    "display_amount": {
+     "currency_code": "EUR",
+     "value": 41.32
+    },
+    "display_suffix": "/ Tag"
+   },
+   "booking_url": "",
+   "is_electric": false,
+   "is_hybrid": false
+  },
+  {
+   "offer_id": "CDAE-11-11",
+   "offer_matrix_id": "8848fe9b-826c-4666-b06a-59da66bd8728",
+   "group_type": "SEDAN",
+   "title": "MG 4",
+   "subtitle": "oder ähnlich | Sedan",
+   "body_style": "Sedan",
+   "vehicle_images_v2": [
+    {
+     "key": "sideview",
+     "images": [
+      {
+       "small_url": "https://www.sixt.com/fileadmin2/files/global/sideview/user_upload/fleet/png/350x200/mg-4-hatch-4d-white-2023-JV.png",
+       "medium_url": "https://www.sixt.com/fileadmin2/files/global/sideview/user_upload/fleet/png/752x500/mg-4-hatch-4d-white-2023-JV.png",
+       "large_url": "https://www.sixt.com/fileadmin2/files/global/sideview/user_upload/fleet/png/1050x600/mg-4-hatch-4d-white-2023-JV.png"
+      }
+     ]
+    }
+   ],
+   "transmission_type": "automatic",
+   "transmission_display": "Automatik",
+   "passengers_count": 5,
+   "bags_count": 3,
+   "price_total": {
+    "display_amount": {
+     "currency_code": "EUR",
+     "value": 124.95
+    },
+    "display_suffix": "Gesamt"
+   },
+   "price_per_day": {
+    "display_amount": {
+     "currency_code": "EUR",
+     "value": 41.65
+    },
+    "display_suffix": "/ Tag"
+   },
+   "booking_url": "",
+   "is_electric": true,
+   "is_hybrid": false
+  },
+  {
+   "offer_id": "EDAR-11-11",
+   "offer_matrix_id": "8848fe9b-826c-4666-b06a-59da66bd8728",
+   "group_type": "SEDAN",
+   "title": "Seat Ibiza",
+   "subtitle": "oder ähnlich | Sedan",
+   "body_style": "Sedan",
+   "vehicle_images_v2": [
+    {
+     "key": "sideview",
+     "images": [
+      {
+       "small_url": "https://www.sixt.com/fileadmin2/files/global/sideview/user_upload/fleet/png/350x200/seat-ibiza-hatch-4d-grey-2021-JV.png",
+       "medium_url": "https://www.sixt.com/fileadmin2/files/global/sideview/user_upload/fleet/png/752x500/seat-ibiza-hatch-4d-grey-2021-JV.png",
+       "large_url": "https://www.sixt.com/fileadmin2/files/global/sideview/user_upload/fleet/png/1050x600/seat-ibiza-hatch-4d-grey-2021-JV.png"
+      }
+     ]
+    }
+   ],
+   "transmission_type": "automatic",
+   "transmission_display": "Automatik",
+   "passengers_count": 5,
+   "bags_count": 2,
+   "price_total": {
+    "display_amount": {
+     "currency_code": "EUR",
+     "value": 131.96
+    },
+    "display_suffix": "Gesamt"
+   },
+   "price_per_day": {
+    "display_amount": {
+     "currency_code": "EUR",
+     "value": 43.99
+    },
+    "display_suffix": "/ Tag"
+   },
+   "booking_url": "",
+   "is_electric": false,
+   "is_hybrid": false
+  },
+  {
+   "offer_id": "EFMR-11-11",
+   "offer_matrix_id": "8848fe9b-826c-4666-b06a-59da66bd8728",
+   "group_type": "SUV",
+   "title": "VW T-Cross",
+   "subtitle": "oder ähnlich | SUV",
+   "body_style": "SUV",
+   "vehicle_images_v2": [
+    {
+     "key": "sideview",
+     "images": [
+      {
+       "small_url": "https://www.sixt.com/fileadmin2/files/global/sideview/user_upload/fleet/png/350x200/vw-t-cross-5d-suv-white-2024.png",
+       "medium_url": "https://www.sixt.com/fileadmin2/files/global/sideview/user_upload/fleet/png/752x500/vw-t-cross-5d-suv-white-2024.png",
+       "large_url": "https://www.sixt.com/fileadmin2/files/global/sideview/user_upload/fleet/png/1050x600/vw-t-cross-5d-suv-white-2024.png"
+      }
+     ]
+    }
+   ],
+   "transmission_type": "manual",
+   "transmission_display": "Manuell",
+   "passengers_count": 5,
+   "bags_count": 3,
+   "price_total": {
+    "display_amount": {
+     "currency_code": "EUR",
+     "value": 137.98
+    },
+    "display_suffix": "Gesamt"
+   },
+   "price_per_day": {
+    "display_amount": {
+     "currency_code": "EUR",
+     "value": 45.99
+    },
+    "display_suffix": "/ Tag"
+   },
+   "booking_url": "",
+   "is_electric": false,
+   "is_hybrid": false
+  },
+  {
+   "offer_id": "CDMR-11-11",
+   "offer_matrix_id": "8848fe9b-826c-4666-b06a-59da66bd8728",
+   "group_type": "SEDAN",
+   "title": "VW Golf",
+   "subtitle": "oder ähnlich | Sedan",
+   "body_style": "Sedan",
+   "vehicle_images_v2": [
+    {
+     "key": "sideview",
+     "images": [
+      {
+       "small_url": "https://www.sixt.com/fileadmin2/files/global/sideview/user_upload/fleet/png/350x200/vw-golf-5d-grey-2024.png",
+       "medium_url": "https://www.sixt.com/fileadmin2/files/global/sideview/user_upload/fleet/png/752x500/vw-golf-5d-grey-2024.png",
+       "large_url": "https://www.sixt.com/fileadmin2/files/global/sideview/user_upload/fleet/png/1050x600/vw-golf-5d-grey-2024.png"
+      }
+     ]
+    }
+   ],
+   "transmission_type": "manual",
+   "transmission_display": "Manuell",
+   "passengers_count": 5,
+   "bags_count": 3,
+   "price_total": {
+    "display_amount": {
+     "currency_code": "EUR",
+     "value": 139.96
+    },
+    "display_suffix": "Gesamt"
+   },
+   "price_per_day": {
+    "display_amount": {
+     "currency_code": "EUR",
+     "value": 46.65
+    },
+    "display_suffix": "/ Tag"
+   },
+   "booking_url": "",
+   "is_electric": false,
+   "is_hybrid": false
+  },
+  {
+   "offer_id": "PDAE-11-11",
+   "offer_matrix_id": "8848fe9b-826c-4666-b06a-59da66bd8728",
+   "group_type": "SEDAN",
+   "title": "VW ID.7 Sedan",
+   "subtitle": "oder ähnlich | Sedan",
+   "body_style": "Sedan",
+   "vehicle_images_v2": [
+    {
+     "key": "sideview",
+     "images": [
+      {
+       "small_url": "https://www.sixt.com/fileadmin2/files/global/sideview/user_upload/fleet/png/350x200/vw-id7-4d-grey-2024.png",
+       "medium_url": "https://www.sixt.com/fileadmin2/files/global/sideview/user_upload/fleet/png/752x500/vw-id7-4d-grey-2024.png",
+       "large_url": "https://www.sixt.com/fileadmin2/files/global/sideview/user_upload/fleet/png/1050x600/vw-id7-4d-grey-2024.png"
+      }
+     ]
+    }
+   ],
+   "transmission_type": "automatic",
+   "transmission_display": "Automatik",
+   "passengers_count": 5,
+   "bags_count": 4,
+   "price_total": {
+    "display_amount": {
+     "currency_code": "EUR",
+     "value": 144.94
+    },
+    "display_suffix": "Gesamt"
+   },
+   "price_per_day": {
+    "display_amount": {
+     "currency_code": "EUR",
+     "value": 48.31
+    },
+    "display_suffix": "/ Tag"
+   },
+   "booking_url": "",
+   "is_electric": true,
+   "is_hybrid": false
+  },
+  {
+   "offer_id": "IDAE-11-11",
+   "offer_matrix_id": "8848fe9b-826c-4666-b06a-59da66bd8728",
+   "group_type": "SEDAN",
+   "title": "Polestar 2",
+   "subtitle": "oder ähnlich | Sedan",
+   "body_style": "Sedan",
+   "vehicle_images_v2": [
+    {
+     "key": "sideview",
+     "images": [
+      {
+       "small_url": "https://www.sixt.com/fileadmin2/files/global/sideview/user_upload/fleet/png/350x200/polestar-2-sedan-4d-white-2021.png",
+       "medium_url": "https://www.sixt.com/fileadmin2/files/global/sideview/user_upload/fleet/png/752x500/polestar-2-sedan-4d-white-2021.png",
+       "large_url": "https://www.sixt.com/fileadmin2/files/global/sideview/user_upload/fleet/png/1050x600/polestar-2-sedan-4d-white-2021.png"
+      }
+     ]
+    }
+   ],
+   "transmission_type": "automatic",
+   "transmission_display": "Automatik",
+   "passengers_count": 5,
+   "bags_count": 4,
+   "price_total": {
+    "display_amount": {
+     "currency_code": "EUR",
+     "value": 146.97
+    },
+    "display_suffix": "Gesamt"
+   },
+   "price_per_day": {
+    "display_amount": {
+     "currency_code": "EUR",
+     "value": 48.99
+    },
+    "display_suffix": "/ Tag"
+   },
+   "booking_url": "",
+   "is_electric": true,
+   "is_hybrid": false
+  },
+  {
+   "offer_id": "JDAE-11-11",
+   "offer_matrix_id": "8848fe9b-826c-4666-b06a-59da66bd8728",
+   "group_type": "SEDAN",
+   "title": "Mercedes-Benz CLA",
+   "subtitle": "Sedan",
+   "body_style": "Sedan",
+   "vehicle_images_v2": [
+    {
+     "key": "sideview",
+     "images": [
+      {
+       "small_url": "https://www.sixt.com/fileadmin2/files/global/sideview/user_upload/fleet/png/350x200/mb-cla-4d-sedan-white-2026.png",
+       "medium_url": "https://www.sixt.com/fileadmin2/files/global/sideview/user_upload/fleet/png/752x500/mb-cla-4d-sedan-white-2026.png",
+       "large_url": "https://www.sixt.com/fileadmin2/files/global/sideview/user_upload/fleet/png/1050x600/mb-cla-4d-sedan-white-2026.png"
+      }
+     ]
+    }
+   ],
+   "transmission_type": "automatic",
+   "transmission_display": "Automatik",
+   "passengers_count": 5,
+   "bags_count": 4,
+   "price_total": {
+    "display_amount": {
+     "currency_code": "EUR",
+     "value": 187.96
+    },
+    "display_suffix": "Gesamt"
+   },
+   "price_per_day": {
+    "display_amount": {
+     "currency_code": "EUR",
+     "value": 62.65
+    },
+    "display_suffix": "/ Tag"
+   },
+   "booking_url": "",
+   "is_electric": true,
+   "is_hybrid": false
+  },
+  {
+   "offer_id": "JDAC-11-11",
+   "offer_matrix_id": "8848fe9b-826c-4666-b06a-59da66bd8728",
+   "group_type": "SEDAN",
+   "title": "Mercedes-Benz CLA",
+   "subtitle": "Sedan",
+   "body_style": "Sedan",
+   "vehicle_images_v2": [
+    {
+     "key": "sideview",
+     "images": [
+      {
+       "small_url": "https://www.sixt.com/fileadmin2/files/global/sideview/user_upload/fleet/png/350x200/mb-cla-coupe-white-2024.png",
+       "medium_url": "https://www.sixt.com/fileadmin2/files/global/sideview/user_upload/fleet/png/752x500/mb-cla-coupe-white-2024.png",
+       "large_url": "https://www.sixt.com/fileadmin2/files/global/sideview/user_upload/fleet/png/1050x600/mb-cla-coupe-white-2024.png"
+      }
+     ]
+    }
+   ],
+   "transmission_type": "automatic",
+   "transmission_display": "Automatik",
+   "passengers_count": 5,
+   "bags_count": 4,
+   "price_total": {
+    "display_amount": {
+     "currency_code": "EUR",
+     "value": 187.96
+    },
+    "display_suffix": "Gesamt"
+   },
+   "price_per_day": {
+    "display_amount": {
+     "currency_code": "EUR",
+     "value": 62.65
+    },
+    "display_suffix": "/ Tag"
+   },
+   "booking_url": "",
+   "is_electric": true,
+   "is_hybrid": false
+  },
+  {
+   "offer_id": "SFAV-11-11",
+   "offer_matrix_id": "8848fe9b-826c-4666-b06a-59da66bd8728",
+   "group_type": "SUV",
+   "title": "VW Tiguan Allspace",
+   "subtitle": "oder ähnlich | SUV",
+   "body_style": "SUV",
+   "vehicle_images_v2": [
+    {
+     "key": "sideview",
+     "images": [
+      {
+       "small_url": "https://www.sixt.com/fileadmin2/files/global/sideview/user_upload/fleet/png/350x200/vw-tiguan-allspace-5d-suv-white-2022.png",
+       "medium_url": "https://www.sixt.com/fileadmin2/files/global/sideview/user_upload/fleet/png/752x500/vw-tiguan-allspace-5d-suv-white-2022.png",
+       "large_url": "https://www.sixt.com/fileadmin2/files/global/sideview/user_upload/fleet/png/1050x600/vw-tiguan-allspace-5d-suv-white-2022.png"
+      }
+     ]
+    }
+   ],
+   "transmission_type": "automatic",
+   "transmission_display": "Automatik",
+   "passengers_count": 7,
+   "bags_count": 3,
+   "price_total": {
+    "display_amount": {
+     "currency_code": "EUR",
+     "value": 191.96
+    },
+    "display_suffix": "Gesamt"
+   },
+   "price_per_day": {
+    "display_amount": {
+     "currency_code": "EUR",
+     "value": 63.99
+    },
+    "display_suffix": "/ Tag"
+   },
+   "booking_url": "",
+   "is_electric": false,
+   "is_hybrid": false
+  },
+  {
+   "offer_id": "SFAH-11-11",
+   "offer_matrix_id": "8848fe9b-826c-4666-b06a-59da66bd8728",
+   "group_type": "SUV",
+   "title": "VW Tiguan",
+   "subtitle": "oder ähnlich | SUV",
+   "body_style": "SUV",
+   "vehicle_images_v2": [
+    {
+     "key": "sideview",
+     "images": [
+      {
+       "small_url": "https://www.sixt.com/fileadmin2/files/global/sideview/user_upload/fleet/png/350x200/vw-tiguan-suv-black-2024.png",
+       "medium_url": "https://www.sixt.com/fileadmin2/files/global/sideview/user_upload/fleet/png/752x500/vw-tiguan-suv-black-2024.png",
+       "large_url": "https://www.sixt.com/fileadmin2/files/global/sideview/user_upload/fleet/png/1050x600/vw-tiguan-suv-black-2024.png"
+      }
+     ]
+    }
+   ],
+   "transmission_type": "automatic",
+   "transmission_display": "Automatik",
+   "passengers_count": 5,
+   "bags_count": 4,
+   "price_total": {
+    "display_amount": {
+     "currency_code": "EUR",
+     "value": 191.96
+    },
+    "display_suffix": "Gesamt"
+   },
+   "price_per_day": {
+    "display_amount": {
+     "currency_code": "EUR",
+     "value": 63.99
+    },
+    "display_suffix": "/ Tag"
+   },
+   "booking_url": "",
+   "is_electric": false,
+   "is_hybrid": true
+  },
+  {
+   "offer_id": "UDAR-11-11",
+   "offer_matrix_id": "8848fe9b-826c-4666-b06a-59da66bd8728",
+   "group_type": "SEDAN",
+   "title": "Mercedes-Benz E-Klasse",
+   "subtitle": "oder ähnlich | Sedan",
+   "body_style": "Sedan",
+   "vehicle_images_v2": [
+    {
+     "key": "sideview",
+     "images": [
+      {
+       "small_url": "https://www.sixt.com/fileadmin2/files/global/sideview/user_upload/fleet/png/350x200/mb-e-class-4d-silver-2024.png",
+       "medium_url": "https://www.sixt.com/fileadmin2/files/global/sideview/user_upload/fleet/png/752x500/mb-e-class-4d-silver-2024.png",
+       "large_url": "https://www.sixt.com/fileadmin2/files/global/sideview/user_upload/fleet/png/1050x600/mb-e-class-4d-silver-2024.png"
+      }
+     ]
+    }
+   ],
+   "transmission_type": "automatic",
+   "transmission_display": "Automatik",
+   "passengers_count": 5,
+   "bags_count": 5,
+   "price_total": {
+    "display_amount": {
+     "currency_code": "EUR",
+     "value": 194.97
+    },
+    "display_suffix": "Gesamt"
+   },
+   "price_per_day": {
+    "display_amount": {
+     "currency_code": "EUR",
+     "value": 64.99
+    },
+    "display_suffix": "/ Tag"
+   },
+   "booking_url": "",
+   "is_electric": false,
+   "is_hybrid": false
+  },
+  {
+   "offer_id": "JFAR-11-11",
+   "offer_matrix_id": "8848fe9b-826c-4666-b06a-59da66bd8728",
+   "group_type": "SUV",
+   "title": "MINI Countryman",
+   "subtitle": "oder ähnlich | SUV",
+   "body_style": "SUV",
+   "vehicle_images_v2": [
+    {
+     "key": "sideview",
+     "images": [
+      {
+       "small_url": "https://www.sixt.com/fileadmin2/files/global/sideview/user_upload/fleet/png/350x200/mini-countryman-suv-4d-silver-2026-US.png",
+       "medium_url": "https://www.sixt.com/fileadmin2/files/global/sideview/user_upload/fleet/png/752x500/mini-countryman-suv-4d-silver-2026-US.png",
+       "large_url": "https://www.sixt.com/fileadmin2/files/global/sideview/user_upload/fleet/png/1050x600/mini-countryman-suv-4d-silver-2026-US.png"
+      }
+     ]
+    }
+   ],
+   "transmission_type": "automatic",
+   "transmission_display": "Automatik",
+   "passengers_count": 5,
+   "bags_count": 4,
+   "price_total": {
+    "display_amount": {
+     "currency_code": "EUR",
+     "value": 195.96
+    },
+    "display_suffix": "Gesamt"
+   },
+   "price_per_day": {
+    "display_amount": {
+     "currency_code": "EUR",
+     "value": 65.32
+    },
+    "display_suffix": "/ Tag"
+   },
+   "booking_url": "",
+   "is_electric": false,
+   "is_hybrid": false
+  },
+  {
+   "offer_id": "JEAR-11-11",
+   "offer_matrix_id": "8848fe9b-826c-4666-b06a-59da66bd8728",
+   "group_type": "PREMIUM_COUPE",
+   "title": "BMW 2er Coupé",
+   "subtitle": "oder ähnlich | Coupe",
+   "body_style": "Coupe",
+   "vehicle_images_v2": [
+    {
+     "key": "sideview",
+     "images": [
+      {
+       "small_url": "https://www.sixt.com/fileadmin2/files/global/sideview/user_upload/fleet/png/350x200/bmw-2-coupe-2d-white-2026-US.png",
+       "medium_url": "https://www.sixt.com/fileadmin2/files/global/sideview/user_upload/fleet/png/752x500/bmw-2-coupe-2d-white-2026-US.png",
+       "large_url": "https://www.sixt.com/fileadmin2/files/global/sideview/user_upload/fleet/png/1050x600/bmw-2-coupe-2d-white-2026-US.png"
+      }
+     ]
+    }
+   ],
+   "transmission_type": "automatic",
+   "transmission_display": "Automatik",
+   "passengers_count": 4,
+   "bags_count": 2,
+   "price_total": {
+    "display_amount": {
+     "currency_code": "EUR",
+     "value": 199.96
+    },
+    "display_suffix": "Gesamt"
+   },
+   "price_per_day": {
+    "display_amount": {
+     "currency_code": "EUR",
+     "value": 66.65
+    },
+    "display_suffix": "/ Tag"
+   },
+   "booking_url": "",
+   "is_electric": false,
+   "is_hybrid": false
+  },
+  {
+   "offer_id": "CFAE-11-11",
+   "offer_matrix_id": "8848fe9b-826c-4666-b06a-59da66bd8728",
+   "group_type": "SUV",
+   "title": "Hyundai KONA",
+   "subtitle": "oder ähnlich | SUV",
+   "body_style": "SUV",
+   "vehicle_images_v2": [
+    {
+     "key": "sideview",
+     "images": [
+      {
+       "small_url": "https://www.sixt.com/fileadmin2/files/global/sideview/user_upload/fleet/png/350x200/hyundai-kona-suv-black-2024.png",
+       "medium_url": "https://www.sixt.com/fileadmin2/files/global/sideview/user_upload/fleet/png/752x500/hyundai-kona-suv-black-2024.png",
+       "large_url": "https://www.sixt.com/fileadmin2/files/global/sideview/user_upload/fleet/png/1050x600/hyundai-kona-suv-black-2024.png"
+      }
+     ]
+    }
+   ],
+   "transmission_type": "automatic",
+   "transmission_display": "Automatik",
+   "passengers_count": 5,
+   "bags_count": 3,
+   "price_total": {
+    "display_amount": {
+     "currency_code": "EUR",
+     "value": 200.94
+    },
+    "display_suffix": "Gesamt"
+   },
+   "price_per_day": {
+    "display_amount": {
+     "currency_code": "EUR",
+     "value": 66.98
+    },
+    "display_suffix": "/ Tag"
+   },
+   "booking_url": "",
+   "is_electric": true,
+   "is_hybrid": false
+  },
+  {
+   "offer_id": "SWMR-11-11",
+   "offer_matrix_id": "8848fe9b-826c-4666-b06a-59da66bd8728",
+   "group_type": "STATION_WAGON",
+   "title": "VW Arteon Shooting Brake",
+   "subtitle": "oder ähnlich | Wagon",
+   "body_style": "Wagon",
+   "vehicle_images_v2": [
+    {
+     "key": "sideview",
+     "images": [
+      {
+       "small_url": "https://www.sixt.com/fileadmin2/files/global/sideview/user_upload/fleet/png/350x200/vw-passat-stw-silver-2024.png",
+       "medium_url": "https://www.sixt.com/fileadmin2/files/global/sideview/user_upload/fleet/png/752x500/vw-passat-stw-silver-2024.png",
+       "large_url": "https://www.sixt.com/fileadmin2/files/global/sideview/user_upload/fleet/png/1050x600/vw-passat-stw-silver-2024.png"
+      }
+     ]
+    }
+   ],
+   "transmission_type": "manual",
+   "transmission_display": "Manuell",
+   "passengers_count": 5,
+   "bags_count": 6,
+   "price_total": {
+    "display_amount": {
+     "currency_code": "EUR",
+     "value": 264.95
+    },
+    "display_suffix": "Gesamt"
+   },
+   "price_per_day": {
+    "display_amount": {
+     "currency_code": "EUR",
+     "value": 88.32
+    },
+    "display_suffix": "/ Tag"
+   },
+   "booking_url": "",
+   "is_electric": false,
+   "is_hybrid": false
+  },
+  {
+   "offer_id": "LFAR-11-11",
+   "offer_matrix_id": "8848fe9b-826c-4666-b06a-59da66bd8728",
+   "group_type": "SUV",
+   "title": "Mazda CX-80",
+   "subtitle": "oder ähnlich | SUV",
+   "body_style": "SUV",
+   "vehicle_images_v2": [
+    {
+     "key": "sideview",
+     "images": [
+      {
+       "small_url": "https://www.sixt.com/fileadmin2/files/global/sideview/user_upload/fleet/png/350x200/mazda-cx80-suv-grey-2024.png",
+       "medium_url": "https://www.sixt.com/fileadmin2/files/global/sideview/user_upload/fleet/png/752x500/mazda-cx80-suv-grey-2024.png",
+       "large_url": "https://www.sixt.com/fileadmin2/files/global/sideview/user_upload/fleet/png/1050x600/mazda-cx80-suv-grey-2024.png"
+      }
+     ]
+    }
+   ],
+   "transmission_type": "automatic",
+   "transmission_display": "Automatik",
+   "passengers_count": 5,
+   "bags_count": 5,
+   "price_total": {
+    "display_amount": {
+     "currency_code": "EUR",
+     "value": 266.98
+    },
+    "display_suffix": "Gesamt"
+   },
+   "price_per_day": {
+    "display_amount": {
+     "currency_code": "EUR",
+     "value": 88.99
+    },
+    "display_suffix": "/ Tag"
+   },
+   "booking_url": "",
+   "is_electric": false,
+   "is_hybrid": false
+  },
+  {
+   "offer_id": "GDAE-11-11",
+   "offer_matrix_id": "8848fe9b-826c-4666-b06a-59da66bd8728",
+   "group_type": "SEDAN",
+   "title": "BMW i3",
+   "subtitle": "Sedan",
+   "body_style": "Sedan",
+   "vehicle_images_v2": [
+    {
+     "key": "sideview",
+     "images": [
+      {
+       "small_url": "https://www.sixt.com/fileadmin2/files/global/sideview/user_upload/fleet/png/350x200/bmw-i3-sedan-white-2027.png",
+       "medium_url": "https://www.sixt.com/fileadmin2/files/global/sideview/user_upload/fleet/png/752x500/bmw-i3-sedan-white-2027.png",
+       "large_url": "https://www.sixt.com/fileadmin2/files/global/sideview/user_upload/fleet/png/1050x600/bmw-i3-sedan-white-2027.png"
+      }
+     ]
+    }
+   ],
+   "transmission_type": "automatic",
+   "transmission_display": "Automatik",
+   "passengers_count": 5,
+   "bags_count": 4,
+   "price_total": {
+    "display_amount": {
+     "currency_code": "EUR",
+     "value": 268.95
+    },
+    "display_suffix": "Gesamt"
+   },
+   "price_per_day": {
+    "display_amount": {
+     "currency_code": "EUR",
+     "value": 89.65
+    },
+    "display_suffix": "/ Tag"
+   },
+   "booking_url": "",
+   "is_electric": true,
+   "is_hybrid": false
+  },
+  {
+   "offer_id": "IFAH-11-11",
+   "offer_matrix_id": "8848fe9b-826c-4666-b06a-59da66bd8728",
+   "group_type": "SUV",
+   "title": "MG EHS",
+   "subtitle": "oder ähnlich | SUV",
+   "body_style": "SUV",
+   "vehicle_images_v2": [
+    {
+     "key": "sideview",
+     "images": [
+      {
+       "small_url": "https://www.sixt.com/fileadmin2/files/global/sideview/user_upload/fleet/png/350x200/mg-ehs-suv-white-2022.png",
+       "medium_url": "https://www.sixt.com/fileadmin2/files/global/sideview/user_upload/fleet/png/752x500/mg-ehs-suv-white-2022.png",
+       "large_url": "https://www.sixt.com/fileadmin2/files/global/sideview/user_upload/fleet/png/1050x600/mg-ehs-suv-white-2022.png"
+      }
+     ]
+    }
+   ],
+   "transmission_type": "automatic",
+   "transmission_display": "Automatik",
+   "passengers_count": 5,
+   "bags_count": 4,
+   "price_total": {
+    "display_amount": {
+     "currency_code": "EUR",
+     "value": 269.94
+    },
+    "display_suffix": "Gesamt"
+   },
+   "price_per_day": {
+    "display_amount": {
+     "currency_code": "EUR",
+     "value": 89.98
+    },
+    "display_suffix": "/ Tag"
+   },
+   "booking_url": "",
+   "is_electric": false,
+   "is_hybrid": true
+  },
+  {
+   "offer_id": "GLAR-11-11",
+   "offer_matrix_id": "8848fe9b-826c-4666-b06a-59da66bd8728",
+   "group_type": "PREMIUM_COUPE",
+   "title": "BMW 4er Gran Coupé",
+   "subtitle": "oder ähnlich | Gran Coupe",
+   "body_style": "Gran Coupe",
+   "vehicle_images_v2": [
+    {
+     "key": "sideview",
+     "images": [
+      {
+       "small_url": "https://www.sixt.com/fileadmin2/files/global/sideview/user_upload/fleet/png/350x200/bmw-4-grand-coupe-white-2021.png",
+       "medium_url": "https://www.sixt.com/fileadmin2/files/global/sideview/user_upload/fleet/png/752x500/bmw-4-grand-coupe-white-2021.png",
+       "large_url": "https://www.sixt.com/fileadmin2/files/global/sideview/user_upload/fleet/png/1050x600/bmw-4-grand-coupe-white-2021.png"
+      }
+     ]
+    }
+   ],
+   "transmission_type": "automatic",
+   "transmission_display": "Automatik",
+   "passengers_count": 5,
+   "bags_count": 4,
+   "price_total": {
+    "display_amount": {
+     "currency_code": "EUR",
+     "value": 273.99
+    },
+    "display_suffix": "Gesamt"
+   },
+   "price_per_day": {
+    "display_amount": {
+     "currency_code": "EUR",
+     "value": 91.33
+    },
+    "display_suffix": "/ Tag"
+   },
+   "booking_url": "",
+   "is_electric": false,
+   "is_hybrid": false
+  },
+  {
+   "offer_id": "LFAV-11-11",
+   "offer_matrix_id": "8848fe9b-826c-4666-b06a-59da66bd8728",
+   "group_type": "SUV",
+   "title": "Mazda CX-80",
+   "subtitle": "oder ähnlich | SUV",
+   "body_style": "SUV",
+   "vehicle_images_v2": [
+    {
+     "key": "sideview",
+     "images": [
+      {
+       "small_url": "https://www.sixt.com/fileadmin2/files/global/sideview/user_upload/fleet/png/350x200/mazda-cx80-suv-grey-2024.png",
+       "medium_url": "https://www.sixt.com/fileadmin2/files/global/sideview/user_upload/fleet/png/752x500/mazda-cx80-suv-grey-2024.png",
+       "large_url": "https://www.sixt.com/fileadmin2/files/global/sideview/user_upload/fleet/png/1050x600/mazda-cx80-suv-grey-2024.png"
+      }
+     ]
+    }
+   ],
+   "transmission_type": "automatic",
+   "transmission_display": "Automatik",
+   "passengers_count": 7,
+   "bags_count": 4,
+   "price_total": {
+    "display_amount": {
+     "currency_code": "EUR",
+     "value": 274.97
+    },
+    "display_suffix": "Gesamt"
+   },
+   "price_per_day": {
+    "display_amount": {
+     "currency_code": "EUR",
+     "value": 91.66
+    },
+    "display_suffix": "/ Tag"
+   },
+   "booking_url": "",
+   "is_electric": false,
+   "is_hybrid": false
+  },
+  {
+   "offer_id": "LFAH-11-11",
+   "offer_matrix_id": "8848fe9b-826c-4666-b06a-59da66bd8728",
+   "group_type": "SUV",
+   "title": "Mazda CX-80",
+   "subtitle": "oder ähnlich | SUV",
+   "body_style": "SUV",
+   "vehicle_images_v2": [
+    {
+     "key": "sideview",
+     "images": [
+      {
+       "small_url": "https://www.sixt.com/fileadmin2/files/global/sideview/user_upload/fleet/png/350x200/mazda-cx80-suv-grey-2024.png",
+       "medium_url": "https://www.sixt.com/fileadmin2/files/global/sideview/user_upload/fleet/png/752x500/mazda-cx80-suv-grey-2024.png",
+       "large_url": "https://www.sixt.com/fileadmin2/files/global/sideview/user_upload/fleet/png/1050x600/mazda-cx80-suv-grey-2024.png"
+      }
+     ]
+    }
+   ],
+   "transmission_type": "automatic",
+   "transmission_display": "Automatik",
+   "passengers_count": 5,
+   "bags_count": 4,
+   "price_total": {
+    "display_amount": {
+     "currency_code": "EUR",
+     "value": 277.94
+    },
+    "display_suffix": "Gesamt"
+   },
+   "price_per_day": {
+    "display_amount": {
+     "currency_code": "EUR",
+     "value": 92.65
+    },
+    "display_suffix": "/ Tag"
+   },
+   "booking_url": "",
+   "is_electric": false,
+   "is_hybrid": true
+  },
+  {
+   "offer_id": "IVAV-11-11",
+   "offer_matrix_id": "8848fe9b-826c-4666-b06a-59da66bd8728",
+   "group_type": "VAN",
+   "title": "VW Touran",
+   "subtitle": "oder ähnlich | Van",
+   "body_style": "Van",
+   "vehicle_images_v2": [
+    {
+     "key": "sideview",
+     "images": [
+      {
+       "small_url": "https://www.sixt.com/fileadmin2/files/global/sideview/user_upload/fleet/png/350x200/vw-touran-van-grey-2021.png",
+       "medium_url": "https://www.sixt.com/fileadmin2/files/global/sideview/user_upload/fleet/png/752x500/vw-touran-van-grey-2021.png",
+       "large_url": "https://www.sixt.com/fileadmin2/files/global/sideview/user_upload/fleet/png/1050x600/vw-touran-van-grey-2021.png"
+      }
+     ]
+    }
+   ],
+   "transmission_type": "automatic",
+   "transmission_display": "Automatik",
+   "passengers_count": 7,
+   "bags_count": 2,
+   "price_total": {
+    "display_amount": {
+     "currency_code": "EUR",
+     "value": 280.96
+    },
+    "display_suffix": "Gesamt"
+   },
+   "price_per_day": {
+    "display_amount": {
+     "currency_code": "EUR",
+     "value": 93.65
+    },
+    "display_suffix": "/ Tag"
+   },
+   "booking_url": "",
+   "is_electric": false,
+   "is_hybrid": false
+  },
+  {
+   "offer_id": "GESR-11-11",
+   "offer_matrix_id": "8848fe9b-826c-4666-b06a-59da66bd8728",
+   "group_type": "PREMIUM_COUPE",
+   "title": "BMW M440 Coupé",
+   "subtitle": "Coupe",
+   "body_style": "Coupe",
+   "vehicle_images_v2": [
+    {
+     "key": "sideview",
+     "images": [
+      {
+       "small_url": "https://www.sixt.com/fileadmin2/files/global/sideview/user_upload/fleet/png/350x200/bmw-4-coupe-2d-blue-2021.png",
+       "medium_url": "https://www.sixt.com/fileadmin2/files/global/sideview/user_upload/fleet/png/752x500/bmw-4-coupe-2d-blue-2021.png",
+       "large_url": "https://www.sixt.com/fileadmin2/files/global/sideview/user_upload/fleet/png/1050x600/bmw-4-coupe-2d-blue-2021.png"
+      }
+     ]
+    }
+   ],
+   "transmission_type": "automatic",
+   "transmission_display": "Automatik",
+   "passengers_count": 4,
+   "bags_count": 4,
+   "price_total": {
+    "display_amount": {
+     "currency_code": "EUR",
+     "value": 425.95
+    },
+    "display_suffix": "Gesamt"
+   },
+   "price_per_day": {
+    "display_amount": {
+     "currency_code": "EUR",
+     "value": 141.98
+    },
+    "display_suffix": "/ Tag"
+   },
+   "booking_url": "",
+   "is_electric": false,
+   "is_hybrid": false
+  },
+  {
+   "offer_id": "UFSH-11-11",
+   "offer_matrix_id": "8848fe9b-826c-4666-b06a-59da66bd8728",
+   "group_type": "SUV",
+   "title": "Range Rover Velar",
+   "subtitle": "SUV",
+   "body_style": "SUV",
+   "vehicle_images_v2": [
+    {
+     "key": "sideview",
+     "images": [
+      {
+       "small_url": "https://www.sixt.com/fileadmin2/files/global/sideview/user_upload/fleet/png/350x200/landrover-rangerover-velar-suv-4d-silver-2024-JV.png",
+       "medium_url": "https://www.sixt.com/fileadmin2/files/global/sideview/user_upload/fleet/png/752x500/landrover-rangerover-velar-suv-4d-silver-2024-JV.png",
+       "large_url": "https://www.sixt.com/fileadmin2/files/global/sideview/user_upload/fleet/png/1050x600/landrover-rangerover-velar-suv-4d-silver-2024-JV.png"
+      }
+     ]
+    }
+   ],
+   "transmission_type": "automatic",
+   "transmission_display": "Automatik",
+   "passengers_count": 5,
+   "bags_count": 4,
+   "price_total": {
+    "display_amount": {
+     "currency_code": "EUR",
+     "value": 428.96
+    },
+    "display_suffix": "Gesamt"
+   },
+   "price_per_day": {
+    "display_amount": {
+     "currency_code": "EUR",
+     "value": 142.99
+    },
+    "display_suffix": "/ Tag"
+   },
+   "booking_url": "",
+   "is_electric": false,
+   "is_hybrid": true
+  },
+  {
+   "offer_id": "PVAR-11-11",
+   "offer_matrix_id": "8848fe9b-826c-4666-b06a-59da66bd8728",
+   "group_type": "VAN",
+   "title": "Ford Tourneo Custom",
+   "subtitle": "oder ähnlich | Van",
+   "body_style": "Van",
+   "vehicle_images_v2": [
+    {
+     "key": "sideview",
+     "images": [
+      {
+       "small_url": "https://www.sixt.com/fileadmin2/files/global/sideview/user_upload/fleet/png/350x200/ford-tourneo-custom-van-silver-2025.png",
+       "medium_url": "https://www.sixt.com/fileadmin2/files/global/sideview/user_upload/fleet/png/752x500/ford-tourneo-custom-van-silver-2025.png",
+       "large_url": "https://www.sixt.com/fileadmin2/files/global/sideview/user_upload/fleet/png/1050x600/ford-tourneo-custom-van-silver-2025.png"
+      }
+     ]
+    }
+   ],
+   "transmission_type": "automatic",
+   "transmission_display": "Automatik",
+   "passengers_count": 8,
+   "bags_count": 8,
+   "price_total": {
+    "display_amount": {
+     "currency_code": "EUR",
+     "value": 439.98
+    },
+    "display_suffix": "Gesamt"
+   },
+   "price_per_day": {
+    "display_amount": {
+     "currency_code": "EUR",
+     "value": 146.66
+    },
+    "display_suffix": "/ Tag"
+   },
+   "booking_url": "",
+   "is_electric": false,
+   "is_hybrid": false
+  },
+  {
+   "offer_id": "FVAR-11-11",
+   "offer_matrix_id": "8848fe9b-826c-4666-b06a-59da66bd8728",
+   "group_type": "VAN",
+   "title": "VW Multivan",
+   "subtitle": "oder ähnlich | Van",
+   "body_style": "Van",
+   "vehicle_images_v2": [
+    {
+     "key": "sideview",
+     "images": [
+      {
+       "small_url": "https://www.sixt.com/fileadmin2/files/global/sideview/user_upload/fleet/png/350x200/vw-multivan-van-grey-2023.png",
+       "medium_url": "https://www.sixt.com/fileadmin2/files/global/sideview/user_upload/fleet/png/752x500/vw-multivan-van-grey-2023.png",
+       "large_url": "https://www.sixt.com/fileadmin2/files/global/sideview/user_upload/fleet/png/1050x600/vw-multivan-van-grey-2023.png"
+      }
+     ]
+    }
+   ],
+   "transmission_type": "automatic",
+   "transmission_display": "Automatik",
+   "passengers_count": 7,
+   "bags_count": 8,
+   "price_total": {
+    "display_amount": {
+     "currency_code": "EUR",
+     "value": 440.97
+    },
+    "display_suffix": "Gesamt"
+   },
+   "price_per_day": {
+    "display_amount": {
+     "currency_code": "EUR",
+     "value": 146.99
+    },
+    "display_suffix": "/ Tag"
+   },
+   "booking_url": "",
+   "is_electric": false,
+   "is_hybrid": false
+  },
+  {
+   "offer_id": "XFDR-11-11",
+   "offer_matrix_id": "8848fe9b-826c-4666-b06a-59da66bd8728",
+   "group_type": "SUV",
+   "title": "BMW X7",
+   "subtitle": "oder ähnlich | SUV",
+   "body_style": "SUV",
+   "vehicle_images_v2": [
+    {
+     "key": "sideview",
+     "images": [
+      {
+       "small_url": "https://www.sixt.com/fileadmin2/files/global/sideview/user_upload/fleet/png/350x200/bmw-x7-m60-suv-grey-2026.png",
+       "medium_url": "https://www.sixt.com/fileadmin2/files/global/sideview/user_upload/fleet/png/752x500/bmw-x7-m60-suv-grey-2026.png",
+       "large_url": "https://www.sixt.com/fileadmin2/files/global/sideview/user_upload/fleet/png/1050x600/bmw-x7-m60-suv-grey-2026.png"
+      }
+     ]
+    }
+   ],
+   "transmission_type": "automatic",
+   "transmission_display": "Automatik",
+   "passengers_count": 7,
+   "bags_count": 3,
+   "price_total": {
+    "display_amount": {
+     "currency_code": "EUR",
+     "value": 446.99
+    },
+    "display_suffix": "Gesamt"
+   },
+   "price_per_day": {
+    "display_amount": {
+     "currency_code": "EUR",
+     "value": 149
+    },
+    "display_suffix": "/ Tag"
+   },
+   "booking_url": "",
+   "is_electric": false,
+   "is_hybrid": false
+  },
+  {
+   "offer_id": "XFDV-11-11",
+   "offer_matrix_id": "8848fe9b-826c-4666-b06a-59da66bd8728",
+   "group_type": "SUV",
+   "title": "Mercedes-Benz GLS",
+   "subtitle": "oder ähnlich | SUV",
+   "body_style": "SUV",
+   "vehicle_images_v2": [
+    {
+     "key": "sideview",
+     "images": [
+      {
+       "small_url": "https://www.sixt.com/fileadmin2/files/global/sideview/user_upload/fleet/png/350x200/mb-gls63-amg-suv-4d-white-2025.png",
+       "medium_url": "https://www.sixt.com/fileadmin2/files/global/sideview/user_upload/fleet/png/752x500/mb-gls63-amg-suv-4d-white-2025.png",
+       "large_url": "https://www.sixt.com/fileadmin2/files/global/sideview/user_upload/fleet/png/1050x600/mb-gls63-amg-suv-4d-white-2025.png"
+      }
+     ]
+    }
+   ],
+   "transmission_type": "automatic",
+   "transmission_display": "Automatik",
+   "passengers_count": 7,
+   "bags_count": 3,
+   "price_total": {
+    "display_amount": {
+     "currency_code": "EUR",
+     "value": 446.99
+    },
+    "display_suffix": "Gesamt"
+   },
+   "price_per_day": {
+    "display_amount": {
+     "currency_code": "EUR",
+     "value": 149
+    },
+    "display_suffix": "/ Tag"
+   },
+   "booking_url": "",
+   "is_electric": false,
+   "is_hybrid": false
+  },
+  {
+   "offer_id": "LVMR-11-11",
+   "offer_matrix_id": "8848fe9b-826c-4666-b06a-59da66bd8728",
+   "group_type": "VAN",
+   "title": "Nissan Primastar",
+   "subtitle": "oder ähnlich | Van",
+   "body_style": "Van",
+   "vehicle_images_v2": [
+    {
+     "key": "sideview",
+     "images": [
+      {
+       "small_url": "https://www.sixt.com/fileadmin2/files/global/sideview/user_upload/fleet/png/350x200/nissan-primastar-van-white-2022.png",
+       "medium_url": "https://www.sixt.com/fileadmin2/files/global/sideview/user_upload/fleet/png/752x500/nissan-primastar-van-white-2022.png",
+       "large_url": "https://www.sixt.com/fileadmin2/files/global/sideview/user_upload/fleet/png/1050x600/nissan-primastar-van-white-2022.png"
+      }
+     ]
+    }
+   ],
+   "transmission_type": "manual",
+   "transmission_display": "Manuell",
+   "passengers_count": 9,
+   "bags_count": 8,
+   "price_total": {
+    "display_amount": {
+     "currency_code": "EUR",
+     "value": 453.95
+    },
+    "display_suffix": "Gesamt"
+   },
+   "price_per_day": {
+    "display_amount": {
+     "currency_code": "EUR",
+     "value": 151.32
+    },
+    "display_suffix": "/ Tag"
+   },
+   "booking_url": "",
+   "is_electric": false,
+   "is_hybrid": false
+  },
+  {
+   "offer_id": "DTSR-11-11",
+   "offer_matrix_id": "8848fe9b-826c-4666-b06a-59da66bd8728",
+   "group_type": "CONVERTIBLE",
+   "title": "BMW Z4 M40 Roadster",
+   "subtitle": "Convertible",
+   "body_style": "Convertible",
+   "vehicle_images_v2": [
+    {
+     "key": "sideview",
+     "images": [
+      {
+       "small_url": "https://www.sixt.com/fileadmin2/files/global/sideview/user_upload/fleet/png/350x200/bmw-z4-m40i-convertible-grey-2020-open.png",
+       "medium_url": "https://www.sixt.com/fileadmin2/files/global/sideview/user_upload/fleet/png/752x500/bmw-z4-m40i-convertible-grey-2020-open.png",
+       "large_url": "https://www.sixt.com/fileadmin2/files/global/sideview/user_upload/fleet/png/1050x600/bmw-z4-m40i-convertible-grey-2020-open.png"
+      }
+     ]
+    }
+   ],
+   "transmission_type": "automatic",
+   "transmission_display": "Automatik",
+   "passengers_count": 2,
+   "bags_count": 3,
+   "price_total": {
+    "display_amount": {
+     "currency_code": "EUR",
+     "value": 469.95
+    },
+    "display_suffix": "Gesamt"
+   },
+   "price_per_day": {
+    "display_amount": {
+     "currency_code": "EUR",
+     "value": 156.65
+    },
+    "display_suffix": "/ Tag"
+   },
+   "booking_url": "",
+   "is_electric": false,
+   "is_hybrid": false
+  },
+  {
+   "offer_id": "JELP-11-11",
+   "offer_matrix_id": "8848fe9b-826c-4666-b06a-59da66bd8728",
+   "group_type": "PREMIUM_COUPE",
+   "title": "Porsche 911 Carrera",
+   "subtitle": "Coupe",
+   "body_style": "Coupe",
+   "vehicle_images_v2": [
+    {
+     "key": "sideview",
+     "images": [
+      {
+       "small_url": "https://www.sixt.com/fileadmin2/files/global/sideview/user_upload/fleet/png/350x200/porsche-911-carrera-4s-coupe-2d-silver-2019-JV.png",
+       "medium_url": "https://www.sixt.com/fileadmin2/files/global/sideview/user_upload/fleet/png/752x500/porsche-911-carrera-4s-coupe-2d-silver-2019-JV.png",
+       "large_url": "https://www.sixt.com/fileadmin2/files/global/sideview/user_upload/fleet/png/1050x600/porsche-911-carrera-4s-coupe-2d-silver-2019-JV.png"
+      }
+     ]
+    }
+   ],
+   "transmission_type": "automatic",
+   "transmission_display": "Automatik",
+   "passengers_count": 4,
+   "bags_count": 3,
+   "price_total": {
+    "display_amount": {
+     "currency_code": "EUR",
+     "value": 915.95
+    },
+    "display_suffix": "Gesamt"
+   },
+   "price_per_day": {
+    "display_amount": {
+     "currency_code": "EUR",
+     "value": 305.32
+    },
+    "display_suffix": "/ Tag"
+   },
+   "booking_url": "",
+   "is_electric": false,
+   "is_hybrid": false
+  },
+  {
+   "offer_id": "GELP-11-11",
+   "offer_matrix_id": "8848fe9b-826c-4666-b06a-59da66bd8728",
+   "group_type": "PREMIUM_COUPE",
+   "title": "Mercedes-AMG GT 63",
+   "subtitle": "Coupe",
+   "body_style": "Coupe",
+   "vehicle_images_v2": [
+    {
+     "key": "sideview",
+     "images": [
+      {
+       "small_url": "https://www.sixt.com/fileadmin2/files/global/sideview/user_upload/fleet/png/350x200/mb-gt-s-coupe-2d-grey-2024.png",
+       "medium_url": "https://www.sixt.com/fileadmin2/files/global/sideview/user_upload/fleet/png/752x500/mb-gt-s-coupe-2d-grey-2024.png",
+       "large_url": "https://www.sixt.com/fileadmin2/files/global/sideview/user_upload/fleet/png/1050x600/mb-gt-s-coupe-2d-grey-2024.png"
+      }
+     ]
+    }
+   ],
+   "transmission_type": "automatic",
+   "transmission_display": "Automatik",
+   "passengers_count": 2,
+   "bags_count": 2,
+   "price_total": {
+    "display_amount": {
+     "currency_code": "EUR",
+     "value": 933.98
+    },
+    "display_suffix": "Gesamt"
+   },
+   "price_per_day": {
+    "display_amount": {
+     "currency_code": "EUR",
+     "value": 311.33
+    },
+    "display_suffix": "/ Tag"
+   },
+   "booking_url": "",
+   "is_electric": false,
+   "is_hybrid": false
+  },
+  {
+   "offer_id": "JTLP-11-11",
+   "offer_matrix_id": "8848fe9b-826c-4666-b06a-59da66bd8728",
+   "group_type": "CONVERTIBLE",
+   "title": "Porsche 911 Cabriolet",
+   "subtitle": "Convertible",
+   "body_style": "Convertible",
+   "vehicle_images_v2": [
+    {
+     "key": "sideview",
+     "images": [
+      {
+       "small_url": "https://www.sixt.com/fileadmin2/files/global/sideview/user_upload/fleet/png/350x200/porsche-911-carrera-4s-convertible-2d-blue-2024.png",
+       "medium_url": "https://www.sixt.com/fileadmin2/files/global/sideview/user_upload/fleet/png/752x500/porsche-911-carrera-4s-convertible-2d-blue-2024.png",
+       "large_url": "https://www.sixt.com/fileadmin2/files/global/sideview/user_upload/fleet/png/1050x600/porsche-911-carrera-4s-convertible-2d-blue-2024.png"
+      }
+     ]
+    }
+   ],
+   "transmission_type": "automatic",
+   "transmission_display": "Automatik",
+   "passengers_count": 4,
+   "bags_count": 2,
+   "price_total": {
+    "display_amount": {
+     "currency_code": "EUR",
+     "value": 965.98
+    },
+    "display_suffix": "Gesamt"
+   },
+   "price_per_day": {
+    "display_amount": {
+     "currency_code": "EUR",
+     "value": 321.99
+    },
+    "display_suffix": "/ Tag"
+   },
+   "booking_url": "",
+   "is_electric": false,
+   "is_hybrid": false
+  },
+  {
+   "offer_id": "GTLP-11-11",
+   "offer_matrix_id": "8848fe9b-826c-4666-b06a-59da66bd8728",
+   "group_type": "CONVERTIBLE",
+   "title": "Mercedes-AMG SL 63 Roadster",
+   "subtitle": "Convertible",
+   "body_style": "Convertible",
+   "vehicle_images_v2": [
+    {
+     "key": "sideview",
+     "images": [
+      {
+       "small_url": "https://www.sixt.com/fileadmin2/files/global/sideview/user_upload/fleet/png/350x200/mb-sl63-amg-convertible-silver-2022.png",
+       "medium_url": "https://www.sixt.com/fileadmin2/files/global/sideview/user_upload/fleet/png/752x500/mb-sl63-amg-convertible-silver-2022.png",
+       "large_url": "https://www.sixt.com/fileadmin2/files/global/sideview/user_upload/fleet/png/1050x600/mb-sl63-amg-convertible-silver-2022.png"
+      }
+     ]
+    }
+   ],
+   "transmission_type": "automatic",
+   "transmission_display": "Automatik",
+   "passengers_count": 4,
+   "bags_count": 2,
+   "price_total": {
+    "display_amount": {
+     "currency_code": "EUR",
+     "value": 1096.95
+    },
+    "display_suffix": "Gesamt"
+   },
+   "price_per_day": {
+    "display_amount": {
+     "currency_code": "EUR",
+     "value": 365.65
+    },
+    "display_suffix": "/ Tag"
+   },
+   "booking_url": "",
+   "is_electric": false,
+   "is_hybrid": false
+  }
+ ]
+}

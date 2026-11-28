@@ -5,7 +5,7 @@ from datetime import date
 from fastapi import APIRouter, Depends, HTTPException, Query
 
 from ..config import use_mock_mcp
-from ..mcp.deps import get_client, selection_cache
+from ..mcp.deps import get_client, pool_cache, selection_cache
 from ..schemas import OffersResponse
 from ..services.offers import McpOfferService, MockOfferService, OfferService, SearchParams
 
@@ -17,7 +17,7 @@ TIME_PATTERN = r"^([01]\d|2[0-3]):[0-5]\d$"  # HH:MM
 def get_offer_service() -> OfferService:
     if use_mock_mcp():
         return MockOfferService()
-    return McpOfferService(get_client(), selection_cache=selection_cache())
+    return McpOfferService(get_client(), selection_cache=selection_cache(), pool_cache=pool_cache())
 
 
 @router.get("/offers", response_model=OffersResponse)

@@ -11,7 +11,9 @@ from ..cache import TTLCache
 from ..mcp.client import McpClient, McpError, McpToolError
 from ..schemas import Car
 
-FIXTURE_PATH = Path(__file__).resolve().parents[2] / "tests" / "fixtures" / "get_offers_muc.json"
+FIXTURES = Path(__file__).resolve().parents[2] / "tests" / "fixtures"
+FIXTURE_PATH = FIXTURES / "get_offers_muc.json"
+POOL_FIXTURE_PATH = FIXTURES / "get_offers_pool_muc.json"
 
 CAR = 1  # vehicle_type laut MCP: 1 = CAR
 PICKUP, RETURN = 1, 2  # location_purpose laut MCP
@@ -36,8 +38,29 @@ class SearchParams:
     driver_age: int | None = None
 
 
+@dataclass(frozen=True)
+class OfferPage:
+    """Eine Seite GetOffers (8 Angebote) samt den Angaben zum Weiterblättern."""
+
+    cars: list[Car]
+    offer_matrix_id: str | None  # nur der Pool braucht sie zwingend
+    page: int
+    total_pages: int
+    total_offers: int
+
+
+@dataclass(frozen=True)
+class OfferPool:
+    """Auswahl an Angeboten für die Slot-Machine, quer durch alle Preisklassen."""
+
+    cars: list[Car]
+    offer_matrix_id: str  # wird später für CreateBooking gebraucht
+
+
 class OfferService(Protocol):
     def get_offers(self, search: SearchParams) -> list[Car]: ...
+
+    def get_pool(self, search: SearchParams) -> OfferPool: ...
 
 
 def _image_url(raw: dict[str, Any]) -> str | None:
@@ -67,28 +90,54 @@ def normalize_offer(raw: dict[str, Any]) -> Car:
     )
 
 
-class MockOfferService:
-    """Liefert immer die gespeicherte echte Antwort (München Flughafen)."""
+def pool_pages(total_pages: int) -> list[int]:
+    """Welche Seiten für den Pool geholt werden: Anfang, Viertel, Mitte, Dreiviertel und Ende.
 
-    def __init__(self, fixture_path: Path = FIXTURE_PATH):
+    Die Seiten sind aufsteigend nach Preis sortiert (am echten Server geprüft): Seite 1 ist die
+    günstigste, die letzte die teuerste. So bildet der Pool den ganzen Preisbereich ab, ohne alle
+    Seiten zu laden (bei 12 Seiten: 1, 3, 6, 9, 12). Bei wenigen Seiten sind es einfach alle.
+    """
+    if total_pages < 1:
+        return []
+    return sorted({
+        1,
+        (total_pages + 3) // 4,        # ein Viertel (aufgerundet)
+        (total_pages + 1) // 2,        # Mitte
+        (3 * total_pages + 3) // 4,    # drei Viertel (aufgerundet)
+        total_pages,
+    })
+
+
+class MockOfferService:
+    """Liefert gespeicherte echte Antworten (München Flughafen)."""
+
+    def __init__(self, fixture_path: Path = FIXTURE_PATH, pool_fixture_path: Path = POOL_FIXTURE_PATH):
         self._fixture_path = fixture_path
+        self._pool_fixture_path = pool_fixture_path
 
     def get_offers(self, search: SearchParams) -> list[Car]:
         data = json.loads(self._fixture_path.read_text(encoding="utf-8"))
         return [normalize_offer(raw) for raw in data["offers"]]
 
+    def get_pool(self, search: SearchParams) -> OfferPool:
+        data = json.loads(self._pool_fixture_path.read_text(encoding="utf-8"))
+        return OfferPool(cars=[normalize_offer(raw) for raw in data["offers"]],
+                         offer_matrix_id=data["offer_matrix_id"])
+
 
 class McpOfferService:
     """Löst die Standorte per SelectLocation auf und holt Angebote per GetOffers.
 
-    Die location_selection_ids werden gecacht, die Angebote nicht (sie verfallen schnell).
+    Die location_selection_ids und der Pool werden kurz gecacht. Einzelne Angebotsseiten für
+    /api/offers werden nicht gecacht, weil Angebote beim Server schnell verfallen.
     """
 
     def __init__(self, client: McpClient, language: str = "de",
-                 selection_cache: TTLCache | None = None):
+                 selection_cache: TTLCache | None = None, pool_cache: TTLCache | None = None):
         self._client = client
         self._language = language
         self._selections = selection_cache
+        self._pools = pool_cache
 
     def _selection_id(self, location_id: str, purpose: int) -> str:
         key = (location_id, purpose)
@@ -117,7 +166,8 @@ class McpOfferService:
             self._selections.set(key, selection_id)
         return selection_id
 
-    def get_offers(self, search: SearchParams) -> list[Car]:
+    def _base_arguments(self, search: SearchParams) -> dict[str, Any]:
+        """Parameter von GetOffers, die für jede Seite derselben Suche gleich bleiben müssen."""
         return_id = search.return_location_id or search.pickup_location_id
         pickup_sel = self._selection_id(search.pickup_location_id, PICKUP)
         # Gleicher Ort: laut Tool-Beschreibung dieselbe Selection-ID für beides verwenden.
@@ -125,8 +175,7 @@ class McpOfferService:
             return_sel = pickup_sel
         else:
             return_sel = self._selection_id(return_id, RETURN)
-
-        result = self._client.call_tool("GetOffers", {
+        return {
             "pickup_location_selection_id": pickup_sel,
             "return_location_selection_id": return_sel,
             "pickup_date": search.pickup_date.isoformat(),
@@ -136,8 +185,42 @@ class McpOfferService:
             "driver_age": search.driver_age,
             "vehicle_type": CAR,
             "language": self._language,
-        })
+        }
+
+    def _fetch_page(self, base: dict[str, Any], page: int | None = None,
+                    offer_matrix_id: str | None = None) -> OfferPage:
+        arguments = dict(base)
+        if page is not None:
+            # Weitere Seiten brauchen die offer_matrix_id der ersten Antwort (None wird weggelassen).
+            arguments.update(page=page, offer_matrix_id=offer_matrix_id)
+        result = self._client.call_tool("GetOffers", arguments)
         try:
-            return [normalize_offer(raw) for raw in result.get("offers", [])]
+            cars = [normalize_offer(raw) for raw in result.get("offers", [])]
         except KeyError as exc:
             raise McpError(f"Unexpected offer shape, missing field {exc}") from exc
+        return OfferPage(cars=cars, offer_matrix_id=result.get("offer_matrix_id"),
+                         page=result.get("page", page or 1),
+                         total_pages=result.get("total_pages", 1),
+                         total_offers=result.get("total_offers", len(cars)))
+
+    def get_offers(self, search: SearchParams) -> list[Car]:
+        return self._fetch_page(self._base_arguments(search)).cars
+
+    def get_pool(self, search: SearchParams) -> OfferPool:
+        if self._pools is not None:
+            cached = self._pools.get(search)
+            if cached is not None:
+                return cached
+        base = self._base_arguments(search)
+        first = self._fetch_page(base)
+        if not first.offer_matrix_id:
+            # Ohne sie lässt sich später kein Angebot buchen (CreateBooking braucht sie).
+            raise McpError("GetOffers returned no offer_matrix_id")
+        cars = list(first.cars)
+        for page in pool_pages(first.total_pages):
+            if page != 1:
+                cars.extend(self._fetch_page(base, page, first.offer_matrix_id).cars)
+        pool = OfferPool(cars=cars, offer_matrix_id=first.offer_matrix_id)
+        if self._pools is not None:
+            self._pools.set(search, pool)
+        return pool

@@ -14,9 +14,17 @@ SUGGESTION_TTL = 60 * 60  # Standortvorschläge ändern sich praktisch nie
 SELECTION_TTL = 10 * 60   # unbekannt, wie lange eine location_selection_id gilt: vorsichtig kurz
 
 
+POOL_TTL = 5 * 60  # Angebote verfallen beim Server schnell; wie schnell, ist nicht dokumentiert
+
+
 @lru_cache(maxsize=1)
 def get_client() -> McpClient:
     return McpClient()
+
+
+@lru_cache(maxsize=1)
+def pool_cache() -> TTLCache:
+    return TTLCache(POOL_TTL)
 
 
 @lru_cache(maxsize=1)
