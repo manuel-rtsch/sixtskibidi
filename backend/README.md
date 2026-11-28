@@ -184,12 +184,42 @@ decides the verdict, the frontend only animates it.
 
 `/api/spin` (a single reel) is still available.
 
+### Booking flow: `/api/bookings/...`
+
+Turns a chosen car into a reservation. It does not matter where the car came from (the Cars page,
+`/api/spin` or `/api/slot`): all it needs is `offer_matrix_id` and `offer_id`.
+**Currently mock only** (nothing is ever really booked, `USE_MOCK_MCP=0` answers `501`). The data is
+invented but follows the Sixt MCP tool descriptions, and the models in `app/schemas_booking.py` are
+the contract, so the real implementation can replace the mock without frontend changes.
+
+| Step | Request | Notes |
+|---|---|---|
+| 1. Draft | `POST /api/bookings` `{offer_matrix_id, offer_id, search?}` | `201`, returns `booking_id`, `vehicle`, `total_price`. Drafts expire after about 60 min. `search` (same fields as `/api/spin`) is only used by the mock to fill the summary. |
+| 2. Mileage | `GET /api/bookings/{id}/mileage-plans`, `PUT .../mileage-plan` `{plan_number}` | If `auto_selected` is true there is only one plan and nothing to ask |
+| 3. Protection | `GET .../protection`, `PUT .../protection` `{package_id}` | `null` = no package (optional) |
+| 4. Extras | `GET .../addons`, `PUT .../addons` `{items: [{charge_code, quantity}]}` | extras not mentioned stay, quantity 0 removes one |
+| 5. Driver | `PUT .../driver` | first/last name, email, phone **with country code** (`+49 ...`), date of birth (18+) |
+| 6. Summary | `GET .../summary` | vehicle, pickup/dropoff, choices, `total_price`, `terms`, `missing_driver_fields`. Always show it before confirming. |
+| 7. Confirm | `POST .../confirm` `{confirmed: true, agreed_total_price, consent_ids}` | final. Returns `reservation_number`. Payment is on pickup. |
+
+Every change (steps 2 to 5) returns the new `total_price`, `currency` and `missing_driver_fields`.
+
+Confirming only works when: `confirmed` is `true`, the mileage plan and all driver fields are set,
+`agreed_total_price` equals the current total (otherwise `409` with the new `total_price`, show the
+summary again), and every term with `confirmation: "required"` is in `consent_ids`. Terms with
+`"none"` are only shown. The two text-message terms are a yes/no choice: send at most one of them.
+
+Typical frontend flow: `POST /api/bookings`, then the steps in order (the user may skip protection
+and extras), then `GET summary`, then `POST confirm` after an explicit "yes".
+
 ### Errors
 
 | Status | Meaning |
 |---|---|
 | `403` | `/api/spin`, `/api/slot`: a `seed` was sent but `ALLOW_SPIN_SEED` is not set |
-| `404` | `/api/spin`, `/api/slot`: Sixt has no offers for this search |
+| `404` | `/api/spin`, `/api/slot`: Sixt has no offers for this search. Bookings: unknown or expired `booking_id` |
+| `409` | Bookings: already confirmed, not ready (`missing` lists what is left), or the price changed (`total_price`) |
+| `501` | Bookings: the real booking service is not implemented yet (mock mode only) |
 | `422` | invalid input: wrong format, return before pickup, unknown location id, or a location that is not a branch |
 | `502` | the Sixt MCP reports an error or cannot be reached (`detail` gives the reason) |
 
@@ -276,6 +306,7 @@ The cache lives in the memory of one process. If several processes ever had to s
 
 ## Not built yet
 
-Respin currency (balance lives in the frontend for now), discount, and the booking flow
-(CreateBooking to ConfirmBooking). An image cache for AI images is probably not needed: the
+The real booking service (CreateBooking to ConfirmBooking against the Sixt MCP), "My Garage"
+(look up and cancel a reservation: GetBooking, CancelBooking), respin currency (the balance lives in
+the frontend for now) and discount. An image cache for AI images is probably not needed: the
 frontend ships its own rarity sprites.

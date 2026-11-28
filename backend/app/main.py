@@ -2,9 +2,11 @@ from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
-from .api import health, locations, offers, spin
+from .api import bookings, health, locations, offers, spin
 from .config import cors_origins
 from .mcp.client import McpError
+from .services.bookings import (AlreadyConfirmed, BookingNotFound, BookingNotReady, InvalidChoice,
+                                PriceChanged)
 from .services.offers import InvalidLocation
 
 
@@ -27,10 +29,33 @@ def create_app() -> FastAPI:
         # Eingabefehler (unbekannte ID oder keine Filiale), kein Serverfehler.
         return JSONResponse(status_code=422, content={"detail": str(exc)})
 
+    # Buchungsablauf: Fehler des Nutzers oder des Zustands, kein Serverfehler.
+    @app.exception_handler(BookingNotFound)
+    async def booking_not_found_handler(request: Request, exc: BookingNotFound) -> JSONResponse:
+        return JSONResponse(status_code=404, content={"detail": str(exc)})
+
+    @app.exception_handler(InvalidChoice)
+    async def invalid_choice_handler(request: Request, exc: InvalidChoice) -> JSONResponse:
+        return JSONResponse(status_code=422, content={"detail": str(exc)})
+
+    @app.exception_handler(AlreadyConfirmed)
+    async def already_confirmed_handler(request: Request, exc: AlreadyConfirmed) -> JSONResponse:
+        return JSONResponse(status_code=409, content={"detail": str(exc)})
+
+    @app.exception_handler(BookingNotReady)
+    async def not_ready_handler(request: Request, exc: BookingNotReady) -> JSONResponse:
+        return JSONResponse(status_code=409, content={"detail": str(exc), "missing": exc.missing})
+
+    @app.exception_handler(PriceChanged)
+    async def price_changed_handler(request: Request, exc: PriceChanged) -> JSONResponse:
+        return JSONResponse(status_code=409, content={
+            "detail": str(exc), "total_price": exc.total_price, "currency": exc.currency})
+
     app.include_router(health.router)
     app.include_router(locations.router)
     app.include_router(offers.router)
     app.include_router(spin.router)
+    app.include_router(bookings.router)
     return app
 
 
