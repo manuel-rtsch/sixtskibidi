@@ -8,9 +8,14 @@ from fastapi.testclient import TestClient
 from app.api.offers import get_offer_service
 from app.cache import TTLCache
 from app.main import app
-from app.mcp.client import McpError
+from app.mcp.client import McpError, McpToolError
 from app.services.locations import McpLocationService
-from app.services.offers import LocationNotSelectable, McpOfferService, SearchParams
+from app.services.offers import (InvalidLocation, LocationNotSelectable, McpOfferService,
+                                 SearchParams)
+
+# Wörtlich die Fehlermeldung, die der echte Server bei einer erfundenen ID geliefert hat.
+REAL_INVALID_LOCATION_TEXT = ("search service error: rpc error: code = InvalidArgument "
+                              "desc = ERROR_INVALID_LOCATION")
 
 FIXTURES = Path(__file__).parent / "fixtures"
 OFFERS_RESPONSE = json.loads((FIXTURES / "get_offers_muc.json").read_text(encoding="utf-8"))
@@ -90,6 +95,23 @@ def test_branch_list_instead_of_selection_raises():
         service.get_offers(search(pickup_location_id="CITY:Munich"))
 
 
+def test_unknown_location_id_raises_invalid_location():
+    service, _ = make_service(
+        SelectLocation=McpToolError("SelectLocation", REAL_INVALID_LOCATION_TEXT))
+    with pytest.raises(InvalidLocation):
+        service.get_offers(search(pickup_location_id="CITY:Munich"))
+
+
+def test_other_tool_errors_are_not_mistaken_for_invalid_location():
+    service, _ = make_service(SelectLocation=McpToolError("SelectLocation", "quota exceeded"))
+    with pytest.raises(McpToolError):
+        service.get_offers(search())
+
+
+def test_not_selectable_is_a_kind_of_invalid_location():
+    assert issubclass(LocationNotSelectable, InvalidLocation)
+
+
 def test_offer_with_missing_field_becomes_mcp_error():
     service, _ = make_service(GetOffers={"offers": [{"offer_id": "X"}]})
     with pytest.raises(McpError):
@@ -125,6 +147,19 @@ def test_api_non_branch_location_is_422():
         app.dependency_overrides.clear()
     assert response.status_code == 422
     assert "branch" in response.json()["detail"]
+
+
+def test_api_unknown_location_id_is_422_not_502():
+    service, _ = make_service(
+        SelectLocation=McpToolError("SelectLocation", REAL_INVALID_LOCATION_TEXT))
+    override_offer_service(service)
+    try:
+        response = TestClient(app).get("/api/offers", params={
+            "pickup_location_id": "CITY:Munich", "pickup_date": "2026-12-02", "return_date": "2026-12-05"})
+    finally:
+        app.dependency_overrides.clear()
+    assert response.status_code == 422
+    assert "CITY:Munich" in response.json()["detail"]
 
 
 def test_api_server_error_is_502():

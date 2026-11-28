@@ -1,9 +1,206 @@
 {
-  "_note": "Erster Eintrag ist die echte Antwort von SuggestLocations('Munich Flughafen'). Die anderen beiden sind Mock-Daten mit erfundenen IDs.",
-  "next_step": "SelectLocation",
-  "suggestions": [
-    {"location": {"is_sixt_branch": true, "location_id": "BRANCH:11", "opening_hours": {"summaries": [{"end_day": 7, "opening_hours_segments": [{"end": "00:00:00", "start": "05:00:00"}], "start_day": 1}, {"end_day": 8, "opening_hours_segments": [{"end": "00:00:00", "start": "05:00:00"}], "start_day": 8}]}, "title": "München Flughafen", "type": "airport"}},
-    {"location": {"is_sixt_branch": true, "location_id": "BRANCH:MOCK-FRA", "title": "Frankfurt Flughafen", "type": "airport"}},
-    {"location": {"is_sixt_branch": true, "location_id": "BRANCH:MOCK-STR", "title": "Stuttgart Flughafen", "type": "airport"}}
-  ]
+ "_note": "Echte Antworten von SuggestLocations (Munich, Frankfurt, Stuttgart), auf die genutzten Felder gekürzt.",
+ "next_step": "SelectLocation",
+ "suggestions": [
+  {
+   "location": {
+    "is_sixt_branch": true,
+    "location_id": "BRANCH:11",
+    "title": "München Flughafen",
+    "type": "airport"
+   }
+  },
+  {
+   "location": {
+    "is_sixt_branch": true,
+    "location_id": "BRANCH:168",
+    "title": "München Hauptbahnhof",
+    "type": "train_station"
+   }
+  },
+  {
+   "location": {
+    "is_sixt_branch": true,
+    "location_id": "BRANCH:40196",
+    "title": "München Laim Bahnhof",
+    "type": "train_station"
+   }
+  },
+  {
+   "location": {
+    "is_sixt_branch": true,
+    "location_id": "BRANCH:5254",
+    "title": "München Stachus (Zentrum)",
+    "type": "car_rental"
+   }
+  },
+  {
+   "location": {
+    "is_sixt_branch": true,
+    "location_id": "BRANCH:7325",
+    "title": "München Schwabing",
+    "type": "car_rental"
+   }
+  },
+  {
+   "location": {
+    "is_sixt_branch": true,
+    "location_id": "BRANCH:49346",
+    "title": "Munich Ostbahnhof",
+    "type": "train_station"
+   }
+  },
+  {
+   "location": {
+    "is_sixt_branch": true,
+    "location_id": "BRANCH:380",
+    "title": "München Haidhausen 24h",
+    "type": "car_rental"
+   }
+  },
+  {
+   "location": {
+    "is_sixt_branch": true,
+    "location_id": "BRANCH:1225",
+    "title": "München Ottobrunn",
+    "type": "car_rental"
+   }
+  },
+  {
+   "location": {
+    "is_sixt_branch": true,
+    "location_id": "BRANCH:5",
+    "title": "München Pasing Bahnhof 24h",
+    "type": "train_station"
+   }
+  },
+  {
+   "location": {
+    "is_sixt_branch": true,
+    "location_id": "BRANCH:6646",
+    "title": "München Sendling",
+    "type": "car_rental"
+   }
+  },
+  {
+   "location": {
+    "is_sixt_branch": true,
+    "location_id": "BRANCH:110",
+    "title": "Frankfurt a. M. Flughafen",
+    "type": "airport"
+   }
+  },
+  {
+   "location": {
+    "is_sixt_branch": true,
+    "location_id": "BRANCH:10",
+    "title": "Frankfurt a. M. Zentrum-Zeil",
+    "type": "car_rental"
+   }
+  },
+  {
+   "location": {
+    "is_sixt_branch": true,
+    "location_id": "BRANCH:477",
+    "title": "Frankfurt a. M. Ost 24h",
+    "type": "car_rental"
+   }
+  },
+  {
+   "location": {
+    "is_sixt_branch": true,
+    "location_id": "BRANCH:162",
+    "title": "Frankfurt a. M. Hauptbahnhof",
+    "type": "train_station"
+   }
+  },
+  {
+   "location": {
+    "is_sixt_branch": true,
+    "location_id": "BRANCH:1269",
+    "title": "Frankfurt a. M. West/Messe",
+    "type": "car_rental"
+   }
+  },
+  {
+   "location": {
+    "is_sixt_branch": true,
+    "location_id": "BRANCH:300",
+    "title": "Frankfurt a. M. Eschborn",
+    "type": "car_rental"
+   }
+  },
+  {
+   "location": {
+    "is_sixt_branch": true,
+    "location_id": "BRANCH:48145",
+    "title": "Frankfurt Offenbach",
+    "type": "car_rental"
+   }
+  },
+  {
+   "location": {
+    "is_sixt_branch": true,
+    "location_id": "BRANCH:48282",
+    "title": "Privatflughafen Frankfurt GAT",
+    "type": "car_rental"
+   }
+  },
+  {
+   "location": {
+    "is_sixt_branch": true,
+    "location_id": "BRANCH:225",
+    "title": "Stuttgart Flughafen",
+    "type": "airport"
+   }
+  },
+  {
+   "location": {
+    "is_sixt_branch": true,
+    "location_id": "BRANCH:41089",
+    "title": "Stuttgart Vaihingen",
+    "type": "car_rental"
+   }
+  },
+  {
+   "location": {
+    "is_sixt_branch": true,
+    "location_id": "BRANCH:301",
+    "title": "Stuttgart Zentrum",
+    "type": "car_rental"
+   }
+  },
+  {
+   "location": {
+    "is_sixt_branch": true,
+    "location_id": "BRANCH:171",
+    "title": "Stuttgart Hauptbahnhof",
+    "type": "train_station"
+   }
+  },
+  {
+   "location": {
+    "is_sixt_branch": true,
+    "location_id": "BRANCH:271",
+    "title": "Aafes Stuttgart",
+    "type": "car_rental"
+   }
+  },
+  {
+   "location": {
+    "is_sixt_branch": true,
+    "location_id": "BRANCH:48328",
+    "title": "Stuttgart Patch (US Military)",
+    "type": "car_rental"
+   }
+  },
+  {
+   "location": {
+    "is_sixt_branch": true,
+    "location_id": "BRANCH:48278",
+    "title": "Privatflughafen Stuttgart GAT",
+    "type": "car_rental"
+   }
+  }
+ ]
 }

@@ -8,7 +8,7 @@ from pathlib import Path
 from typing import Any, Protocol
 
 from ..cache import TTLCache
-from ..mcp.client import McpClient, McpError
+from ..mcp.client import McpClient, McpError, McpToolError
 from ..schemas import Car
 
 FIXTURE_PATH = Path(__file__).resolve().parents[2] / "tests" / "fixtures" / "get_offers_muc.json"
@@ -17,7 +17,11 @@ CAR = 1  # vehicle_type laut MCP: 1 = CAR
 PICKUP, RETURN = 1, 2  # location_purpose laut MCP
 
 
-class LocationNotSelectable(Exception):
+class InvalidLocation(Exception):
+    """Die übergebene location_id ist ungültig. Das ist ein Eingabefehler, kein Serverfehler."""
+
+
+class LocationNotSelectable(InvalidLocation):
     """Der Standort ist keine Filiale (z. B. eine Stadt): der Nutzer muss eine Filiale wählen."""
 
 
@@ -92,12 +96,18 @@ class McpOfferService:
             cached = self._selections.get(key)
             if cached is not None:
                 return cached
-        result = self._client.call_tool("SelectLocation", {
-            "location_id": location_id,
-            "location_purpose": purpose,
-            "vehicle_type": CAR,
-            "language": self._language,
-        })
+        try:
+            result = self._client.call_tool("SelectLocation", {
+                "location_id": location_id,
+                "location_purpose": purpose,
+                "vehicle_type": CAR,
+                "language": self._language,
+            })
+        except McpToolError as exc:
+            # Echte Antwort des Servers bei erfundener ID: "...ERROR_INVALID_LOCATION"
+            if "INVALID_LOCATION" in exc.text:
+                raise InvalidLocation(f"Unknown location {location_id!r}") from exc
+            raise
         selection_id = result.get("location_selection_id")
         if not selection_id:
             # Bei Städten/Adressen liefert der Server nur nahe Filialen zur Auswahl.

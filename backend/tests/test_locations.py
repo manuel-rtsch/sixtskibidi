@@ -47,12 +47,21 @@ def test_api_mock_filters_by_query():
     response = client.get("/api/locations", params={"query": "frank"})
     assert response.status_code == 200
     titles = [loc["title"] for loc in response.json()["locations"]]
-    assert titles == ["Frankfurt Flughafen"]
+    assert len(titles) == 8
+    assert all("frank" in title.casefold() for title in titles)
+
+
+def test_api_mock_understands_english_city_name():
+    # "Munich" steht nur in einem Titel; die deutschen Titel heißen "München".
+    titles = [loc["title"] for loc in client.get(
+        "/api/locations", params={"query": "Munich"}).json()["locations"]]
+    assert len(titles) == 10
+    assert "München Flughafen" in titles and "Munich Ostbahnhof" in titles
 
 
 def test_api_mock_without_match_returns_all():
     response = client.get("/api/locations", params={"query": "Nirgendwo"})
-    assert len(response.json()["locations"]) == 3
+    assert len(response.json()["locations"]) == 25
 
 
 def test_api_rejects_short_query_and_bad_purpose():

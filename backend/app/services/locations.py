@@ -29,6 +29,10 @@ def normalize_location(raw: dict[str, Any]) -> Location:
     )
 
 
+# Der echte Server versteht englische Namen, ein einfacher Titelvergleich im Mock nicht.
+MOCK_ALIASES = {"munich": "münchen", "frankfurt": "frankfurt", "stuttgart": "stuttgart"}
+
+
 class MockLocationService:
     """Filtert die gespeicherten Vorschläge nach dem Suchtext.
 
@@ -42,7 +46,9 @@ class MockLocationService:
         data = json.loads(self._fixture_path.read_text(encoding="utf-8"))
         locations = [normalize_location(s) for s in data["suggestions"]]
         needle = query.strip().casefold()
-        matches = [loc for loc in locations if needle in loc.title.casefold()]
+        terms = {needle, MOCK_ALIASES.get(needle, needle)}  # beide Schreibweisen gelten
+        matches = [loc for loc in locations
+                   if any(term in loc.title.casefold() for term in terms)]
         return matches or locations
 
 

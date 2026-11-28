@@ -3,7 +3,7 @@ import json
 import httpx
 import pytest
 
-from app.mcp.client import McpClient, McpError
+from app.mcp.client import McpClient, McpError, McpToolError
 
 
 def make_client(handler) -> tuple[McpClient, list[dict]]:
@@ -92,8 +92,10 @@ def test_tool_error_raises():
                                  "content": [{"type": "text", "text": "offer expired"}]})
 
     client, _ = make_client(handler)
-    with pytest.raises(McpError, match="offer expired"):
+    with pytest.raises(McpToolError, match="offer expired") as info:
         client.call_tool("CreateBooking")
+    assert info.value.tool == "CreateBooking"
+    assert info.value.text == "offer expired"
 
 
 def test_http_error_raises_mcp_error():

@@ -35,7 +35,7 @@ def test_offers_returns_mock_cars():
 
 def test_offers_multi_day_and_optional_params_are_accepted():
     params = {**PARAMS, "pickup_date": "2026-12-02", "return_date": "2026-12-05",
-              "return_location_id": "BRANCH:MOCK-FRA", "pickup_time": "09:30",
+              "return_location_id": "BRANCH:110", "pickup_time": "09:30",
               "return_time": "18:00", "driver_age": 25}
     assert client.get("/api/offers", params=params).status_code == 200
 

@@ -22,6 +22,15 @@ class McpError(Exception):
     """Fehler beim MCP-Aufruf (Netzwerk, JSON-RPC-Fehler oder Tool-Fehler)."""
 
 
+class McpToolError(McpError):
+    """Das Tool selbst hat einen Fehler gemeldet (`isError`); `text` ist seine Meldung."""
+
+    def __init__(self, tool: str, text: str):
+        super().__init__(f"Tool {tool} returned an error: {text}")
+        self.tool = tool
+        self.text = text
+
+
 class McpClient:
     def __init__(self, url: str | None = None, *, timeout: float = 60.0,
                  transport: httpx.BaseTransport | None = None):
@@ -69,7 +78,7 @@ class McpClient:
         result = self._rpc("tools/call", {"name": name, "arguments": args})
 
         if result.get("isError"):
-            raise McpError(f"Tool {name} returned an error: {_text_of(result) or result}")
+            raise McpToolError(name, _text_of(result) or str(result))
         structured = result.get("structuredContent")
         if structured is not None:
             return structured
