@@ -42,6 +42,7 @@ The tests need no network and never call the real MCP.
 | `USE_MOCK_MCP` | `1` | `0` = real Sixt MCP, anything else = mock data |
 | `SIXT_MCP_URL` | hackathon stage URL | address of the MCP server |
 | `CORS_ORIGINS` | `http://localhost:5173,http://127.0.0.1:5173` | allowed frontend origins (Vite) |
+| `ALLOW_SPIN_SEED` | off | `1` = clients may send a `seed` to `/api/spin` (tests, deterministic demos) |
 
 The MCP needs no API key. Keys never go into files, only into environment variables.
 
@@ -88,13 +89,59 @@ Offers for a place and a period. `location_id` comes from `/api/locations`.
 }]}
 ```
 
-Currently only the first page (8 offers) is returned. Prices and cars depend on the date.
+Only the first page (the 8 cheapest offers) is returned here; `/api/spin` uses a larger pool.
+Prices and cars depend on the date, and they also change between calls: the Sixt offers are live.
 `image_url` is the original Sixt photo, not the stylized AI image.
+
+### `POST /api/spin`
+
+One spin of the slot machine. Takes the same search fields as `/api/offers` as a JSON body and
+draws one car from the offers of that search.
+
+```json
+{"pickup_location_id": "BRANCH:11", "pickup_date": "2026-12-02", "return_date": "2026-12-05"}
+```
+
+Optional body fields: `return_location_id`, `pickup_time`, `return_time`, `driver_age`, and
+`seed` (only if `ALLOW_SPIN_SEED=1`, otherwise `403`).
+
+```json
+{
+  "rarity": "rare",
+  "car": {"offer_id": "UDAC-11-11", "title": "Lucid Air GT/ Touring", "price_total": 209.99, "...": "..."},
+  "body": "sedan",
+  "sprite": "/assets/cars/rarity/car-sedan-rare.png",
+  "seed": 3622792653,
+  "offer_matrix_id": "72765e8f-812d-4dde-b2cc-9dc1ee619041",
+  "odds": {"common": 60, "rare": 30, "epic": 10}
+}
+```
+
+- `sprite` is a path on the **frontend** server (`apps/web/public/assets/cars/rarity/`), not on the backend.
+- `offer_matrix_id` and `car.offer_id` are what `CreateBooking` will need later.
+- `odds` is the chance per spin in percent, handy for an odds table in the UI.
+- The first spin of a search takes about 2 s (it fetches the offer pool from Sixt). Further spins
+  of the same search come from the cache (about 0.2 s), so a respin is just another `POST`.
+- The server rolls the seed itself and returns it, so a spin can be reproduced.
+
+**How the draw works** (all in `app/game/`, deterministic and seeded, no LLM involved):
+
+1. *Pool:* 5 pages of `GetOffers` (start, quarter, middle, three quarters, end). The pages are sorted
+   by price, so the pool covers cheap to expensive cars.
+2. *Tiers by price rank:* cheapest 50 % = `common`, next 30 % = `rare`, most expensive 20 % = `epic`.
+   Cars with the same price always share a tier. Tiers adapt to every location automatically.
+3. *Draw:* roll the rarity (60 % common, 30 % rare, 10 % epic), then a random car of that tier.
+4. *Sprite:* `group_type` is mapped to one of 5 bodies (`app/game/bodies.py`), the sprite is
+   `car-{body}-{rarity}.png`.
+
+Constants to tune: `WEIGHTS` and `TIER_PERCENT` in `app/game/rarity.py`.
 
 ### Errors
 
 | Status | Meaning |
 |---|---|
+| `403` | `/api/spin`: a `seed` was sent but `ALLOW_SPIN_SEED` is not set |
+| `404` | `/api/spin`: Sixt has no offers for this search |
 | `422` | invalid input: wrong format, return before pickup, unknown location id, or a location that is not a branch |
 | `502` | the Sixt MCP reports an error or cannot be reached (`detail` gives the reason) |
 
@@ -147,5 +194,6 @@ The cache lives in the memory of one process. If several processes ever had to s
 
 ## Not built yet
 
-Slot machine and rarity, image cache for the AI images, discount, the booking flow
-(CreateBooking to ConfirmBooking) and further pages of GetOffers.
+Respin currency (balance lives in the frontend for now), discount, and the booking flow
+(CreateBooking to ConfirmBooking). An image cache for AI images is probably not needed: the
+frontend ships its own rarity sprites.

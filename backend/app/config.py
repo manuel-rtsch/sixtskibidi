@@ -9,6 +9,12 @@ def use_mock_mcp() -> bool:
     return os.environ.get("USE_MOCK_MCP", "1") != "0"
 
 
+def allow_spin_seed() -> bool:
+    """Darf der Client den Seed eines Spins vorgeben? Nur zum Testen/Demonstrieren:
+    sonst könnte sich jeder das Ergebnis (z. B. Epic) aussuchen."""
+    return os.environ.get("ALLOW_SPIN_SEED") == "1"
+
+
 DEFAULT_MCP_URL = "https://hackatum26-mcp-stage.goorange.sixt.com/customer/mcp"
 
 

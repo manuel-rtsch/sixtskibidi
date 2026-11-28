@@ -1,7 +1,11 @@
 """API-Vertrag mit dem Frontend (Pydantic-Modelle)."""
 from __future__ import annotations
 
-from pydantic import BaseModel
+from datetime import date
+
+from pydantic import BaseModel, Field
+
+TIME_PATTERN = r"^([01]\d|2[0-3]):[0-5]\d$"  # HH:MM
 
 
 class Car(BaseModel):
@@ -35,3 +39,27 @@ class Location(BaseModel):
 
 class LocationsResponse(BaseModel):
     locations: list[Location]
+
+
+class SpinRequest(BaseModel):
+    """Suchangaben wie bei /api/offers, plus optionaler Seed."""
+
+    pickup_location_id: str = Field(min_length=1, description="location_id aus /api/locations")
+    return_location_id: str | None = Field(None, description="leer = Rückgabe am Abholort")
+    pickup_date: date
+    return_date: date
+    pickup_time: str | None = Field(None, pattern=TIME_PATTERN, description="HH:MM")
+    return_time: str | None = Field(None, pattern=TIME_PATTERN, description="HH:MM")
+    driver_age: int | None = Field(None, ge=18, le=99)
+    seed: int | None = Field(None, ge=0, le=2**32 - 1,
+                             description="nur mit ALLOW_SPIN_SEED=1 erlaubt (Tests, Demo)")
+
+
+class SpinResponse(BaseModel):
+    rarity: str  # "common" | "rare" | "epic"
+    car: Car
+    body: str  # "sedan" | "suv" | "hatchback" | "convertible" | "van"
+    sprite: str  # Pfad auf dem Frontend-Server, z. B. /assets/cars/rarity/car-suv-epic.png
+    seed: int  # damit sich ein Spin nachvollziehen lässt
+    offer_matrix_id: str  # wird später für CreateBooking gebraucht
+    odds: dict[str, int]  # Wahrscheinlichkeit pro Seltenheit in Prozent, für die Anzeige
