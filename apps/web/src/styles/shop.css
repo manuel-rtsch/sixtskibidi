@@ -20,7 +20,8 @@
 }
 .field > span { font-size: 12px; font-weight: 800; text-transform: uppercase; color: var(--yellow); }
 .field input,
-.field select {
+.field select,
+.field textarea {
   width: 100%;
   min-width: 0;
   padding: 10px 12px;
@@ -32,8 +33,11 @@
   font-size: 16px; /* 16px keeps phones from zooming into the field */
 }
 .field input:focus,
-.field select:focus { outline: 3px solid var(--yellow); outline-offset: 1px; }
-.field input::placeholder { color: #8d90cf; }
+.field select:focus,
+.field textarea:focus { outline: 3px solid var(--yellow); outline-offset: 1px; }
+.field input::placeholder,
+.field textarea::placeholder { color: #8d90cf; }
+.field textarea { resize: none; font-family: inherit; }
 
 .check {
   display: flex;

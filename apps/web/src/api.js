@@ -119,3 +119,8 @@ export const confirmBooking = (id, agreedTotalPrice, consentIds) =>
   request('POST', booking(id, 'confirm'), {
     body: { confirmed: true, agreed_total_price: agreedTotalPrice, consent_ids: consentIds },
   })
+
+/** Turns a sentence into a checked search. `previous` is the `intent` of the last answer (for follow-ups).
+ *  Resolves to { reply, ai, search, location, alternatives, assumptions, intent }; `ai` is false when the
+ *  rule-based fallback answered instead of a language model. */
+export const askConcierge = (text, previous) => request('POST', '/api/concierge', { body: { text, previous } })

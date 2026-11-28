@@ -57,3 +57,28 @@
 .car-card__buy { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .car-card__buy small { display: block; opacity: 0.7; font-size: 12px; }
 .car-card__price { font-size: 24px; font-weight: 900; color: var(--yellow); }
+
+/* AI concierge: one sentence in, a checked search out. */
+.concierge { display: flex; flex-direction: column; gap: 10px; border-color: var(--purple); }
+.concierge__chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.concierge__chips button {
+  padding: 5px 10px;
+  border: 1px solid #3b3f9a;
+  border-radius: 999px;
+  background: #24206b;
+  font-size: 12px;
+  font-weight: 700;
+}
+.concierge__chips button:hover { border-color: var(--yellow); }
+.concierge__reply { display: flex; flex-direction: column; gap: 6px; padding: 10px 12px; border-radius: 12px; background: #24206b; }
+.concierge__reply p { margin: 0; font-weight: 700; line-height: 1.35; }
+.concierge__reply ul { margin: 0; padding-left: 18px; font-size: 12px; opacity: 0.8; }
+.concierge__badge {
+  align-self: flex-start;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: linear-gradient(160deg, #d75df2, #8c43df 60%, #3159d4);
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 0.05em;
+}

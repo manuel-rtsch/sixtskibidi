@@ -1,9 +1,32 @@
 import { useEffect, useRef, useState } from 'react'
-import { daysFromNow, fetchLocations, fetchOffers } from '../api.js'
+import { askConcierge, daysFromNow, fetchLocations, fetchOffers } from '../api.js'
 import { daysBetween, mergeOffers, money } from '../lib/shop.js'
 
 // Munich airport is the default so the page shows cars right away (also works offline in mock mode).
 const DEFAULT_PLACE = { location_id: 'BRANCH:11', title: 'München Flughafen' }
+
+const EXAMPLES = [
+  'Friday to Sunday, 4 people, Munich airport, electric',
+  'Wochenende Frankfurt, Automatik, viel Gepäck',
+  'Familie, Stuttgart, ab übermorgen eine Woche',
+]
+
+const SEAT_OPTIONS = [4, 5, 7]
+const BAG_OPTIONS = [2, 3, 4, 5]
+
+// The concierge may ask for a number that is not in the list (6 seats): show it instead of an empty select.
+function NumberSelect({ label, value, onChange, options }) {
+  const choices = value && !options.includes(Number(value)) ? [...options, Number(value)].sort((a, b) => a - b) : options
+  return (
+    <label className="field">
+      <span>{label}</span>
+      <select value={value} onChange={(e) => onChange(e.target.value)}>
+        <option value="">Any</option>
+        {choices.map((n) => <option key={n} value={String(n)}>{n}+</option>)}
+      </select>
+    </label>
+  )
+}
 
 function CarCard({ car, days, onBook }) {
   return (
@@ -39,11 +62,16 @@ export default function Cars({ onBook }) {
   const [transmission, setTransmission] = useState('')
   const [electricOnly, setElectricOnly] = useState(false)
   const [minPassengers, setMinPassengers] = useState('')
+  const [minBags, setMinBags] = useState('')
 
   const [result, setResult] = useState(null) // { offers, page, totalPages, totalOffers, matrixId, params }
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const lookup = useRef(0) // ignores answers of outdated location lookups
+
+  const [sentence, setSentence] = useState('')
+  const [asking, setAsking] = useState(false)
+  const [concierge, setConcierge] = useState(null) // { reply, ai, assumptions, alternatives, intent }
 
   // Location suggestions while typing (debounced).
   useEffect(() => {
@@ -70,17 +98,17 @@ export default function Cars({ onBook }) {
     setSuggestions([])
   }
 
-  const search = async () => {
-    if (!place) return setError('Pick a pickup location from the list.')
-    if (returnDate < pickupDate) return setError('The return date must not be before the pickup date.')
-    const params = {
-      pickup_location_id: place.location_id,
-      pickup_date: pickupDate,
-      return_date: returnDate,
-      transmission,
-      electric_only: electricOnly,
-      min_passengers: minPassengers,
-    }
+  const formParams = (location = place) => ({
+    pickup_location_id: location.location_id,
+    pickup_date: pickupDate,
+    return_date: returnDate,
+    transmission,
+    electric_only: electricOnly,
+    min_passengers: minPassengers,
+    min_bags: minBags,
+  })
+
+  const runSearch = async (params) => {
     setLoading(true)
     setError('')
     try {
@@ -94,6 +122,12 @@ export default function Cars({ onBook }) {
     } finally {
       setLoading(false)
     }
+  }
+
+  const search = () => {
+    if (!place) return setError('Pick a pickup location from the list.')
+    if (returnDate < pickupDate) return setError('The return date must not be before the pickup date.')
+    return runSearch(formParams())
   }
 
   const loadMore = async () => {
@@ -116,6 +150,47 @@ export default function Cars({ onBook }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
+  // --- AI concierge: a sentence becomes the form, then the search runs -------------------------
+
+  const ask = async () => {
+    const text = sentence.trim()
+    if (!text || asking) return
+    setAsking(true)
+    setError('')
+    try {
+      const answer = await askConcierge(text, concierge?.intent)
+      const s = answer.search
+      setConcierge({ reply: answer.reply, ai: answer.ai, model: answer.model, assumptions: answer.assumptions, alternatives: answer.alternatives, intent: answer.intent })
+      // Fill the form with what was understood, so the player sees it and can adjust it.
+      setPickupDate(s.pickup_date)
+      setReturnDate(s.return_date)
+      setTransmission(s.transmission ?? '')
+      setElectricOnly(s.electric_only)
+      setMinPassengers(s.min_passengers ? String(s.min_passengers) : '')
+      setMinBags(s.min_bags ? String(s.min_bags) : '')
+      if (answer.location) {
+        pick(answer.location)
+        await runSearch({
+          pickup_location_id: s.pickup_location_id, pickup_date: s.pickup_date, return_date: s.return_date,
+          transmission: s.transmission ?? '', electric_only: s.electric_only,
+          min_passengers: s.min_passengers ?? '', min_bags: s.min_bags ?? '',
+        })
+      } else {
+        setPlace(null) // the concierge asks where to pick up the car
+        setQuery('')
+      }
+    } catch (e) {
+      setError(e.message)
+    } finally {
+      setAsking(false)
+    }
+  }
+
+  const chooseAlternative = (location) => {
+    pick(location)
+    runSearch(formParams(location))
+  }
+
   const book = (car) =>
     onBook({
       offer: car,
@@ -127,6 +202,45 @@ export default function Cars({ onBook }) {
 
   return (
     <section className="cars">
+      <form className="panel concierge" onSubmit={(e) => { e.preventDefault(); ask() }}>
+        <label className="field">
+          <span>✨ Tell me what you need</span>
+          <textarea
+            rows="2" value={sentence} maxLength={500} placeholder={EXAMPLES[0]}
+            onChange={(e) => setSentence(e.target.value)}
+            onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); ask() } }}
+          />
+        </label>
+        {!concierge && (
+          <div className="concierge__chips">
+            {EXAMPLES.map((example) => (
+              <button key={example} type="button" onClick={() => setSentence(example)}>{example}</button>
+            ))}
+          </div>
+        )}
+        <button type="submit" className="btn btn--primary btn--wide" disabled={asking || !sentence.trim()}>
+          {asking ? 'Thinking…' : 'Find my car'}
+        </button>
+        {concierge && (
+          <div className="concierge__reply" role="status">
+            {concierge.ai && (
+              <small className="concierge__badge">AI{concierge.model ? ` · ${concierge.model.split('/').pop()}` : ''}</small>
+            )}
+            <p>{concierge.reply}</p>
+            {concierge.assumptions.length > 0 && (
+              <ul>{concierge.assumptions.map((a) => <li key={a}>{a}</li>)}</ul>
+            )}
+            {concierge.alternatives.length > 0 && (
+              <div className="concierge__chips" aria-label="Other locations">
+                {concierge.alternatives.map((location) => (
+                  <button key={location.location_id} type="button" onClick={() => chooseAlternative(location)}>{location.title}</button>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+      </form>
+
       <form className="panel search" onSubmit={(e) => { e.preventDefault(); search() }}>
         <label className="field">
           <span>Pickup &amp; return location</span>
@@ -165,15 +279,8 @@ export default function Cars({ onBook }) {
               <option value="manual">Manual</option>
             </select>
           </label>
-          <label className="field">
-            <span>Seats</span>
-            <select value={minPassengers} onChange={(e) => setMinPassengers(e.target.value)}>
-              <option value="">Any</option>
-              <option value="4">4+</option>
-              <option value="5">5+</option>
-              <option value="7">7+</option>
-            </select>
-          </label>
+          <NumberSelect label="Seats" value={minPassengers} onChange={setMinPassengers} options={SEAT_OPTIONS} />
+          <NumberSelect label="Bags" value={minBags} onChange={setMinBags} options={BAG_OPTIONS} />
         </div>
 
         <label className="check">
