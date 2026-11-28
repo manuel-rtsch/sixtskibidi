@@ -18,6 +18,10 @@ function App() {
       {active === 0 && (
         <main className="home-content">
           <img className="brand-banner" src="/assets/sixtskibidi-banner.png" alt="SIXTSKIBIDI" />
+          <div className="promo-actions">
+            <button className="promo-button off-button"><img src="/assets/game/flame.png" alt="" /><span><strong>99% OFF!</strong><small>HOT DEAL</small></span></button>
+            <button className="promo-button hurry-button"><img src="/assets/game/lightning.png" alt="" /><span><strong>HURRY UP!</strong><small>LIMITED TIME</small></span></button>
+          </div>
         </main>
       )}
 
@@ -25,7 +29,7 @@ function App() {
         {tabs.map((item, index) => (
           <button key={item.label} className={`nav-item ${item.color} ${active === index ? 'active' : ''}`} onClick={() => setActive(index)}>
             <span className="nav-icon"><img src={item.asset} alt="" /></span>
-            <span>{item.label}</span>
+            <span className="nav-label">{item.label}</span>
           </button>
         ))}
       </nav>
