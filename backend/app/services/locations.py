@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 from typing import Any, Protocol
 
+from ..cache import TTLCache
 from ..mcp.client import McpClient
 from ..schemas import Location
 
@@ -46,15 +47,25 @@ class MockLocationService:
 
 
 class McpLocationService:
-    def __init__(self, client: McpClient, language: str = "de"):
+    def __init__(self, client: McpClient, language: str = "de",
+                 cache: TTLCache | None = None):
         self._client = client
         self._language = language
+        self._cache = cache
 
     def suggest(self, query: str, purpose: int | None = None) -> list[Location]:
+        key = (query.strip().casefold(), purpose)
+        if self._cache is not None:
+            cached = self._cache.get(key)
+            if cached is not None:
+                return cached
         result = self._client.call_tool("SuggestLocations", {
             "query": query,
             "location_purpose": purpose,  # None wird vom Client weggelassen
             "vehicle_type": CAR,
             "language": self._language,
         })
-        return [normalize_location(s) for s in result.get("suggestions", [])]
+        locations = [normalize_location(s) for s in result.get("suggestions", [])]
+        if self._cache is not None:
+            self._cache.set(key, locations)
+        return locations
