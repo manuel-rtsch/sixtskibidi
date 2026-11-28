@@ -15,6 +15,12 @@ def allow_spin_seed() -> bool:
     return os.environ.get("ALLOW_SPIN_SEED") == "1"
 
 
+def allow_real_booking() -> bool:
+    """Darf das Backend bei Sixt wirklich bestätigen (ConfirmBooking)? Standard: nein.
+    Nur mit ALLOW_REAL_BOOKING=1 und USE_MOCK_MCP=0 wird eine echte Reservierung erzeugt."""
+    return os.environ.get("ALLOW_REAL_BOOKING") == "1"
+
+
 DEFAULT_MCP_URL = "https://hackatum26-mcp-stage.goorange.sixt.com/customer/mcp"
 
 

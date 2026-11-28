@@ -1,0 +1,268 @@
+{
+ "tool": "CreateBooking",
+ "arguments": {
+  "offer_matrix_id": "a85e884e-25d3-4fdf-9eb2-a86929807153",
+  "offer_id": "MBMR-11-11",
+  "currency": "EUR",
+  "language": "en"
+ },
+ "result": {
+  "booking_id": "3adc2b62-b1f7-495a-b8a7-5a8adcdf4828",
+  "vehicle": {
+   "title": "Fiat 500",
+   "sub_title": "or similar | Sedan",
+   "image": "https://www.sixt.com/fileadmin2/files/global/user_upload/fleet/png/1050x600/fiat-500-hatch-2d-white-2023-JV.png",
+   "group_type": "SEDAN",
+   "transmission": "manual",
+   "passengers": 2
+  },
+  "mileage_plans": [
+   {
+    "plan_number": "1",
+    "title": "900 km",
+    "description": "+€0.36 for every additional km",
+    "extra_mileage_cost": "0.36 EUR",
+    "is_selected": true
+   },
+   {
+    "plan_number": "2",
+    "title": "Unlimited kilometers",
+    "description": "All kilometers are included in the price",
+    "price_label": "2.70 EUR one-time",
+    "is_selected": false
+   }
+  ],
+  "packages": [
+   {
+    "id": "999999",
+    "name": "No extra protection",
+    "price": 0,
+    "price_label": "0.00 EUR / day",
+    "deductible_text": "Deductible: up to full vehicle value",
+    "is_selected": false,
+    "icon_id": "NoProtection",
+    "icon_url": "https://cdn.sixt.io/rent/protection_none.png"
+   },
+   {
+    "id": "1001616",
+    "name": "Basic Protection",
+    "features": [
+     "Collision damages, scratches, bumps & theft"
+    ],
+    "price": 9.010000228881836,
+    "price_label": "9.01 EUR / day",
+    "deductible_text": "Deductible: up to €1,100.00",
+    "is_selected": false,
+    "stars": 1,
+    "icon_id": "LightProtection",
+    "icon_url": "https://cdn.sixt.io/rent/protection_basic.png"
+   },
+   {
+    "id": "1005200",
+    "name": "Smart Protection",
+    "features": [
+     "Collision damages, scratches, bumps & theft",
+     "Tire, windshield & windows"
+    ],
+    "price": 14,
+    "price_label": "14.00 EUR / day",
+    "deductible_text": "No deductible",
+    "is_selected": false,
+    "stars": 2,
+    "icon_id": "MediumProtection",
+    "icon_url": "https://cdn.sixt.io/rent/protection_standard.png"
+   },
+   {
+    "id": "1004532",
+    "name": "All Inclusive Protection",
+    "features": [
+     "Collision damages, scratches, bumps & theft",
+     "Tire, windshield & windows",
+     "Interior damage (e.g. spills)",
+     "Roadside help for common mobility issues (e.g. loss of keys)"
+    ],
+    "price": 22.709999084472656,
+    "price_label": "22.71 EUR / day",
+    "deductible_text": "No deductible",
+    "is_selected": false,
+    "stars": 3,
+    "icon_id": "FullProtection",
+    "icon_url": "https://cdn.sixt.io/rent/protection_full.png"
+   }
+  ],
+  "addons": [
+   {
+    "charge_code": "BF",
+    "name": "€0.00 financial responsibility",
+    "price_label": "45.42 EUR / day",
+    "is_selected": false,
+    "icon_id": "LDWMinExcess",
+    "icon_url": "https://www.sixt.com/shared/icons/rent/protection_full.png",
+    "is_protection": true
+   },
+   {
+    "charge_code": "S4",
+    "name": "Cancellation after 6 month",
+    "price_label": "5.45 EUR / day",
+    "is_selected": false,
+    "icon_url": "https://www.sixt.com/shared/icons/rent/default.png"
+   },
+   {
+    "charge_code": "VB",
+    "name": "Pet Travel Pass",
+    "price_label": "18.87 EUR / one-time",
+    "is_selected": false,
+    "icon_url": "https://www.sixt.com/shared/icons/rent/default.png"
+   },
+   {
+    "charge_code": "AD",
+    "name": "Additional driver",
+    "price_label": "13.84 EUR / day & driver",
+    "is_selected": false,
+    "icon_id": "AdditionalDriver",
+    "icon_url": "https://www.sixt.com/shared/icons/rent/foreign-use.png"
+   },
+   {
+    "charge_code": "LD",
+    "name": "Collision damages, scratches, bumps & theft",
+    "price_label": "11.34 EUR / day",
+    "is_selected": false,
+    "icon_id": "LDWMaxExcess",
+    "icon_url": "https://www.sixt.com/shared/icons/rent/protection_basic.png",
+    "is_protection": true
+   },
+   {
+    "charge_code": "TG",
+    "name": "Tire, windshield & windows",
+    "price_label": "6.90 EUR / day",
+    "is_selected": false,
+    "icon_id": "TireWindshield",
+    "icon_url": "https://www.sixt.com/shared/icons/rent/tire-and-windshield-protection.png",
+    "is_protection": true
+   },
+   {
+    "charge_code": "UF",
+    "name": "Cross-border driving",
+    "price_label": "28.27 EUR / one-time",
+    "is_selected": false,
+    "icon_id": "ForeignUse",
+    "icon_url": "https://www.sixt.com/shared/icons/rent/uk-ireland-recovery.png"
+   },
+   {
+    "charge_code": "BQ",
+    "name": "Interior damage (e.g. spills)",
+    "price_label": "6.28 EUR / day",
+    "is_selected": false,
+    "icon_url": "https://www.sixt.com/shared/icons/rent/interior-protection.png",
+    "is_protection": true
+   },
+   {
+    "charge_code": "BS",
+    "name": "Baby seat",
+    "price_label": "7.50 EUR / day",
+    "is_selected": false,
+    "icon_id": "InfantSeat",
+    "icon_url": "https://www.sixt.com/shared/icons/rent/infant-seat.png"
+   },
+   {
+    "charge_code": "BO",
+    "name": "Booster seat",
+    "price_label": "15.73 EUR / day",
+    "is_selected": false,
+    "icon_id": "BoosterSeat",
+    "icon_url": "https://www.sixt.com/shared/icons/rent/booster_backless_seat.png"
+   },
+   {
+    "charge_code": "CS",
+    "name": "Child seat",
+    "price_label": "16.99 EUR / day",
+    "is_selected": false,
+    "icon_id": "ToddlerSeat",
+    "icon_url": "https://www.sixt.com/shared/icons/rent/toddler_seat.png"
+   },
+   {
+    "charge_code": "NG",
+    "name": "GPS and Android Auto / Apple CarPlay",
+    "price_label": "13.84 EUR / day",
+    "is_selected": false,
+    "icon_id": "GPSGuaranteed",
+    "icon_url": "https://www.sixt.com/shared/icons/rent/extras/2x/ico_satnav.png"
+   },
+   {
+    "charge_code": "BC",
+    "name": "Roadside help for common mobility issues (e.g. loss of keys)",
+    "price_label": "10.06 EUR / day",
+    "is_selected": false,
+    "icon_id": "RoadsideAssistance",
+    "icon_url": "https://www.sixt.com/shared/icons/rent/roadside-assistance.png",
+    "is_protection": true
+   },
+   {
+    "charge_code": "FF",
+    "name": "Refueling service",
+    "price_label": "35.24 EUR / one-time",
+    "is_selected": false,
+    "icon_id": "FlexiFuel",
+    "icon_url": "https://www.sixt.com/shared/icons/rent/refueling-charging-service.png"
+   },
+   {
+    "charge_code": "SC",
+    "name": "Snow chains",
+    "price_label": "10.65 EUR / day",
+    "is_selected": false,
+    "icon_id": "SnowChains",
+    "icon_url": "https://www.sixt.com/shared/icons/rent/extras/2x/ico_snowchains.png"
+   },
+   {
+    "charge_code": "C2",
+    "name": "Terminal Drop-Off Service",
+    "price_label": "112.05 EUR / one-time",
+    "is_selected": false,
+    "icon_url": "https://www.sixt.com/shared/icons/rent/default.png"
+   },
+   {
+    "charge_code": "S5",
+    "name": "Monthly cancellation",
+    "price_label": "2.50 EUR / day",
+    "is_selected": false,
+    "icon_url": "https://www.sixt.com/shared/icons/rent/default.png"
+   },
+   {
+    "charge_code": "M1",
+    "name": "Priority Service",
+    "price_label": "44.04 EUR / one-time",
+    "is_selected": false,
+    "icon_id": "DiamondCheckout",
+    "icon_url": "https://www.sixt.com/shared/icons/rent/extras/2x/ico_diamond.png"
+   },
+   {
+    "charge_code": "BE",
+    "name": "€550.00 financial responsibility",
+    "price_label": "33.26 EUR / day",
+    "is_selected": false,
+    "icon_id": "LDWReducedExcess",
+    "icon_url": "https://www.sixt.com/shared/icons/rent/protection_standard.png",
+    "is_protection": true
+   },
+   {
+    "charge_code": "SR",
+    "name": "Ski rack",
+    "price_label": "22.66 EUR / day",
+    "is_selected": false,
+    "icon_id": "SnowChains",
+    "icon_url": "https://www.sixt.com/shared/icons/rent/car_ski.png"
+   }
+  ],
+  "total_price": "78.98 EUR",
+  "currency": "EUR",
+  "driver_warning": "driver details rejected; check first_name, last_name, email, phone_number (with the country code), date_of_birth and, when the station requires an address, street, city, zip_code and country_code",
+  "missing_driver_fields": [
+   "first_name",
+   "last_name",
+   "email",
+   "phone",
+   "birthdate"
+  ],
+  "next_step": "ConfigureDriver"
+ }
+}

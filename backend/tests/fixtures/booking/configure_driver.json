@@ -1,0 +1,26 @@
+{
+ "tool": "ConfigureDriver",
+ "arguments": {
+  "booking_id": "3adc2b62-b1f7-495a-b8a7-5a8adcdf4828",
+  "first_name": "Max",
+  "last_name": "Mustermann",
+  "email": "max.mustermann@example.com",
+  "phone_number": "+49 151 12345678",
+  "date_of_birth": "1999-05-17",
+  "currency": "EUR",
+  "language": "en"
+ },
+ "result": {
+  "driver": {
+   "first_name": "Max",
+   "last_name": "Mustermann",
+   "email": "max.mustermann@example.com",
+   "phone_number": "+49 15112345678",
+   "date_of_birth": "1999-05-17"
+  },
+  "missing_driver_fields": [],
+  "total_price": "199.49 EUR",
+  "currency": "EUR",
+  "next_step": "GetBookingSummary"
+ }
+}

@@ -2,14 +2,16 @@ from __future__ import annotations
 
 from functools import lru_cache
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends
 
 from ..config import use_mock_mcp
+from ..mcp.deps import get_client
 from ..schemas_booking import (AddOnsChoice, AddOnsResponse, BookingDraft, BookingSummary,
                                ConfirmRequest, CreateBookingRequest, DriverDetails, MileageChoice,
                                MileagePlansResponse, ProtectionChoice, ProtectionResponse,
                                Reservation, Totals)
 from ..services.bookings import BookingService, MockBookingService
+from ..services.bookings_mcp import McpBookingService
 
 router = APIRouter(prefix="/api/bookings")
 
@@ -20,10 +22,14 @@ def _mock_service() -> MockBookingService:
     return MockBookingService()
 
 
+@lru_cache(maxsize=1)
+def _real_service() -> McpBookingService:
+    """Ein einziger Service für die ganze App, denn er merkt sich Währung und fehlende Fahrerfelder."""
+    return McpBookingService(get_client())
+
+
 def get_booking_service() -> BookingService:
-    if use_mock_mcp():
-        return _mock_service()
-    raise HTTPException(status_code=501, detail="Real booking service not implemented yet")
+    return _mock_service() if use_mock_mcp() else _real_service()
 
 
 @router.post("", response_model=BookingDraft, status_code=201)

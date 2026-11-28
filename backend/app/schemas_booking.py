@@ -1,6 +1,11 @@
 """API-Vertrag für den Buchungsablauf (CreateBooking bis ConfirmBooking).
 
-Das Frontend kennt nur diese Modelle. Wie der Sixt-MCP die Daten liefert, steckt allein im Service.
+Das Frontend kennt nur diese Modelle. Wie der Sixt-MCP die Daten liefert, steckt allein im Service
+(und in services/booking_map.py). Die Form orientiert sich an den echten Antworten des Servers
+(Fixtures in tests/fixtures/booking/).
+
+Wichtig zu Preisen: Nur `total_price` ist verbindlich. Die Preise einzelner Zeilen (`PriceTag`)
+sind Anhaltswerte (netto, pro Tag oder einmalig), Steuern und Gebühren kommen beim Gesamtpreis dazu.
 """
 from __future__ import annotations
 
@@ -9,13 +14,14 @@ from datetime import date
 
 from pydantic import BaseModel, Field, field_validator
 
-from .schemas import TIME_PATTERN, Car
+from .schemas import TIME_PATTERN
 
 EMAIL_PATTERN = r"^[^@\s]+@[^@\s]+\.[^@\s]+$"
 # Der Sixt-Server lehnt Nummern ohne Ländervorwahl ab (ConfigureDriver).
 PHONE_PATTERN = r"^\+\d{1,3}[\d\s\-]{5,15}$"
 MIN_DRIVER_AGE = 18
 
+# Unsere Namen. Der Server nennt sie in missing_driver_fields teils anders (phone, birthdate).
 DRIVER_FIELDS = ("first_name", "last_name", "email", "phone_number", "date_of_birth")
 
 
@@ -100,8 +106,25 @@ class ConfirmRequest(BaseModel):
 
 # --- Antworten --------------------------------------------------------------------------
 
+class PriceTag(BaseModel):
+    """Preis einer Zeile, aus dem Text des Servers gelesen ("14.17 EUR / day")."""
+
+    label: str  # Originaltext, direkt anzeigbar
+    amount: float | None = None
+    unit: str | None = None  # "day" | "one_time" | "day_and_driver"
+
+
+class BookingVehicle(BaseModel):
+    title: str
+    subtitle: str | None = None
+    image_url: str | None = None
+    group_type: str
+    transmission: str
+    passengers: int
+
+
 class Totals(BaseModel):
-    """Aktueller Gesamtpreis nach einer Änderung."""
+    """Aktueller Gesamtpreis (verbindlich) nach einer Änderung."""
 
     total_price: float
     currency: str
@@ -110,53 +133,69 @@ class Totals(BaseModel):
 
 class BookingDraft(Totals):
     booking_id: str
-    vehicle: Car
+    vehicle: BookingVehicle
     expires_in_minutes: int = 60  # der Entwurf verfällt beim Server nach etwa 60 Minuten
 
 
 class MileagePlan(BaseModel):
     plan_number: str
     title: str
-    price: float  # Aufpreis zum Angebotspreis
-    included_km: int | None  # None = unbegrenzt
-    extra_km_price: float | None  # Preis pro zusätzlichem km, None bei unbegrenzt
+    description: str | None = None
+    price: PriceTag | None = None  # None = im Preis enthalten
+    extra_km_cost: float | None = None  # Preis pro zusätzlichem km bei begrenztem Paket
+    selected: bool
 
 
-class MileagePlansResponse(BaseModel):
+class MileagePlansResponse(Totals):
     plans: list[MileagePlan]
-    selected: str | None
     auto_selected: bool  # nur ein Paket: schon gewählt, der Nutzer muss nicht entscheiden
 
 
 class ProtectionPackage(BaseModel):
     id: str
     name: str
-    price: float
-    deductible: float  # Selbstbeteiligung
-    stars: int  # 1 bis 5
+    features: list[str] = Field(default_factory=list)
+    price: PriceTag
+    deductible: str | None = None  # Text, z. B. "Deductible: up to €1,100.00"
+    stars: int | None = None  # None bei "kein Schutz"
+    selected: bool
 
 
-class ProtectionResponse(BaseModel):
+class ProtectionResponse(Totals):
     packages: list[ProtectionPackage]
-    selected: str | None
 
 
 class AddOn(BaseModel):
     charge_code: str
     name: str
-    price: float
+    description: str | None = None
+    price: PriceTag
     is_protection: bool  # einzelnes Schutzprodukt, auch ohne Schutzpaket buchbar
-    max_quantity: int
+    max_quantity: int | None = None
+    quantity: int  # 0 = nicht gewählt
 
 
-class AddOnsResponse(BaseModel):
+class AddOnsResponse(Totals):
     addons: list[AddOn]
-    selected: dict[str, int]  # charge_code -> Menge
 
 
-class SummaryLine(BaseModel):
-    label: str
-    price: float
+class SummaryItem(BaseModel):
+    """Eine gewählte Position der Zusammenfassung (Kilometerpaket, Schutz oder Extra)."""
+
+    id: str
+    name: str
+    quantity: int = 1
+    price_label: str | None = None
+
+
+class DriverInfo(BaseModel):
+    """Fahrer, wie ihn die Zusammenfassung zeigt (ohne unsere Eingabeprüfung, nur Anzeige)."""
+
+    first_name: str | None = None
+    last_name: str | None = None
+    email: str | None = None
+    phone_number: str | None = None
+    date_of_birth: str | None = None
 
 
 class Stop(BaseModel):
@@ -165,33 +204,43 @@ class Stop(BaseModel):
     time: str | None = None
 
 
+class PriceLine(BaseModel):
+    description: str
+    amount: float  # negativ bei Rabatten
+
+
+class PriceSection(BaseModel):
+    type: str  # RENTAL_CHARGES | FEES_AND_TAXES | DISCOUNT | TOTAL
+    title: str
+    lines: list[PriceLine]
+
+
 class Term(BaseModel):
     consent_id: str
     type: str
-    confirmation: str  # "required" | "optional" | "none" (nur anzeigen, nicht annehmen)
-    text: str
+    confirmation: str  # "optional" | "required" | "none" (nur anzeigen, nicht annehmen)
+    required: bool
+    text: str  # kann Markdown-Links enthalten
 
 
-class BookingSummary(BaseModel):
+class BookingSummary(Totals):
     booking_id: str
-    vehicle: Car
+    vehicle: BookingVehicle
     pickup: Stop
     dropoff: Stop
-    mileage: str | None
-    protection: str | None
-    extras: list[SummaryLine]
-    driver: DriverDetails | None
-    total_price: float
-    currency: str
-    missing_driver_fields: list[str]
+    mileage: SummaryItem | None
+    protection: SummaryItem | None
+    extras: list[SummaryItem]
+    driver: DriverInfo | None
+    price_breakdown: list[PriceSection]
     terms: list[Term]
-    pay_on_pickup: bool = True  # nichts wird jetzt bezahlt
+    payment_plan: str  # z. B. "pay on pickup": jetzt wird nichts bezahlt
     payment_required_at_booking: bool = False  # manche Stationen verlangen eine Zahlungsmethode im Profil
     payment_method_on_profile: bool = False
+    expires_at: str | None = None
 
 
 class Reservation(BaseModel):
     reservation_number: str
     total_price: float
     currency: str
-    pay_on_pickup: bool = True

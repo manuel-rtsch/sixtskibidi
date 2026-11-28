@@ -1,0 +1,157 @@
+{
+ "tool": "GetBookingSummary",
+ "arguments": {
+  "booking_id": "3adc2b62-b1f7-495a-b8a7-5a8adcdf4828",
+  "currency": "EUR",
+  "language": "en"
+ },
+ "result": {
+  "booking_id": "3adc2b62-b1f7-495a-b8a7-5a8adcdf4828",
+  "vehicle": {
+   "title": "Fiat 500",
+   "sub_title": "or similar | Sedan",
+   "image": "https://www.sixt.com/fileadmin2/files/global/user_upload/fleet/png/1050x600/fiat-500-hatch-2d-white-2023-JV.png",
+   "group_type": "SEDAN",
+   "transmission": "manual",
+   "passengers": 2
+  },
+  "pickup_at": "2026-12-02 10:00:00",
+  "return_at": "2026-12-05 10:00:00",
+  "pickup_location": "Munich Airport",
+  "return_location": "Munich Airport",
+  "mileage_plan": {
+   "plan_number": "2",
+   "label": "Unlimited kilometers",
+   "price_label": "2.71 EUR one-time"
+  },
+  "protection": {
+   "id": "1005200",
+   "name": "Smart Protection",
+   "price_label": "14.17 EUR / day"
+  },
+  "add_ons": [
+   {
+    "charge_code": "NG",
+    "name": "GPS and Android Auto / Apple CarPlay",
+    "price_label": "11.00 EUR / day",
+    "quantity": 1
+   },
+   {
+    "charge_code": "BS",
+    "name": "Baby seat",
+    "price_label": "5.95 EUR / day",
+    "quantity": 1
+   }
+  ],
+  "total_price": "199.49 EUR",
+  "currency": "EUR",
+  "payment_plan": "pay on pickup",
+  "driver": {
+   "first_name": "Max",
+   "last_name": "Mustermann",
+   "email": "max.mustermann@example.com",
+   "phone_number": "+49 15112345678",
+   "date_of_birth": "1999-05-17"
+  },
+  "driver_source": "configured",
+  "missing_driver_fields": [],
+  "terms": [
+   {
+    "consent_id": "TEXT_MESSAGE_V2",
+    "text": "Yes, I want to receive automated WhatsApp messages about my rental.",
+    "required": false,
+    "type": "text_message_v2",
+    "confirmation": "optional"
+   },
+   {
+    "consent_id": "NO_SMS",
+    "text": "No, I don't want to receive WhatsApp messages.",
+    "required": false,
+    "type": "no_text_message",
+    "confirmation": "optional"
+   },
+   {
+    "consent_id": "DISCLOSURE_CONSENT",
+    "text": "I have read and accept the [Rental Information](https://www.sixt.global/rental-information/de/car/?rlocale=en-US), the [Terms and Conditions](/shared/t-c/sixt_DE_en.pdf), and the [Privacy Policy](/shared/data-protection/DSGVO_DE_en.pdf).\n\nAfter booking, we may send you information about our own similar services by email, text message, and WhatsApp. You can opt out any time free of charge by sending an email to sixtcard@sixt.com.",
+    "required": false,
+    "type": "disclosure",
+    "confirmation": "none"
+   }
+  ],
+  "payment_required_at_booking": false,
+  "payment_method_on_profile": false,
+  "price_breakdown": [
+   {
+    "type": "RENTAL_CHARGES",
+    "title": "Rental charges",
+    "lines": [
+     {
+      "description": "3 Rental days x €18.10",
+      "amount": 54.3,
+      "currency": "EUR"
+     },
+     {
+      "description": "Mileage Package",
+      "amount": 2.71,
+      "currency": "EUR"
+     },
+     {
+      "description": "GPS and Android Auto / Apple CarPlay",
+      "amount": 32.99,
+      "currency": "EUR"
+     },
+     {
+      "description": "1 Baby seat",
+      "amount": 17.85,
+      "currency": "EUR"
+     },
+     {
+      "description": "Smart Protection",
+      "amount": 109.56,
+      "currency": "EUR"
+     }
+    ]
+   },
+   {
+    "type": "FEES_AND_TAXES",
+    "title": "Taxes and fees",
+    "lines": [
+     {
+      "description": "Premium Location Fee",
+      "amount": 46.78,
+      "currency": "EUR"
+     },
+     {
+      "description": "Registration Fee (WLTP)",
+      "amount": 2.36,
+      "currency": "EUR"
+     }
+    ]
+   },
+   {
+    "type": "DISCOUNT",
+    "title": "Discount",
+    "lines": [
+     {
+      "description": "Protection discount",
+      "amount": -67.05,
+      "currency": "EUR"
+     }
+    ]
+   },
+   {
+    "type": "TOTAL",
+    "title": "Applied voucher",
+    "lines": [
+     {
+      "description": "Total (incl. tax)",
+      "amount": 199.49,
+      "currency": "EUR"
+     }
+    ]
+   }
+  ],
+  "expires_at": "2026-11-28T17:56:51.687068799Z",
+  "next_step": "ConfirmBooking"
+ }
+}

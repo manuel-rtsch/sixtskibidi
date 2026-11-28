@@ -5,8 +5,8 @@ from fastapi.responses import JSONResponse
 from .api import bookings, health, locations, offers, spin
 from .config import cors_origins
 from .mcp.client import McpError
-from .services.bookings import (AlreadyConfirmed, BookingNotFound, BookingNotReady, InvalidChoice,
-                                PriceChanged)
+from .services.bookings import (AlreadyConfirmed, BookingDisabled, BookingNotFound, BookingNotReady,
+                                InvalidChoice, PriceChanged)
 from .services.offers import InvalidLocation
 
 
@@ -41,6 +41,10 @@ def create_app() -> FastAPI:
     @app.exception_handler(AlreadyConfirmed)
     async def already_confirmed_handler(request: Request, exc: AlreadyConfirmed) -> JSONResponse:
         return JSONResponse(status_code=409, content={"detail": str(exc)})
+
+    @app.exception_handler(BookingDisabled)
+    async def booking_disabled_handler(request: Request, exc: BookingDisabled) -> JSONResponse:
+        return JSONResponse(status_code=403, content={"detail": str(exc)})
 
     @app.exception_handler(BookingNotReady)
     async def not_ready_handler(request: Request, exc: BookingNotReady) -> JSONResponse:

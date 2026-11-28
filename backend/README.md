@@ -43,6 +43,7 @@ The tests need no network and never call the real MCP.
 | `SIXT_MCP_URL` | hackathon stage URL | address of the MCP server |
 | `CORS_ORIGINS` | `http://localhost:5173,http://127.0.0.1:5173` | allowed frontend origins (Vite) |
 | `ALLOW_SPIN_SEED` | off | `1` = clients may send a `seed` to `/api/spin` (tests, deterministic demos) |
+| `ALLOW_REAL_BOOKING` | off | `1` = `POST /api/bookings/{id}/confirm` may create a **real** reservation at Sixt (needs `USE_MOCK_MCP=0`) |
 
 The MCP needs no API key. Keys never go into files, only into environment variables.
 
@@ -188,26 +189,51 @@ decides the verdict, the frontend only animates it.
 
 Turns a chosen car into a reservation. It does not matter where the car came from (the Cars page,
 `/api/spin` or `/api/slot`): all it needs is `offer_matrix_id` and `offer_id`.
-**Currently mock only** (nothing is ever really booked, `USE_MOCK_MCP=0` answers `501`). The data is
-invented but follows the Sixt MCP tool descriptions, and the models in `app/schemas_booking.py` are
-the contract, so the real implementation can replace the mock without frontend changes.
+Two implementations behind the same contract (`app/schemas_booking.py`):
+
+- **Mock** (default, `USE_MOCK_MCP=1`): state in memory, nothing is ever booked. It uses the **real**
+  packages, add-ons, ids and terms that Sixt returned for a draft (stored in `tests/fixtures/booking/`);
+  only the prices are simplified (no taxes and fees).
+- **Real** (`USE_MOCK_MCP=0`, `McpBookingService`): calls the Sixt MCP (`CreateBooking` to
+  `GetBookingSummary`). These steps only create **drafts**, which Sixt discards after about 60 minutes.
+  `app/services/booking_map.py` translates Sixt's answers into our models.
+
+**Confirming for real is switched off by default.** `ConfirmBooking` creates a real, final reservation, so
+`POST .../confirm` answers `403` unless the backend is started with `ALLOW_REAL_BOOKING=1` (and
+`USE_MOCK_MCP=0`). The guard is the very first check; nothing is sent to Sixt before it. Before
+`ConfirmBooking` the service re-checks everything itself (driver complete, price as shown, terms).
+The shape of Sixt's answer to `ConfirmBooking` has never been seen (we never confirmed one for testing),
+so the first real confirmation should be done deliberately and its result checked.
+
+Differences to the mock that the real server has: it does not enforce the add-on `max_quantity` (we
+do), the minimum driver age depends on the vehicle (`422`: "the driver is too young for this vehicle"),
+and the last booking step is only possible for stations that need no stored payment method.
 
 | Step | Request | Notes |
 |---|---|---|
 | 1. Draft | `POST /api/bookings` `{offer_matrix_id, offer_id, search?}` | `201`, returns `booking_id`, `vehicle`, `total_price`. Drafts expire after about 60 min. `search` (same fields as `/api/spin`) is only used by the mock to fill the summary. |
-| 2. Mileage | `GET /api/bookings/{id}/mileage-plans`, `PUT .../mileage-plan` `{plan_number}` | If `auto_selected` is true there is only one plan and nothing to ask |
-| 3. Protection | `GET .../protection`, `PUT .../protection` `{package_id}` | `null` = no package (optional) |
+| 2. Mileage | `GET /api/bookings/{id}/mileage-plans`, `PUT .../mileage-plan` `{plan_number}` | The first plan is **preselected** (like at Sixt), the user may switch. If `auto_selected` is true there is only one plan. |
+| 3. Protection | `GET .../protection`, `PUT .../protection` `{package_id}` | Optional. `null` clears the choice; Sixt also has a package "No extra protection" (`999999`). |
 | 4. Extras | `GET .../addons`, `PUT .../addons` `{items: [{charge_code, quantity}]}` | extras not mentioned stay, quantity 0 removes one |
 | 5. Driver | `PUT .../driver` | first/last name, email, phone **with country code** (`+49 ...`), date of birth (18+) |
-| 6. Summary | `GET .../summary` | vehicle, pickup/dropoff, choices, `total_price`, `terms`, `missing_driver_fields`. Always show it before confirming. |
+| 6. Summary | `GET .../summary` | vehicle, pickup/dropoff, choices, `price_breakdown`, `total_price`, `terms`, `payment_plan`. Always show it before confirming. |
 | 7. Confirm | `POST .../confirm` `{confirmed: true, agreed_total_price, consent_ids}` | final. Returns `reservation_number`. Payment is on pickup. |
 
 Every change (steps 2 to 5) returns the new `total_price`, `currency` and `missing_driver_fields`.
 
-Confirming only works when: `confirmed` is `true`, the mileage plan and all driver fields are set,
-`agreed_total_price` equals the current total (otherwise `409` with the new `total_price`, show the
-summary again), and every term with `confirmation: "required"` is in `consent_ids`. Terms with
-`"none"` are only shown. The two text-message terms are a yes/no choice: send at most one of them.
+**Prices:** only `total_price` is binding. The prices of single lines (`price`: `{label, amount, unit}`)
+are hints, net, per day or one-time (`unit`: `day`, `one_time`, `day_and_driver`); taxes and fees come on
+top and Sixt may add its own discounts (see `price_breakdown`, a `DISCOUNT` section appears when there
+is one). Show `label` as it is and the `total_price` as the sum.
+
+Confirming only works when: `confirmed` is `true`, all driver fields are set, `agreed_total_price`
+equals the current total (otherwise `409` with the new `total_price`, show the summary again), and every
+term with `required: true` is in `consent_ids`. At the moment Sixt marks no term as required: the
+text-message choice (`TEXT_MESSAGE_V2` or `NO_SMS`, send at most one) is optional, and the privacy and
+terms notice (`confirmation: "none"`) is only shown.
+
+Sixt told us for Munich airport that no payment method is needed (`payment_required_at_booking: false`);
+other stations may require one stored in the Sixt profile, which we do not have.
 
 Typical frontend flow: `POST /api/bookings`, then the steps in order (the user may skip protection
 and extras), then `GET summary`, then `POST confirm` after an explicit "yes".
@@ -218,8 +244,8 @@ and extras), then `GET summary`, then `POST confirm` after an explicit "yes".
 |---|---|
 | `403` | `/api/spin`, `/api/slot`: a `seed` was sent but `ALLOW_SPIN_SEED` is not set |
 | `404` | `/api/spin`, `/api/slot`: Sixt has no offers for this search. Bookings: unknown or expired `booking_id` |
+| `403` | also `POST /api/bookings/{id}/confirm`: real booking is disabled (`ALLOW_REAL_BOOKING` not set) |
 | `409` | Bookings: already confirmed, not ready (`missing` lists what is left), or the price changed (`total_price`) |
-| `501` | Bookings: the real booking service is not implemented yet (mock mode only) |
 | `422` | invalid input: wrong format, return before pickup, unknown location id, or a location that is not a branch |
 | `502` | the Sixt MCP reports an error or cannot be reached (`detail` gives the reason) |
 
