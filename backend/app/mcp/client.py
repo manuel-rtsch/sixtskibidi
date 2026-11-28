@@ -8,7 +8,9 @@ from __future__ import annotations
 
 import itertools
 import json
+import logging
 import threading
+import time
 from typing import Any
 
 import httpx
@@ -16,6 +18,7 @@ import httpx
 from ..config import mcp_url
 
 PROTOCOL_VERSION = "2025-06-18"
+log = logging.getLogger("sixtskibidi.mcp")
 
 
 class McpError(Exception):
@@ -71,7 +74,21 @@ class McpClient:
             self._initialized = True
 
     def call_tool(self, name: str, arguments: dict[str, Any] | None = None) -> dict[str, Any]:
-        """Ruft ein MCP-Tool auf und gibt dessen Ergebnis als dict zurück."""
+        """Ruft ein MCP-Tool auf und gibt dessen Ergebnis als dict zurück.
+
+        Protokolliert nur Tool-Name und Dauer, nie die Argumente: bei ConfigureDriver stehen dort
+        E-Mail, Telefonnummer und Geburtsdatum.
+        """
+        started = time.monotonic()
+        try:
+            result = self._call_tool(name, arguments)
+        except McpError as exc:
+            log.warning("MCP %s failed after %d ms: %s", name, (time.monotonic() - started) * 1000, exc)
+            raise
+        log.info("MCP %s ok in %d ms", name, (time.monotonic() - started) * 1000)
+        return result
+
+    def _call_tool(self, name: str, arguments: dict[str, Any] | None) -> dict[str, Any]:
         self._ensure_initialized()
         # None-Werte weglassen: optionale Parameter sollen gar nicht gesendet werden.
         args = {k: v for k, v in (arguments or {}).items() if v is not None}

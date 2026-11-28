@@ -10,6 +10,7 @@ vollständig, Preis wie gezeigt, Bedingungen gültig), und rufen ConfirmBooking 
 """
 from __future__ import annotations
 
+import logging
 from typing import Any, Callable
 
 from ..config import allow_real_booking
@@ -25,6 +26,8 @@ from .bookings import (NO_PROTECTION_ID, BookingDisabled, BookingNotFound, Booki
 # Unter diesen Namen kann ConfirmBooking die Reservierungsnummer zurückgeben. Die Antwort haben wir
 # noch nie gesehen (wir bestätigen nie zum Testen), deshalb sind mehrere Namen erlaubt.
 RESERVATION_KEYS = ("reservation_number", "reservation_id", "reservation_no", "reservation")
+
+log = logging.getLogger("sixtskibidi.booking")
 
 
 def _translate(error: McpToolError) -> Exception:
@@ -122,7 +125,9 @@ class McpBookingService:
     def confirm(self, booking_id: str, agreed_total_price: float, consent_ids: list[str]) -> Reservation:
         # Allererste Prüfung, vor jedem Aufruf bei Sixt: ohne ausdrückliche Freigabe wird nie bestätigt.
         if not self._confirm_allowed():
+            log.warning("confirm BLOCKED (ALLOW_REAL_BOOKING is not set) booking=%s", booking_id)
             raise BookingDisabled("Real booking is disabled; set ALLOW_REAL_BOOKING=1 to confirm for real")
+        log.warning("confirm requested booking=%s agreed_total=%.2f", booking_id, agreed_total_price)
 
         summary = self.summary(booking_id)
         if summary.missing_driver_fields:
@@ -131,11 +136,15 @@ class McpBookingService:
             raise PriceChanged(summary.total_price, summary.currency)
         check_consents(summary.terms, consent_ids)
 
+        log.warning("sending ConfirmBooking booking=%s total=%.2f %s", booking_id, summary.total_price, summary.currency)
         raw = self._call("ConfirmBooking", booking_id, confirmed=True,
                          agreed_total_price=f"{summary.total_price:.2f} {summary.currency}",
                          consent_ids=consent_ids or None)
         number = next((str(raw[key]) for key in RESERVATION_KEYS if raw.get(key)), None)
         if number is None:
             # Sixt hat womöglich trotzdem gebucht: die Antwort mitgeben, damit man nachsehen kann.
+            log.error("ConfirmBooking answered without a reservation number booking=%s answer=%s", booking_id, str(raw)[:300])
             raise McpError(f"ConfirmBooking returned no reservation number: {str(raw)[:300]}")
+        log.warning("REAL RESERVATION CREATED number=%s booking=%s total=%.2f %s",
+                    number, booking_id, summary.total_price, summary.currency)
         return Reservation(reservation_number=number, total_price=summary.total_price, currency=summary.currency)

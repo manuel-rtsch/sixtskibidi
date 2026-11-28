@@ -4,6 +4,7 @@ from fastapi.responses import JSONResponse
 
 from .api import bookings, health, locations, offers, spin
 from .config import cors_origins
+from .logging_setup import setup_logging
 from .mcp.client import McpError
 from .services.bookings import (AlreadyConfirmed, BookingDisabled, BookingNotFound, BookingNotReady,
                                 InvalidChoice, PriceChanged)
@@ -11,6 +12,7 @@ from .services.offers import InvalidLocation
 
 
 def create_app() -> FastAPI:
+    setup_logging()
     app = FastAPI(title="SIXTSKIBIDI API")
     app.add_middleware(
         CORSMiddleware,

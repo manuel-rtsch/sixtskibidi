@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import logging
 import secrets
 
 from fastapi import APIRouter, Depends, HTTPException
@@ -14,6 +15,11 @@ from .offers import get_offer_service
 from .validation import check_period
 
 router = APIRouter(prefix="/api")
+log = logging.getLogger("sixtskibidi.game")
+
+
+def _search_label(request: SpinRequest) -> str:
+    return f"{request.pickup_location_id} {request.pickup_date}..{request.return_date}"
 
 
 def _resolve_seed(requested: int | None) -> int:
@@ -51,7 +57,10 @@ def _odds() -> dict[str, int]:
 def spin_endpoint(request: SpinRequest, service: OfferService = Depends(get_offer_service)) -> SpinResponse:
     """Ein einzelner Spin: zieht ein Auto aus dem Angebotspool der Suche."""
     seed, pool = _prepare(request, service)
-    reel = _reel(spin(pool.cars, seed))
+    result = spin(pool.cars, seed)
+    log.info("spin seed=%s search=%s pool=%d rarity=%s car=%r", seed, _search_label(request), len(pool.cars),
+             result.rarity.value, result.car.title)
+    reel = _reel(result)
     return SpinResponse(**reel.model_dump(), seed=seed, offer_matrix_id=pool.offer_matrix_id,
                         odds=_odds())
 
@@ -61,6 +70,10 @@ def slot_endpoint(request: SpinRequest, service: OfferService = Depends(get_offe
     """Eine Runde an der Slot-Machine mit drei Walzen. Der Server entscheidet über den Gewinn."""
     seed, pool = _prepare(request, service)
     result = spin_slot(pool.cars, seed)
+    # Eine Zeile pro gewürfelter Runde: so lässt sich später genau nachvollziehen, was die Seite bekam.
+    log.info("slot seed=%s search=%s pool=%d reels=[%s] won=%s prize=%r", seed, _search_label(request),
+             len(pool.cars), " | ".join(f"{r.rarity.value}:{r.car.title}" for r in result.reels), result.won,
+             result.prize.car.title if result.prize else None)
     return SlotResponse(
         reels=[_reel(r) for r in result.reels],
         won=result.won,

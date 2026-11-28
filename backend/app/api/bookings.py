@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import logging
 from functools import lru_cache
 
 from fastapi import APIRouter, Depends
@@ -14,6 +15,7 @@ from ..services.bookings import BookingService, MockBookingService
 from ..services.bookings_mcp import McpBookingService
 
 router = APIRouter(prefix="/api/bookings")
+log = logging.getLogger("sixtskibidi.booking")
 
 
 @lru_cache(maxsize=1)
@@ -35,7 +37,10 @@ def get_booking_service() -> BookingService:
 @router.post("", response_model=BookingDraft, status_code=201)
 def create_booking(request: CreateBookingRequest, service: BookingService = Depends(get_booking_service)):
     """Legt einen Buchungsentwurf zu einem gewählten Angebot an. Bestätigt wird hier nichts."""
-    return service.create(request.offer_matrix_id, request.offer_id, request.currency, request.search)
+    draft = service.create(request.offer_matrix_id, request.offer_id, request.currency, request.search)
+    log.info("draft created booking=%s offer=%s car=%r total=%.2f %s", draft.booking_id, request.offer_id,
+             draft.vehicle.title, draft.total_price, draft.currency)
+    return draft
 
 
 @router.get("/{booking_id}/mileage-plans", response_model=MileagePlansResponse)
@@ -82,4 +87,7 @@ def summary(booking_id: str, service: BookingService = Depends(get_booking_servi
 @router.post("/{booking_id}/confirm", response_model=Reservation)
 def confirm(booking_id: str, request: ConfirmRequest, service: BookingService = Depends(get_booking_service)):
     """Bestätigt die Buchung. Endgültig. Nur nach ausdrücklichem Ja des Nutzers aufrufen."""
-    return service.confirm(booking_id, request.agreed_total_price, request.consent_ids)
+    reservation = service.confirm(booking_id, request.agreed_total_price, request.consent_ids)
+    log.info("confirmed booking=%s reservation=%s total=%.2f %s", booking_id, reservation.reservation_number,
+             reservation.total_price, reservation.currency)
+    return reservation
