@@ -1,3 +1,1 @@
-A sloppy, colorful, stylized illustration of a {car_title} ({car_group}) in a car rental lot at an airport, 
-cartoonish lines, bold colors, painterly textures, NOT photorealistic, 2D vector-like shading, 
-bright and playful composition. Background simplified, no people, no text overlays.
+A sloppy, colorful, stylized illustration of a {car_title} ({car_group}) in a car rental lot at an airport, cartoonish lines, bold colors, painterly textures, NOT photorealistic, 2D vector-like shading, bright and playful composition. Background simplified, no people, no text overlays.

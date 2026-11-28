@@ -11,6 +11,8 @@ def suggest_and_select(client: MCPClient, query: str, purpose: int) -> str:
     suggestions = result.get("suggestions", [])
     if not suggestions:
         raise RuntimeError(f"No locations found for {query!r}")
+    # Demo pipeline chooses the first match; production UX should present all
+    # matches and let the customer choose.
     location_id = suggestions[0]["location"]["location_id"]
     selected = client.call("SelectLocation", {
         "location_id": location_id, "location_purpose": purpose, "vehicle_type": 1,
