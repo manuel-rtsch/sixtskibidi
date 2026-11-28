@@ -1,6 +1,9 @@
 // Client for the SIXTSKIBIDI backend (see backend/README.md).
 // Override the address with VITE_API_URL, e.g. in apps/web/.env.local.
-const API_BASE = import.meta.env?.VITE_API_URL ?? 'http://localhost:8000'
+// `npm run dev` talks to uvicorn on port 8000; the built bundle is served by that
+// same server, so it asks its own origin (relative URLs, no CORS involved).
+const API_BASE =
+  import.meta.env?.VITE_API_URL ?? (import.meta.env?.DEV ? 'http://localhost:8000' : '')
 
 /** YYYY-MM-DD for today plus `days`. Sixt only offers cars for future dates. */
 export function daysFromNow(days) {

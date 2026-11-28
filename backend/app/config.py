@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import os
+from pathlib import Path
 
 
 def use_mock_mcp() -> bool:
@@ -56,6 +57,18 @@ DEFAULT_MCP_URL = "https://hackatum26-mcp-stage.goorange.sixt.com/customer/mcp"
 
 def mcp_url() -> str:
     return os.environ.get("SIXT_MCP_URL", DEFAULT_MCP_URL)
+
+
+def web_dist() -> Path | None:
+    """Verzeichnis des gebauten Frontends (apps/web/dist), oder None wenn nicht vorhanden.
+    Mit WEB_DIST lässt sich ein anderer Pfad angeben; WEB_DIST=off schaltet das
+    Ausliefern des Frontends ab (dann nur API)."""
+    raw = os.environ.get("WEB_DIST")
+    if raw is not None and raw.strip().lower() in {"", "off", "0", "none"}:
+        return None
+    default = Path(__file__).resolve().parents[2] / "apps" / "web" / "dist"
+    path = Path(raw).expanduser().resolve() if raw else default
+    return path if (path / "index.html").is_file() else None
 
 
 def cors_origins() -> list[str]:

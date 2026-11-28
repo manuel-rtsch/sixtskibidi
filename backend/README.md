@@ -22,10 +22,30 @@ cd backend
 USE_MOCK_MCP=0 .venv/bin/uvicorn app.main:app --reload       # real Sixt MCP, read-only
 ```
 
-- API: <http://localhost:8000>
+- App (frontend + API on one origin): <http://localhost:8000>
 - Interactive docs to try the endpoints: <http://localhost:8000/docs>
 - If something already runs on port 8000, `ss -ltnp | grep 8000` shows the process. A stale
   mock-mode server is a common reason for "I don't get real data".
+
+### Serving the frontend
+
+When `apps/web/dist` exists, the same uvicorn process also serves the built frontend: `/`
+returns `dist/index.html`, `/assets/...` the hashed bundles, and any other unknown path falls
+back to `index.html` so client-side routing works. Unknown `/api/...` paths still return a JSON
+404, and `/docs`, `/openapi.json`, `/health` keep their meaning.
+
+Build the frontend once (from the repo root) before starting the server:
+
+```bash
+npm install          # first time only
+npm run build        # writes apps/web/dist
+```
+
+For frontend work with hot reload, run `.venv/bin/uvicorn app.main:app --reload` **and**
+`npm run dev` side by side; Vite serves the app on <http://localhost:5173> and proxies nothing,
+it calls the API at <http://localhost:8000> directly (allowed by `CORS_ORIGINS`).
+
+Without `dist` the server just serves the API, and with `WEB_DIST=off` you can force that.
 
 Tests (run them from `backend/`, where `pytest.ini` lives):
 
@@ -45,6 +65,7 @@ The tests need no network and never call the real MCP.
 | `ALLOW_SPIN_SEED` | off | `1` = clients may send a `seed` to `/api/spin` (tests, deterministic demos) |
 | `LOG_LEVEL` | `INFO` | `DEBUG`, `INFO`, `WARNING`, ... (see "Logging") |
 | `ALLOW_REAL_BOOKING` | off | `1` = `POST /api/bookings/{id}/confirm` may create a **real** reservation at Sixt (needs `USE_MOCK_MCP=0`) |
+| `WEB_DIST` | `apps/web/dist` | folder of the built frontend to serve; `off` = API only |
 
 The MCP needs no API key. Keys never go into files, only into environment variables.
 
