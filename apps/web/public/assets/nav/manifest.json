@@ -1,0 +1,51 @@
+{
+  "pipeline": "sixtskibidi-asset-pipeline",
+  "model": "gpt-image-2",
+  "assets": [
+    {
+      "name": "home-lock",
+      "file": "apps/web/public/assets/nav/home-lock.png",
+      "prompt": "Create a single, very simple mobile-app bottom-navigation icon. It must read instantly at 40px: ONE bold central object, flat-ish chunky 2D game-UI rendering, a thick dark outline, 2-3 colors only plus one soft highlight. SIXT orange #ff5000 is the dominant color, with gold/yellow as the secondary accent. No sparkles, no confetti, no stars, no glow, no background scene, no extra objects, no border or frame, no text. Centered on a fully transparent background with generous padding, no rectangle behind it.\n\nASSET-SPECIFIC BRIEF:\nA simple chunky orange house icon with a gold roof and a small round door, nothing else.",
+      "model": "gpt-image-2",
+      "size": "1024x1024",
+      "sha256": "a7fc5dafdd11e2f90c16a2a489469fd7a8ad9d8f351019a1ce9de99580bf36f7",
+      "generated_at_utc": "2026-11-28T21:55:56.615670+00:00"
+    },
+    {
+      "name": "cars-sportscar",
+      "file": "apps/web/public/assets/nav/cars-sportscar.png",
+      "prompt": "Create a single, very simple mobile-app bottom-navigation icon. It must read instantly at 40px: ONE bold central object, flat-ish chunky 2D game-UI rendering, a thick dark outline, 2-3 colors only plus one soft highlight. SIXT orange #ff5000 is the dominant color, with gold/yellow as the secondary accent. No sparkles, no confetti, no stars, no glow, no background scene, no extra objects, no border or frame, no text. Centered on a fully transparent background with generous padding, no rectangle behind it.\n\nASSET-SPECIFIC BRIEF:\nA simple side-view low orange sports car silhouette with a dark window and two gold wheels, nothing else.",
+      "model": "gpt-image-2",
+      "size": "1024x1024",
+      "sha256": "f82691f21b595844c0ff5598e8780b12c99dc3681219ddfed69e053085f123e5",
+      "generated_at_utc": "2026-11-28T21:56:08.340162+00:00"
+    },
+    {
+      "name": "lucky-spin",
+      "file": "apps/web/public/assets/nav/lucky-spin.png",
+      "prompt": "Create a single, very simple mobile-app bottom-navigation icon. It must read instantly at 40px: ONE bold central object, flat-ish chunky 2D game-UI rendering, a thick dark outline, 2-3 colors only plus one soft highlight. SIXT orange #ff5000 is the dominant color, with gold/yellow as the secondary accent. No sparkles, no confetti, no stars, no glow, no background scene, no extra objects, no border or frame, no text. Centered on a fully transparent background with generous padding, no rectangle behind it.\n\nASSET-SPECIFIC BRIEF:\nA simple round prize wheel with 6 wedges alternating orange and yellow, a gold rim and a small dark pointer at the top, nothing else.",
+      "model": "gpt-image-2",
+      "size": "1024x1024",
+      "sha256": "f7e07764df3437dd3abfea61ae9d9bde59e22727767662f663f26518261597f3",
+      "generated_at_utc": "2026-11-28T21:56:19.820792+00:00"
+    },
+    {
+      "name": "battle-pass",
+      "file": "apps/web/public/assets/nav/battle-pass.png",
+      "prompt": "Create a single, very simple mobile-app bottom-navigation icon. It must read instantly at 40px: ONE bold central object, flat-ish chunky 2D game-UI rendering, a thick dark outline, 2-3 colors only plus one soft highlight. SIXT orange #ff5000 is the dominant color, with gold/yellow as the secondary accent. No sparkles, no confetti, no stars, no glow, no background scene, no extra objects, no border or frame, no text. Centered on a fully transparent background with generous padding, no rectangle behind it.\n\nASSET-SPECIFIC BRIEF:\nA simple golden shield with a single bold orange star in the middle, nothing else.",
+      "model": "gpt-image-2",
+      "size": "1024x1024",
+      "sha256": "959b579712c0cbef9f5b221d979d1e31fe01518d15df4822c132c47b25cd20b5",
+      "generated_at_utc": "2026-11-28T21:56:31.625934+00:00"
+    },
+    {
+      "name": "my-garage",
+      "file": "apps/web/public/assets/nav/my-garage.png",
+      "prompt": "Create a single, very simple mobile-app bottom-navigation icon. It must read instantly at 40px: ONE bold central object, flat-ish chunky 2D game-UI rendering, a thick dark outline, 2-3 colors only plus one soft highlight. SIXT orange #ff5000 is the dominant color, with gold/yellow as the secondary accent. No sparkles, no confetti, no stars, no glow, no background scene, no extra objects, no border or frame, no text. Centered on a fully transparent background with generous padding, no rectangle behind it.\n\nASSET-SPECIFIC BRIEF:\nA simple chunky orange garage building with a raised door and a small orange car inside, nothing else.",
+      "model": "gpt-image-2",
+      "size": "1024x1024",
+      "sha256": "a969965ccd9b89b40be1bfb3e0adb2f0ad9335aa0cb6961a6570895352bf9c05",
+      "generated_at_utc": "2026-11-28T21:56:45.903730+00:00"
+    }
+  ]
+}
