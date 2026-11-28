@@ -15,6 +15,11 @@ function App() {
   const [active, setActive] = useState(0)
   return (
     <div className="app-shell">
+      {active === 0 && (
+        <main className="home-content">
+          <img className="brand-banner" src="/assets/sixtskibidi-banner.png" alt="SIXTSKIBIDI" />
+        </main>
+      )}
 
       <nav className="bottom-nav" aria-label="Main navigation">
         {tabs.map((item, index) => (
