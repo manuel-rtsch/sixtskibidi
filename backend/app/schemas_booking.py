@@ -10,6 +10,7 @@ sind Anhaltswerte (netto, pro Tag oder einmalig), Steuern und Gebühren kommen b
 from __future__ import annotations
 
 import datetime as dt
+import re
 from datetime import date
 
 from pydantic import BaseModel, Field, field_validator
@@ -66,8 +67,8 @@ class AddOnsChoice(BaseModel):
 class DriverDetails(BaseModel):
     first_name: str = Field(min_length=1, max_length=60)
     last_name: str = Field(min_length=1, max_length=60)
-    email: str = Field(pattern=EMAIL_PATTERN)
-    phone_number: str = Field(pattern=PHONE_PATTERN, description="mit Ländervorwahl, z. B. +49 151 12345678")
+    email: str
+    phone_number: str = Field(description="mit Ländervorwahl, z. B. +49 151 12345678")
     date_of_birth: date
     street: str | None = None
     city: str | None = None
@@ -81,6 +82,21 @@ class DriverDetails(BaseModel):
         age = today.year - value.year - ((today.month, today.day) < (value.month, value.day))
         if age < MIN_DRIVER_AGE:
             raise ValueError(f"driver must be at least {MIN_DRIVER_AGE} years old")
+        return value
+
+    # Eigene Prüfungen statt `pattern=`: die Standardmeldung zeigt den Spielern nur den regulären Ausdruck.
+    @field_validator("email")
+    @classmethod
+    def _email(cls, value: str) -> str:
+        if not re.match(EMAIL_PATTERN, value):
+            raise ValueError("must be a valid email address, e.g. max@example.com")
+        return value
+
+    @field_validator("phone_number")
+    @classmethod
+    def _phone(cls, value: str) -> str:
+        if not re.match(PHONE_PATTERN, value):
+            raise ValueError("must include the country code, e.g. +49 151 12345678")
         return value
 
     @field_validator("first_name", "last_name")

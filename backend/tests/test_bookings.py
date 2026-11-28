@@ -208,6 +208,19 @@ def test_invalid_driver_data_is_422(change):
     assert client.put(url(create(), "driver"), json={**DRIVER, **change}).status_code == 422
 
 
+@pytest.mark.parametrize("change,field,hint", [
+    ({"phone_number": "0151 12345678"}, "phone_number", "country code"),
+    ({"email": "not-an-email"}, "email", "valid email"),
+    ({"date_of_birth": "2015-01-01"}, "date_of_birth", "at least 18"),
+])
+def test_driver_errors_name_the_field_and_say_what_to_do(change, field, hint):
+    # Der Spieler soll eine Meldung sehen, die er versteht, keinen regulären Ausdruck.
+    detail = client.put(url(create(), "driver"), json={**DRIVER, **change}).json()["detail"]
+    assert detail[0]["loc"][-1] == field
+    assert hint in detail[0]["msg"]
+    assert "^" not in detail[0]["msg"]  # kein Regex in der Meldung
+
+
 def test_driver_requires_the_mandatory_fields():
     draft = create()
     for name in ("first_name", "last_name", "email", "phone_number", "date_of_birth"):
