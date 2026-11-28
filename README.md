@@ -1,127 +1,171 @@
 <p align="center">
-  <img src="assets/img/inspo.jpg" alt="Three phones showing the SIXT car rental ads: a Car Dealer Party slot machine, a spin-for-a-car screen with a battle pass, and a blackjack dealer battle with mystery ride boxes" width="100%">
+  <img src="design/inspo/inspo.jpg" alt="Three phones showing the SIXT car rental ads: a Car Dealer Party slot machine, a spin-for-a-car screen with a battle pass, and a blackjack dealer battle with mystery ride boxes" width="100%">
 </p>
 
 # SIXTSKIBIDI 🚗💥🎰
 
-> **CAR DEALER PARTY!** — the only car rental site with a battle pass, a slot machine, and a legally distinct Lamborghini.
+> **CAR DEALER PARTY!** Rent a real Sixt car the way you would open a loot box: type what you need, spin for a car, book it for real.
 
-A fully static, zero-build, maximum-slop parody landing page. It takes the ad creatives in
-[`assets/img/inspo.jpg`](assets/img/inspo.jpg) — three phones showing a casino-fied car rental app —
-and rebuilds that energy as a real website: confetti, countdowns, mystery boxes, fake jackpots,
-four thousand cookies, and an unreadable terms link.
+A mobile web app built at **hackaTUM 2026** for the SIXT challenge. It wraps Sixt's real booking system in a
+casino-style game and puts an AI concierge in front of it.
 
-**Status: scaffolding only.** This repo currently contains the layout, the source image, and this
-README. No HTML, CSS, or JS has been written yet.
+- **Real cars, real prices, real reservations.** Offers and the whole booking flow run against Sixt's
+  MCP server (staging). Nothing is charged: every reservation is *pay on pickup*.
+- **A game on top.** A 3-reel slot machine draws cars from the real offers. The rarer the car, the more it costs.
+- **An AI concierge.** Write one sentence ("Friday to Sunday, 4 people, Munich airport, electric") and the app fills
+  in the search for you.
 
----
-
-## Why does this exist?
-
-The image is a screenshot of three SIXT mobile ads: a "CAR DEALER PARTY!" slot machine,
-"100% FREE SPIN", a Battle Pass (Season 3, Level 14/50), a blackjack "Dealer Battle" promising
-an upgrade for a double-down, "MIETRABATTE vs. WETTEN", and Mystery Ride Boxes for 5€.
-It is a car rental funnel wearing a gacha game's skin.
-
-This project asks the obvious question: **what if the website committed even harder?**
-
-> **Disclaimer:** This is a parody. Not affiliated with, endorsed by, or legally acknowledged by
-> SIXT SE, Lamborghini, blackjack, or the concept of renting a car. Do not show up at a rental
-> counter at 3 a.m. asking about the battle pass.
+> **Prototype notice:** hackathon project, not an official Sixt product. The reference ad in
+> [`design/inspo`](design/inspo) belongs to its original owner; the game art was generated with `gpt-image-2`.
 
 ---
 
-## Project layout
+## What you can do
+
+| Feature | What it does | Status |
+|---|---|---|
+| **Cars** | Search by place and dates, filter (gearbox, seats, bags, electric), page through real offers, cheapest first | ✅ works |
+| **AI concierge** | One sentence becomes a checked search; follow-ups like "make it 7 seats" change only that | ✅ works |
+| **Checkout** | Mileage plan, protection, extras, driver, summary with price breakdown, confirm | ✅ works (mock by default, real behind a switch) |
+| **Lucky Spin** | 3 reels draw 3 cars; you win when all three have the same rarity (common / rare / epic) | ✅ works, the win does not lead into the checkout yet |
+| **My Garage** | Look up and cancel a reservation | 🟡 backend only, no screen yet |
+| **Battle Pass** | Level card, reward track, mystery boxes | 🟡 visuals only |
+| **Game discount** | A bonus on the price after a win | ⬜ planned (it will be *simulated*, see below) |
+
+## How the slot machine works
+
+- The server decides, the browser only animates. Every spin is seeded and reproducible.
+- **Rarity follows the price:** of the offers found, the cheaper half is *common*, the next 30 % *rare*, the top 20 % *epic*.
+- Each reel rolls 60 % common / 30 % rare / 10 % epic and then picks a car of that tier. Three equal rarities win,
+  that is about **24 % of the rounds, and most wins are common cars**. Sixt wins most of the time. 😉
+- The win chance on screen is computed from these numbers, so it never lies.
+
+## How we use AI (and how we don't)
+
+The concierge sends your sentence to a language model that answers with **JSON** (place, dates, filters, one friendly sentence).
+Our code then validates that JSON against a fixed schema, cross-checks every value against what you wrote, resolves the place
+through Sixt's location search and corrects impossible dates. Only then does the app call Sixt.
+
+- The model **never sees offers, prices or discounts**, and it never decides anything about them. What it can do wrong is a
+  wrong *search*, never a wrong booking, price or discount. Rarity, wins and prices are plain Python.
+- **Chain of fallbacks:** hosted model (`gpt-4.1-mini`, ~1 s) → local model on your laptop (`qwen2.5:3b` via Ollama) →
+  rule-based parser. The answer says honestly which one replied (`"ai": true/false`, shown as "AI · model name").
+- Logs contain the tool name, duration and token count, **never** keys, names, emails or what you typed.
+
+## Architecture
+
+```
+ Browser (React + Vite)  ──HTTP/JSON──▶  FastAPI backend  ──JSON-RPC──▶  Sixt MCP (staging)
+   apps/web  :5173                         backend  :8000                 offers, bookings
+                                                │
+                                                └──OpenAI-compatible API──▶  language model
+                                                      (Sixt gateway, or Ollama on localhost)
+```
 
 ```text
 sixtskibidi/
-├── index.html                  # planned — single-page site (hero, spin, battle pass, duel, boxes, receipts, FAQ)
-├── apps/
-│   └── web/                    # React/Vite mobile frontend
-├── assets/
-│   ├── favicon.svg             # planned — flaming S coin
-│   └── img/
-│       ├── inspo.jpg           # web-optimized reference (2000×1116, ~500 KB)
-│       └── inspo-original.jpg  # original 2752×1536, 3.3 MB, untouched
-└── README.md
+├── apps/web/        React/Vite frontend (Cars, Checkout, Lucky Spin, Battle Pass)
+├── backend/         FastAPI backend: game logic, booking flow, concierge, MCP and LLM clients (see backend/README.md)
+├── pipeline/        early Sixt booking CLI and the asset pipeline (prompts, manifests)
+├── tooling/         scripts that generate the game art
+├── design/inspo/    the reference ad creatives
+└── AGENTS.md        notes on the Sixt MCP
 ```
 
-The frontend is a React/Vite app in `apps/web`; the booking/image pipeline lives in `pipeline`; and the FastAPI backend lives in `backend/`.
+## Quick start
 
----
-
-## Planned page
-
-One long, loud scroll:
-
-| Section | What it does |
-| --- | --- |
-| **Ticker** | Infinite marquee: `99% OFF • LIMITLESS FUN! • HURRY UP • NO CAP` |
-| **Header** | Logo, fake app nav, notification bell with `99+`, sticky CTA |
-| **Hero** | Stacked "CAR DEALER PARTY!" display type, spinning `100% FREE SPIN` badge, live-ish countdown that resets forever, floating coins |
-| **Lucky Spin** | Playable 3-reel slot machine. Always pays out in disappointment. Transparent odds table: `0.0001% Lambo / 99.9999% Fiat Panda` |
-| **Battle Pass** | Season 3, Level 14/50, XP bar, reward nodes, `MIETEN FREISCHALTEN` upsell |
-| **Dealer Battle** | Dealer vs. you. "I DOUBLE DOWN FOR AN UPGRADE!" Buttons for `MIETRABATTE` and `WETTEN`; dealer always draws 21 |
-| **Mystery Ride Box** | Two identical boxes, 5€ each, same reward pool, pity system is a lie |
-| **Receipts** | The original ad screenshot, presented as a leaked design doc |
-| **FAQ** | Is this real? Can I get a Lambo for 1€? Why does a rental site have a battle pass? |
-| **Hurry Up** | Fake email capture + final countdown + another 99% OFF badge |
-| **Footer** | Parody notice, 8,000-word legal fine print in Comic Sans, "SIXT-free since 2025" |
-
-Floating on top of all of it: a cookie banner where both buttons are "Accept all", a mobile-style
-bottom tab bar, toasts, coin rain, and an easter egg for typing **`skibidi`**.
-
----
-
-## Design direction
-
-- **Palette:** SIXT orange, casino gold, deep indigo, hot pink, toxic lime, cyan.
-- **Type:** `Bangers` for the yelling, `Outfit` for the reading, `Comic Neue` for the legal text.
-  Loaded from Google Fonts with local fallbacks (`Impact`, `Comic Sans MS`).
-- **Shape language:** thick borders, hard offset shadows, skewed stickers, gradient glows,
-  dashed coupon borders, everything slightly rotated.
-- **Motion:** reels, marquee, floating coins, progress fill, button shake. All of it respects
-  `prefers-reduced-motion`.
-- **Accessibility that survives the joke:** semantic landmarks, real buttons, visible focus,
-  alt text on the screenshot, and the slot machine still works from the keyboard.
-
----
-
-## Running it (once the page exists)
-
-There is nothing to install. Any static server works:
+You need **Python 3.11+** and **Node 20+**. The default mode needs no keys and no internet access: the backend answers with
+recorded, real Sixt responses.
 
 ```bash
-npm run dev
-# http://localhost:5173
+# 1) Backend (http://localhost:8000, interactive docs at /docs)
+cd backend
+python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
+.venv/bin/uvicorn app.main:app --reload
+
+# 2) Frontend, in a second terminal, from the repository root
+npm install
+npm run dev                      # http://localhost:5173  (try ?tab=cars)
 ```
 
-Double-clicking `index.html` should also work, since there is no fetch-based data loading.
+### Turn on the real thing
 
----
+| What | How |
+|---|---|
+| **Real Sixt offers and drafts** | start the backend with `USE_MOCK_MCP=0` (read-only plus drafts that Sixt drops after about an hour) |
+| **AI concierge, local model** | run `OLLAMA_KEEP_ALIVE=2h ollama serve` and `ollama pull qwen2.5:3b`, then start the backend with `LLM_PROVIDER=gateway LLM_BASE_URL=http://localhost:11434/v1 LLM_MODEL=qwen2.5:3b LLM_JSON_MODE=1 LLM_TEMPERATURE=0 LLM_TIMEOUT=120` |
+| **AI concierge, hosted model + local safety net** | set the gateway key in your terminal (`read -rs SIXT_LLM_API_KEY; export SIXT_LLM_API_KEY`), then `LLM_PROVIDER=gateway LLM_MODEL=gpt-4.1-mini LLM_JSON_MODE=1 LLM_FALLBACK_MODEL=qwen2.5:3b` |
+| **A real reservation** | additionally `ALLOW_REAL_BOOKING=1`. This creates a **real, final** reservation at Sixt. Off by default, on purpose. |
 
-## Deploying
+Keys only ever go into the environment, never into a file. All settings are listed in [`backend/README.md`](backend/README.md).
 
-Drop the repo root on **GitHub Pages**, **Netlify**, **Cloudflare Pages**, or **Vercel** as a
-static site. No build command, no output directory, no environment variables. Ship the slop.
+## Try it in three minutes (demo script)
 
----
+1. **Cars:** type *"Ab Freitag vier Leute mit viel Gepäck, München Flughafen, bis Sonntag, am liebsten elektrisch"*.
+   The form fills itself, the cheapest electric cars with 4+ seats appear. Follow up with *"lieber 7 Sitze"*.
+2. **Book:** press *Book* on a car, walk through the five steps, read the price breakdown, confirm. You get a reservation number.
+3. **Lucky Spin:** pull the lever. Explain the odds: 24 % wins, mostly common cars.
+4. **Behind the scenes:** open `http://localhost:8000/docs`, or watch the backend terminal: every round and every Sixt call is logged.
 
-## Roadmap
+## Tests
 
-- [x] Move the source image into `assets/img/`
-- [x] Make a web-optimized copy for the page
-- [x] Write the README
-- [x] `apps/web/index.html`
-- [x] `apps/web/src/styles.css`
-- [x] `apps/web/src/main.jsx`
-- [ ] Spin physics that feel illegal
-- [ ] Season 4
+```bash
+cd backend && .venv/bin/python -m pytest -q      # 587 tests, no network, no keys
+```
 
----
+They cover the game rules (seeded draws, rarity tiers, win chance), the booking flow against recorded real Sixt answers, the
+concierge (including model mistakes and prompt tricks), the language model chain, logging without personal data, and the
+safety switches. The frontend can be built with `npm run build`.
 
-## Fine print
+## What is real and what is simulated
 
-Parody project. All memes are used under the fair-use doctrine of "it was right there."
-The source image remains the property of its original owner. See the site's future cookie banner,
-which will use 4,321 cookies to explain this more slowly.
+| | |
+|---|---|
+| **Real** | cars, prices and availability from Sixt; the packages, extras and terms of the booking flow; the reservation draft and summary |
+| **Mocked by default** | everything above, with recorded real responses, so the demo also runs offline |
+| **Switched off by default** | confirming and cancelling a reservation for real (`ALLOW_REAL_BOOKING`); we never confirm "just to test" |
+| **Simulated** | the planned game discount. Sixt's API has no way to apply a discount, so the price you confirm is always Sixt's own total; the bonus would be a clearly labelled extra line. In production this needs a voucher or promo mechanism on Sixt's side. |
+| **Not yet verified** | Sixt's answer to `ConfirmBooking` and to looking up a reservation: nobody has made a real test reservation yet |
+
+## Known limitations
+
+- The app is mobile-first and best viewed in a phone-sized window.
+- Sixt's live offers change between requests, and a draft expires after about 60 minutes.
+- Some stations require a payment method on a Sixt profile. Munich airport did not, others may.
+- The local model needs about 5 to 8 seconds per answer on a laptop CPU (the hosted one about 1 second).
+- Places missing in the recorded data (for example Hamburg) are only found with `USE_MOCK_MCP=0`.
+
+## Troubleshooting
+
+| Symptom | Cause and fix |
+|---|---|
+| The page says "Cannot reach the server" | the backend is not running, or runs on another port than 8000 |
+| Real data does not show up | an old backend in mock mode still occupies port 8000: `ss -ltnp \| grep 8000` |
+| No "AI" badge appears | no model reached: read the first lines of the backend terminal (`LLM enabled: ...` or `the model was not usable`) |
+| `HTTP 429 budget_exceeded` | the shared gateway key is used up; use the local model instead |
+| The browser blocks the request (CORS) | the frontend runs on a port other than 5173: set `CORS_ORIGINS` |
+| Spin results look different from the network tab | the tab sends the request again when you reopen it and draws a new round; check the backend log instead |
+
+## Roadmap and ideas
+
+**Next up**
+- [ ] A won car goes straight into the checkout
+- [ ] Game discount: bonus by rarity with a hard cap, never above Sixt's price, proven by a server-signed win
+- [ ] My Garage screen (look up, cancel with the cancellation cost shown first)
+- [ ] First deliberate real test reservation, then cancel it, and store Sixt's answers as test fixtures
+
+**Ideas**
+- [ ] **Wizard Cat:** a dealer persona that comments on spins and the checkout (text only, the model decides nothing)
+- [ ] **Blackjack duel, agent against agent:** a player agent against a card-counting dealer agent, with a deterministic referee
+  (6 decks, Hi-Lo counting) and a discount only for a win
+- [ ] **Why this car:** the model picks three of the shown offers and explains each in one sentence (it can only choose from the list)
+- [ ] Voice input for the concierge, and replies in the language you wrote in everywhere
+- [ ] Collectible car cards with generated stories, cached per model
+- [ ] Docker Compose for backend, frontend and Ollama; browser end-to-end tests with Playwright
+- [ ] A shareable "my garage" of cars you won
+
+## Credits
+
+Built by two students during hackaTUM 2026 at TUM Garching.
+Cars, prices and bookings: Sixt's MCP server. Game art: generated with `gpt-image-2` through the hackathon gateway
+(see [`pipeline/README.md`](pipeline/README.md)). The reference ad creatives remain the property of their original owner.
