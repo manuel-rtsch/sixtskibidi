@@ -195,6 +195,6 @@ safety switches. The frontend can be built with `npm run build`.
 
 ## Credits
 
-Built by two students during hackaTUM 2026 at TUM Garching.
+Built during hackaTUM 2026 at TUM Garching by a team of three.
 Cars, prices and bookings: Sixt's MCP server. Game art: generated with `gpt-image-2` through the hackathon gateway
 (see [`pipeline/README.md`](pipeline/README.md)). The reference ad creatives remain the property of their original owner.
