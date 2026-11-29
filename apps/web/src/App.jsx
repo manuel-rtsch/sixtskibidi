@@ -16,6 +16,8 @@ export default function App() {
   const [activeId, setActiveId] = useState(new URLSearchParams(location.search).get('tab') || 'home')
   // The car the player is booking right now: { offer, offerMatrixId, search }. It replaces the tab content.
   const [checkout, setCheckout] = useState(null)
+  // The search the player had on the Cars page; the Lucky Spin draws its cars from it.
+  const [spinSearch, setSpinSearch] = useState(null)
   const tab = TABS.find((t) => t.id === activeId)
 
   const go = (id) => {
@@ -31,8 +33,8 @@ export default function App() {
       <main className="app-main">
         {checkout && <Checkout {...checkout} onClose={() => setCheckout(null)} />}
         {!checkout && activeId === 'home' && <Home />}
-        {!checkout && activeId === 'cars' && <Cars onBook={setCheckout} />}
-        {!checkout && activeId === 'spin' && <LuckySpin />}
+        {!checkout && activeId === 'cars' && <Cars onBook={setCheckout} onSpin={(search) => { setSpinSearch(search); setActiveId('spin') }} />}
+        {!checkout && activeId === 'spin' && <LuckySpin key={JSON.stringify(spinSearch)} search={spinSearch} onBook={setCheckout} />}
         {!checkout && activeId === 'pass' && <BattlePass />}
         {!checkout && !BUILT_TABS.includes(activeId) && <ComingSoon tab={tab} />}
       </main>

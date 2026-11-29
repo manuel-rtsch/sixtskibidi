@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { REEL_CARS } from '../data.js'
 import { daysFromNow, playSlot } from '../api.js'
+import { daysBetween, money } from '../lib/shop.js'
 
 const REEL_COUNT = 3
 const LOOPS = 8 // repeats of the car list inside each strip
@@ -21,7 +22,7 @@ const strip = Array.from({ length: STRIP_LENGTH }, (_, i) => REEL_CARS[i % REEL_
 // Only used for the reels' starting positions. The result of a spin comes from the backend.
 const randomIndex = () => Math.floor(Math.random() * REEL_CARS.length)
 
-// Until the Arena page exists every spin searches Munich airport (BRANCH:11, see /api/locations).
+// Without a search from the Cars page (tab opened directly) a spin searches Munich airport (BRANCH:11).
 const demoSearch = () => ({
   pickup_location_id: 'BRANCH:11',
   pickup_date: daysFromNow(1),
@@ -51,7 +52,34 @@ function Reel({ position, animating, duration, sprites }) {
   )
 }
 
-export default function LuckySpin() {
+// What the player can do with the result: book the won car, or (no match) any of the three cars.
+function Result({ round, search, days, onBook }) {
+  const book = (car) => onBook({ offer: car, offerMatrixId: round.offer_matrix_id, search })
+  const cars = round.won ? [round.prize] : round.reels
+  return (
+    <div className={`spin-result${round.won ? ' spin-result--won' : ''}`} role="status">
+      <h2>{round.won ? `You won a ${round.prize.rarity} car!` : 'No match this time'}</h2>
+      <p>{round.won ? 'Book it now.' : 'You can still book one of these three cars at the normal price, or spin again.'}</p>
+      <ul>
+        {cars.map((reel, i) => (
+          <li key={`${reel.car.offer_id}-${i}`}>
+            <img src={reel.car.image_url} alt="" width="72" height="48" />
+            <span>
+              <strong>{reel.car.title}</strong>
+              <small className={`rarity rarity--${reel.rarity}`}>{reel.rarity}</small>
+              <small>{money(reel.car.price_total, reel.car.currency)} for {days} {days === 1 ? 'day' : 'days'}</small>
+            </span>
+            <button type="button" className="btn btn--primary" onClick={() => book(reel.car)}>Book</button>
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}
+
+export default function LuckySpin({ search, onBook }) {
+  const [round, setRound] = useState(null) // the last finished round
+  const searchRef = useRef(search ?? demoSearch())
   const [positions, setPositions] = useState(() => Array.from({ length: REEL_COUNT }, randomIndex))
   const [spinning, setSpinning] = useState(false)
   const [message, setMessage] = useState(IDLE_MESSAGE)
@@ -71,12 +99,13 @@ export default function LuckySpin() {
   const spin = async () => {
     if (spinning || waiting) return
     setWaiting(true)
+    setRound(null)
     setMessage(SPINNING_MESSAGES[Math.floor(Math.random() * SPINNING_MESSAGES.length)])
 
     // The server draws the three cars and decides whether the player won.
     let round
     try {
-      round = await playSlot(demoSearch())
+      round = await playSlot(searchRef.current)
     } catch (error) {
       console.error('Spin failed:', error.message)
       if (alive.current) {
@@ -101,6 +130,7 @@ export default function LuckySpin() {
       setSprites(round.reels.map((reel, i) => ({ [targets[i]]: reel.sprite })))
       setSpinning(false)
       setWaiting(false)
+      setRound(round)
       setMessage(round.won ? fit(`JACKPOT! ${round.prize.car.title}`) : 'So close, spin again!')
     }, total + 50)
   }
@@ -131,6 +161,10 @@ export default function LuckySpin() {
         </button>
       </div>
       </div>
+      {round && (
+        <Result round={round} search={searchRef.current} onBook={onBook}
+          days={daysBetween(searchRef.current.pickup_date, searchRef.current.return_date)} />
+      )}
     </section>
   )
 }

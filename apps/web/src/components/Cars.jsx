@@ -53,7 +53,7 @@ function CarCard({ car, days, onBook }) {
   )
 }
 
-export default function Cars({ onBook }) {
+export default function Cars({ onBook, onSpin }) {
   const [place, setPlace] = useState(DEFAULT_PLACE)
   const [query, setQuery] = useState(DEFAULT_PLACE.title)
   const [suggestions, setSuggestions] = useState([])
@@ -198,6 +198,13 @@ export default function Cars({ onBook }) {
       search: { pickup_location_id: result.params.pickup_location_id, pickup_date: result.params.pickup_date, return_date: result.params.return_date },
     })
 
+  // The slot machine draws from the same place and dates as the search the player is looking at.
+  const feelLucky = () => onSpin({
+    pickup_location_id: result.params.pickup_location_id,
+    pickup_date: result.params.pickup_date,
+    return_date: result.params.return_date,
+  })
+
   const days = result ? daysBetween(result.params.pickup_date, result.params.return_date) : 1
 
   return (
@@ -300,6 +307,9 @@ export default function Cars({ onBook }) {
           <p className="results-info">
             {result.totalOffers === 0 ? 'No cars match your search.' : `${result.totalOffers} cars, cheapest first`}
           </p>
+          <button type="button" className="btn btn--ghost btn--wide" onClick={feelLucky}>
+            🎰 Feeling lucky? Let the slot machine pick
+          </button>
           <div className="car-list">
             {result.offers.map((car) => (
               <CarCard key={car.offer_id} car={car} days={days} onBook={book} />
