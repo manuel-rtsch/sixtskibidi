@@ -15,6 +15,13 @@ export function daysBetween(from, to) {
   return Math.max(1, Math.round(ms / 86400000))
 }
 
+/** "2026-12-12", "15:30" -> "Sat 12 Dec 15:30" (the time is left out when there is none). */
+export function whenLabel(date, time) {
+  const [y, m, d] = date.split('-').map(Number)
+  const day = new Date(y, m - 1, d).toLocaleDateString('en-GB', { weekday: 'short', day: '2-digit', month: 'short' }).replace(',', '')
+  return time ? `${day} ${time}` : day
+}
+
 /** Sixt sends the page boundary offer twice. Appends `incoming` and drops offers already listed. */
 export function mergeOffers(existing, incoming) {
   const seen = new Set(existing.map((offer) => offer.offer_id))

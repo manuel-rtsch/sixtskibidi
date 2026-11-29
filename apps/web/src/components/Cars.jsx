@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
-import { askConcierge, askTicket, daysFromNow, fetchLocations, fetchOffers } from '../api.js'
+import { askConcierge, askTicket, curate, daysFromNow, fetchLocations, fetchOffers } from '../api.js'
 import Hero from './Hero.jsx'
 import Icon from './Icon.jsx'
 import TicketButton from './TicketButton.jsx'
-import { daysBetween, mergeOffers, money } from '../lib/shop.js'
+import { daysBetween, mergeOffers, money, whenLabel } from '../lib/shop.js'
 
 // Munich airport is the default so the page shows cars right away (also works offline in mock mode).
 const DEFAULT_PLACE = { location_id: 'BRANCH:11', title: 'München Flughafen' }
@@ -31,12 +31,13 @@ function NumberSelect({ label, value, onChange, options }) {
   )
 }
 
-function CarCard({ car, days, onBook }) {
+function CarCard({ car, days, onBook, reason }) {
   return (
     <article className="car-card">
       <img className="car-card__photo" src={car.image_url} alt={car.title} loading="lazy" />
       <div className="car-card__body">
         <h2 className="car-card__title">{car.title}</h2>
+        {reason && <p className="car-card__reason">{reason}</p>}
         <ul className="car-card__tags">
           <li>{car.transmission === 'automatic' ? 'Automatic' : 'Manual'}</li>
           <li>{car.passengers} seats</li>
@@ -73,6 +74,8 @@ export default function Cars({ onBook, onSpin, intro, introFile, onIntroUsed, st
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const lookup = useRef(0) // ignores answers of outdated location lookups
+  const [wish, setWish] = useState('') // what matters to the player, in their own words (for the AI picks)
+  const [picks, setPicks] = useState({}) // { loading, error, data } of the AI picks for the current list
 
   const [sentence, setSentence] = useState('')
   const [asking, setAsking] = useState(false)
@@ -118,14 +121,16 @@ export default function Cars({ onBook, onSpin, intro, introFile, onIntroUsed, st
     min_bags: minBags,
   })
 
-  const runSearch = async (params) => {
+  // `title` is the place's name for the heading above the list (what was searched, so the player can see it changed).
+  const runSearch = async (params, title = place?.title) => {
     setLoading(true)
     setError('')
+    setPicks({}) // the picks belong to one list: a new search starts without them
     try {
       const data = await fetchOffers(params)
       setResult({
         offers: data.offers, page: data.page, totalPages: data.total_pages,
-        totalOffers: data.total_offers, matrixId: data.offer_matrix_id, params,
+        totalOffers: data.total_offers, matrixId: data.offer_matrix_id, params, title,
       })
     } catch (e) {
       setError(e.message)
@@ -137,7 +142,7 @@ export default function Cars({ onBook, onSpin, intro, introFile, onIntroUsed, st
   const search = () => {
     if (!place) return setError('Pick a pickup location from the list.')
     if (returnDate < pickupDate) return setError('The return date must not be before the pickup date.')
-    return runSearch(formParams())
+    return runSearch(formParams(), place.title)
   }
 
   const loadMore = async () => {
@@ -176,9 +181,14 @@ export default function Cars({ onBook, onSpin, intro, introFile, onIntroUsed, st
   // --- AI concierge: a sentence becomes the form, then the search runs -------------------------
 
   // What the concierge understood (from a sentence or a flight ticket) fills the form, then the search runs.
-  const applyAnswer = async (answer) => {
+  const applyAnswer = async (answer, { appendTo } = {}) => {
     const s = answer.search
-    setConcierge({ reply: answer.reply, ai: answer.ai, model: answer.model, assumptions: answer.assumptions, alternatives: answer.alternatives, intent: answer.intent })
+    setConcierge({
+      // A return ticket adds to the story of the arrival ticket instead of replacing it.
+      reply: appendTo ? `${appendTo.reply} ${answer.reply}` : answer.reply,
+      ai: answer.ai, model: answer.model, assumptions: answer.assumptions, alternatives: answer.alternatives, intent: answer.intent,
+      ticket: answer.ticket ?? appendTo?.ticket ?? null, returnTicket: answer.return_ticket ?? null,
+    })
     setPickupDate(s.pickup_date)
     setReturnDate(s.return_date)
     setPickupTime(s.pickup_time ?? '')
@@ -194,7 +204,9 @@ export default function Cars({ onBook, onSpin, intro, introFile, onIntroUsed, st
         pickup_time: s.pickup_time ?? '', return_time: s.return_time ?? '',
         transmission: s.transmission ?? '', electric_only: s.electric_only,
         min_passengers: s.min_passengers ?? '', min_bags: s.min_bags ?? '',
-      })
+      }, answer.location.title)
+      // The list can be below the screen: bring it into view, so the player sees that the search ran.
+      setTimeout(() => document.querySelector('.results-info')?.scrollIntoView?.({ behavior: 'smooth', block: 'start' }), 80)
     } else {
       setPlace(null) // the concierge asks where to pick up the car
       setQuery('')
@@ -217,13 +229,17 @@ export default function Cars({ onBook, onSpin, intro, introFile, onIntroUsed, st
 
   // A picture of a flight ticket: the model reads landing time and airport, the backend plans the pickup.
   const [reading, setReading] = useState(false)
-  const readTicket = async (file) => {
+  const readTicket = async (file, purpose = 'arrival') => {
     if (!file || asking) return
     setAsking(true)
     setReading(true)
     setError('')
     try {
-      await applyAnswer(await askTicket(file))
+      if (purpose === 'return') {
+        await applyAnswer(await askTicket(file, { purpose, previous: concierge?.intent }), { appendTo: concierge })
+      } else {
+        await applyAnswer(await askTicket(file))
+      }
     } catch (e) {
       setError(e.message)
     } finally {
@@ -234,18 +250,31 @@ export default function Cars({ onBook, onSpin, intro, introFile, onIntroUsed, st
 
   const chooseAlternative = (location) => {
     pick(location)
-    runSearch(formParams(location))
+    runSearch(formParams(location), location.title)
   }
 
-  const book = (car) =>
+  const book = (car, offerMatrixId = result.matrixId) =>
     onBook({
       offer: car,
-      offerMatrixId: result.matrixId,
+      offerMatrixId,
       search: {
         pickup_location_id: result.params.pickup_location_id, pickup_date: result.params.pickup_date, return_date: result.params.return_date,
         pickup_time: result.params.pickup_time || undefined, return_time: result.params.return_time || undefined,
       },
     })
+
+  // AI picks: the model chooses the best three of the real offers of this search for what the player wrote.
+  const pickForMe = async (e) => {
+    e.preventDefault()
+    if (picks.loading || !result) return
+    setPicks({ loading: true })
+    try {
+      const text = wish.trim() || sentence.trim() || 'the best all-round choice: comfortable and good value'
+      setPicks({ data: await curate(result.params, text) })
+    } catch (error) {
+      setPicks({ error: error.message })
+    }
+  }
 
   // The slot machine draws from the same place and dates as the search the player is looking at.
   const feelLucky = () => onSpin({
@@ -289,7 +318,10 @@ export default function Cars({ onBook, onSpin, intro, introFile, onIntroUsed, st
           />
         </label>
         <div className="concierge__chips">
-          <TicketButton onFile={readTicket} disabled={asking} />
+          <TicketButton onFile={readTicket} disabled={asking} label={concierge?.ticket ? 'Replace flight ticket' : 'Upload flight ticket'} />
+          {concierge?.ticket && !concierge.returnTicket && (
+            <TicketButton onFile={(file) => readTicket(file, 'return')} disabled={asking} label="Add return flight ticket" />
+          )}
           {!concierge && EXAMPLES.map((example) => (
             <button key={example} type="button" onClick={() => setSentence(example)}>{example}</button>
           ))}
@@ -392,8 +424,39 @@ export default function Cars({ onBook, onSpin, intro, introFile, onIntroUsed, st
       {result && (
         <>
           <p className="results-info">
-            {result.totalOffers === 0 ? 'No cars match your search.' : `${result.totalOffers} cars, cheapest first`}
+            {result.totalOffers === 0
+              ? 'No cars match your search.'
+              : `${result.totalOffers} cars${result.title ? ` at ${result.title}` : ''}, ${whenLabel(result.params.pickup_date, result.params.pickup_time)} to ${whenLabel(result.params.return_date, result.params.return_time)}`}
           </p>
+          <form className="curate" onSubmit={pickForMe}>
+            <input
+              type="text" value={wish} maxLength={300} aria-label="What matters most to you?"
+              placeholder="What matters most? e.g. kids, lots of luggage, something sporty"
+              onChange={(e) => setWish(e.target.value)}
+            />
+            <button type="submit" className="btn btn--primary" disabled={picks.loading || result.totalOffers === 0}>
+              <Icon name="sparkles" /> {picks.loading ? 'Thinking…' : 'Pick the best 3 for me'}
+            </button>
+          </form>
+          {picks.error && <p className="notice notice--error" role="alert">{picks.error}</p>}
+          {picks.data && picks.data.picks.length === 0 && (
+            <p className="notice" role="status">No clear favourite for that wish. Try other words, or use the list below.</p>
+          )}
+          {picks.data && picks.data.picks.length > 0 && (
+            <div className="picks" role="region" aria-label="AI picks">
+              <div className="picks__head">
+                <h2>AI picks for you</h2>
+                <small className="concierge__badge">AI{picks.data.model ? ` · ${picks.data.model.split('/').pop()}` : ''}</small>
+                <button type="button" className="link" onClick={() => setPicks({})}>Hide</button>
+              </div>
+              <div className="car-list">
+                {picks.data.picks.map((pick) => (
+                  <CarCard key={pick.car.offer_id} car={pick.car} reason={pick.reason} days={days}
+                    onBook={(car) => book(car, picks.data.offer_matrix_id)} />
+                ))}
+              </div>
+            </div>
+          )}
           <button type="button" className="btn btn--ghost btn--wide" onClick={feelLucky}>
             <Icon name="dice" /> Feeling lucky? Let the slot machine pick
           </button>

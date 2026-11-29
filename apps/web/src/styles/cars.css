@@ -96,3 +96,16 @@
 .chip--upload:hover:not(:disabled) { background: #ff5f0044; }
 .chip--upload:disabled { opacity: 0.5; }
 .chip--upload .icon { margin-right: 4px; }
+
+/* AI picks: a wish field with its button above the list, and the three chosen cars with a reason each */
+.curate { display: flex; gap: 10px; align-items: stretch; }
+.curate input { flex: 1; min-width: 0; padding: 12px 14px; border: 2px solid #3b3f9a; border-radius: 12px; background: #0b0d30; color: #fff; font: inherit; }
+.curate input::placeholder { color: #8d90cf; }
+.curate input:focus { outline: 3px solid var(--yellow); outline-offset: 1px; }
+.curate .btn { white-space: nowrap; }
+.picks { display: flex; flex-direction: column; gap: 10px; padding: 14px; border-radius: 16px; border: 2px solid var(--purple); background: #1a174f; }
+.picks__head { display: flex; align-items: center; gap: 10px; }
+.picks__head h2 { margin: 0; font-size: 18px; }
+.picks__head .link { margin-left: auto; }
+.car-card__reason { margin: 0; font-size: 14px; font-weight: 700; line-height: 1.35; color: #d9dbff; }
+@media (max-width: 899px) { .curate { flex-direction: column; } }

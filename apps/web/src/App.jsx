@@ -54,8 +54,11 @@ export default function App() {
             onSpin={() => spinWith({ pickup_location_id: 'BRANCH:11', pickup_date: daysFromNow(1), return_date: daysFromNow(4) })}
           />
         )}
-        {!checkout && activeId === 'cars' && (
-          <Cars startMode={startMode} onBook={setCheckout} onSpin={spinWith} intro={intro} introFile={introFile} onIntroUsed={() => { setIntro(null); setIntroFile(null) }} />
+        {/* The Cars page stays mounted behind the checkout (hidden), so "back" shows the same search, not a new one. */}
+        {activeId === 'cars' && (
+          <div hidden={Boolean(checkout)}>
+            <Cars startMode={startMode} onBook={setCheckout} onSpin={spinWith} intro={intro} introFile={introFile} onIntroUsed={() => { setIntro(null); setIntroFile(null) }} />
+          </div>
         )}
         {!checkout && activeId === 'garage' && <Garage />}
         {!checkout && activeId === 'spin' && <LuckySpin key={JSON.stringify(spinSearch)} search={spinSearch} onBook={setCheckout} />}

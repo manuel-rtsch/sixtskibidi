@@ -181,8 +181,27 @@ function toBase64(blob) {
 }
 
 /** Reads a flight ticket (picture) and resolves to the same shape as `askConcierge`, plus `ticket`
- *  ({ flight_number, arrival_airport, arrival_date, arrival_time, terminal, pickup_time, buffer_minutes }). */
-export async function askTicket(file) {
+ *  ({ flight_number, arrival_airport, arrival_date, arrival_time, terminal, pickup_time, buffer_minutes }).
+ *  With `purpose: 'return'` the picture is the return flight: it completes `previous` (the current search) with the
+ *  return date and time and resolves with `return_ticket` instead. */
+export async function askTicket(file, { purpose = 'arrival', previous } = {}) {
   const blob = await prepareTicketImage(file)
-  return request('POST', '/api/concierge/ticket', { body: { image_base64: await toBase64(blob), mime_type: blob.type } })
+  return request('POST', '/api/concierge/ticket', {
+    body: { image_base64: await toBase64(blob), mime_type: blob.type, purpose, previous },
+  })
+}
+
+// --- AI picks: the model chooses the best cars of a search for the wishes of the player --------------------
+
+/** `params` is the search that produced the list (same fields as the offers search). Resolves to
+ *  { ai, model, picks: [{ car, reason }], offer_matrix_id }. The model only chooses among the real offers of that search. */
+export function curate(params, wish) {
+  const body = { wish }
+  for (const key of ['pickup_location_id', 'pickup_date', 'return_date', 'pickup_time', 'return_time', 'transmission']) {
+    if (params[key]) body[key] = params[key]
+  }
+  if (params.electric_only) body.electric_only = true
+  if (Number(params.min_passengers)) body.min_passengers = Number(params.min_passengers)
+  if (Number(params.min_bags)) body.min_bags = Number(params.min_bags)
+  return request('POST', '/api/curate', { body })
 }
