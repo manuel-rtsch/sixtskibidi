@@ -4,33 +4,346 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SixtSkibidi — hackaTUM 2026 pitch deck</title>
+<meta name="description" content="SixtSkibidi — car sharing, but make it a game. hackaTUM 2026 pitch deck, all 4 pages.">
+<meta property="og:title" content="SixtSkibidi — hackaTUM 2026 pitch deck">
+<meta property="og:description" content="Car sharing, but make it a game. All 4 pages of the pitch deck.">
+<meta property="og:image" content="pages/slide-1.png">
+<link rel="preload" as="image" href="pages/slide-1.png">
 <style>
-  :root { color-scheme: dark; }
-  body {
-    margin: 0; min-height: 100vh; display: grid; place-items: center;
-    background: radial-gradient(circle at 50% 0%, #2a1a12, #0b0b0c 70%);
-    color: #f5f5f7; font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  :root {
+    color-scheme: dark;
+    --orange: #ff5f00;
+    --orange-light: #ff7a26;
+    --bg: #0b0b0c;
+    --text: #f5f5f7;
+    --muted: #a1a1a6;
+    --dim: #6e6e73;
+    --card: rgba(255,255,255,.04);
+    --stroke: rgba(255,255,255,.09);
   }
-  main { text-align: center; padding: 2rem; }
-  .badge { color: #ff5f00; letter-spacing: .28em; font-size: .75rem; text-transform: uppercase; }
-  h1 { margin: .5rem 0 .25rem; font-size: clamp(1.75rem, 5vw, 2.75rem); }
-  p { color: #a1a1a6; margin: 0 0 2rem; }
-  a.button {
-    display: inline-block; padding: .9rem 1.75rem; border-radius: 999px;
-    background: #ff5f00; color: #fff; font-weight: 600; text-decoration: none;
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: radial-gradient(circle at 50% -12%, #2b1a11, var(--bg) 60%) no-repeat, var(--bg);
+    color: var(--text);
+    font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: inherit; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 1.25rem; }
+
+  /* ---------- hero ---------- */
+  header.hero { padding: clamp(3rem, 8vw, 5rem) 0 clamp(1.5rem, 4vw, 2.5rem); text-align: center; }
+  .badge {
+    display: inline-block; color: var(--orange); font-size: .72rem; font-weight: 700;
+    letter-spacing: .28em; text-transform: uppercase;
+  }
+  h1 { margin: .6rem 0 .35rem; font-size: clamp(2rem, 6vw, 3.4rem); line-height: 1.06; letter-spacing: -.02em; }
+  .tagline { margin: 0 auto; max-width: 40rem; color: var(--text); font-size: clamp(1rem, 2.4vw, 1.2rem); font-weight: 500; }
+  .tagline em { color: var(--muted); font-style: normal; display: block; font-size: .85em; margin-top: .35rem; }
+  .facts { margin-top: 1.4rem; display: flex; flex-wrap: wrap; gap: .5rem; justify-content: center; }
+  .chip {
+    font-size: .78rem; color: var(--muted);
+    border: 1px solid var(--stroke); background: var(--card);
+    padding: .32rem .7rem; border-radius: 999px;
+  }
+  .chip b { color: var(--text); font-weight: 600; }
+
+  /* ---------- sections ---------- */
+  section { padding: clamp(1.25rem, 3vw, 2rem) 0; }
+  .section-head {
+    display: flex; align-items: baseline; justify-content: space-between;
+    gap: 1rem; flex-wrap: wrap; margin-bottom: 1rem;
+  }
+  h2 { margin: 0; font-size: clamp(1.05rem, 2.4vw, 1.3rem); letter-spacing: -.01em; }
+  .hint { color: var(--dim); font-size: .82rem; margin: 0; }
+  .hint a { color: var(--muted); text-decoration: none; border-bottom: 1px solid rgba(161,161,166,.4); }
+  .hint a:hover { color: var(--orange-light); border-color: var(--orange-light); }
+
+  /* ---------- page gallery ---------- */
+  .pages { display: grid; gap: 1.35rem; }
+  figure.page {
+    margin: 0;
+    background: #141416;
+    border-radius: 16px;
+    overflow: hidden;
+    border: 1px solid var(--stroke);
+    box-shadow: 0 20px 46px -22px rgba(0,0,0,.9);
+  }
+  figure.page a.zoom { display: block; cursor: zoom-in; position: relative; }
+  figure.page img { display: block; width: 100%; height: auto; }
+  figure.page a.zoom::after {
+    content: "Click to enlarge";
+    position: absolute; right: .8rem; bottom: .8rem;
+    font-size: .72rem; letter-spacing: .04em; color: #fff;
+    background: rgba(17,17,17,.72); backdrop-filter: blur(6px);
+    padding: .32rem .62rem; border-radius: 999px;
+    opacity: 0; transition: opacity .18s ease;
+  }
+  figure.page a.zoom:hover::after,
+  figure.page a.zoom:focus-visible::after { opacity: 1; }
+  figcaption {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 1rem; flex-wrap: wrap;
+    padding: .68rem 1rem; color: var(--muted); font-size: .8rem;
+    background: #101012; border-top: 1px solid var(--stroke);
+  }
+  figcaption .label { color: var(--text); font-weight: 600; }
+
+  /* ---------- downloads ---------- */
+  .deck {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 1.25rem; flex-wrap: wrap;
+    padding: 1.25rem 1.35rem;
+    border: 1px solid var(--stroke); border-radius: 16px;
+    background: linear-gradient(135deg, rgba(255,95,0,.13), rgba(255,255,255,.03) 55%);
+  }
+  .deck h3 { margin: 0 0 .2rem; font-size: 1rem; }
+  .deck p { margin: 0; color: var(--muted); font-size: .85rem; }
+  .btn {
+    display: inline-flex; align-items: center; gap: .55rem;
+    padding: .7rem 1.25rem; border-radius: 999px;
+    background: var(--orange); color: #fff; font-weight: 600; font-size: .9rem;
+    text-decoration: none; white-space: nowrap;
     transition: transform .15s ease, background .15s ease;
   }
-  a.button:hover { background: #ff7a26; transform: translateY(-1px); }
-  .meta { margin-top: 1.5rem; font-size: .82rem; color: #6e6e73; }
+  .btn:hover { background: var(--orange-light); transform: translateY(-1px); }
+  .btn.ghost {
+    background: transparent; color: var(--muted);
+    border: 1px solid var(--stroke); font-weight: 500;
+  }
+  .btn.ghost:hover { background: rgba(255,255,255,.06); color: var(--text); }
+  .btn-row { display: flex; gap: .6rem; flex-wrap: wrap; }
+
+  footer { padding: 2.5rem 0 7rem; text-align: center; color: var(--dim); font-size: .78rem; }
+  footer a { color: var(--muted); text-decoration: none; }
+  footer a:hover { color: var(--orange-light); }
+
+  /* ---------- floating deck button ---------- */
+  .float-deck {
+    position: fixed;
+    right: max(1rem, env(safe-area-inset-right));
+    bottom: max(1rem, env(safe-area-inset-bottom));
+    z-index: 50;
+    display: inline-flex; align-items: center; gap: .55rem;
+    padding: .8rem 1.15rem;
+    border-radius: 999px;
+    background: var(--orange);
+    color: #fff; font-size: .88rem; font-weight: 650; letter-spacing: .01em;
+    text-decoration: none;
+    box-shadow: 0 10px 28px -8px rgba(255,95,0,.72), 0 2px 10px rgba(0,0,0,.45);
+    transition: transform .18s ease, background .18s ease, box-shadow .18s ease;
+  }
+  .float-deck:hover,
+  .float-deck:focus-visible {
+    background: var(--orange-light);
+    transform: translateY(-2px);
+    box-shadow: 0 16px 34px -8px rgba(255,95,0,.82), 0 2px 12px rgba(0,0,0,.5);
+  }
+  .float-deck svg { width: 1rem; height: 1rem; flex: none; }
+  .float-deck .sub { opacity: .82; font-weight: 500; }
+  @media (max-width: 420px) { .float-deck .sub { display: none; } }
+
+  /* ---------- lightbox ---------- */
+  dialog.lightbox {
+    border: 0; padding: 0; background: transparent;
+    width: 100vw; height: 100vh; max-width: 100vw; max-height: 100vh;
+  }
+  dialog.lightbox::backdrop { background: rgba(0,0,0,.93); }
+  dialog.lightbox .scroll {
+    position: absolute; inset: 0; overflow: auto;
+    display: grid; place-items: center; padding: 3rem 1rem;
+  }
+  dialog.lightbox img {
+    display: block; margin: 0 auto;
+    max-width: 94vw; max-height: 86vh; width: auto; height: auto;
+    border-radius: 8px; background: #141416;
+  }
+  /* phones: render at a legible size, let the user pan */
+  @media (max-width: 760px) {
+    dialog.lightbox .scroll { display: block; padding: 3.25rem .5rem; }
+    dialog.lightbox img { max-width: none; max-height: none; width: 1100px; }
+  }
+  dialog.lightbox button {
+    position: absolute; z-index: 2;
+    width: 2.5rem; height: 2.5rem; border-radius: 999px; border: 0; cursor: pointer;
+    background: rgba(255,255,255,.14); color: #fff; font-size: 1rem; line-height: 1;
+    backdrop-filter: blur(8px);
+    display: grid; place-items: center;
+  }
+  dialog.lightbox button:hover { background: rgba(255,255,255,.28); }
+  dialog.lightbox .close { top: max(.75rem, env(safe-area-inset-top)); right: .75rem; }
+  dialog.lightbox .prev { left: .75rem; top: 50%; transform: translateY(-50%); }
+  dialog.lightbox .next { right: .75rem; top: 50%; transform: translateY(-50%); }
+  dialog.lightbox .counter {
+    position: absolute; z-index: 2;
+    left: 50%; transform: translateX(-50%);
+    bottom: max(.75rem, env(safe-area-inset-bottom));
+    padding: .3rem .85rem; border-radius: 999px;
+    font-size: .78rem; letter-spacing: .06em; color: #fff;
+    background: rgba(255,255,255,.12); backdrop-filter: blur(8px);
+  }
+  @media (hover: none) {
+    figure.page a.zoom::after { opacity: 1; content: "Tap to enlarge"; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    * { transition: none !important; }
+  }
 </style>
 </head>
 <body>
-<main>
-  <div class="badge">hackaTUM 2026</div>
-  <h1>SixtSkibidi</h1>
-  <p>Pitch deck &middot; PowerPoint, 4 slides</p>
-  <a class="button" href="./SixtSkibidi.pptx" download>Download Slides (.pptx)</a>
-  <div class="meta"><a href="https://github.com/manuel-rtsch/sixtskibidi" style="color:#a1a1a6">github.com/manuel-rtsch/sixtskibidi</a></div>
-</main>
+
+<div class="wrap">
+
+  <header class="hero">
+    <span class="badge">hackaTUM 2026</span>
+    <h1>SixtSkibidi</h1>
+    <p class="tagline">
+      Car sharing, but make it a game.
+      <em>A new way to experience SIXT car sharing.</em>
+    </p>
+    <div class="facts">
+      <span class="chip"><b>4</b> pages</span>
+      <span class="chip">Room <b>00.13.008</b></span>
+      <span class="chip"><b>10:35</b> slot</span>
+      <span class="chip"><b>3</b> team members</span>
+    </div>
+  </header>
+
+  <section id="deck-pages">
+    <div class="section-head">
+      <h2>The deck, page by page</h2>
+      <p class="hint">All 4 pages · <a href="SixtSkibidi.pdf" download>full PDF</a></p>
+    </div>
+
+    <div class="pages">
+      <figure class="page">
+        <a class="zoom" href="pages/slide-1.png" data-src="pages/slide-1.png" data-index="0" aria-label="Enlarge page 1">
+          <img src="pages/slide-1.png" width="2000" height="1125" loading="eager"
+               alt="Page 1: SIXTSKIBIDI — Car sharing, but make it a game. A new way to experience SIXT car sharing, with an illustration of a phone, customer and orange SIXT car.">
+        </a>
+        <figcaption><span><span class="label">Page 1 / 4</span> &nbsp;·&nbsp; Title</span></figcaption>
+      </figure>
+
+      <figure class="page">
+        <a class="zoom" href="pages/slide-2.png" data-src="pages/slide-2.png" data-index="1" aria-label="Enlarge page 2">
+          <img src="pages/slide-2.png" width="2000" height="1125" loading="lazy"
+               alt="Page 2: Selling has changed — attention is earned differently. Unhinged content and real engagement: unfiltered content is winning attention, with SIXT app and Instagram examples.">
+        </a>
+        <figcaption><span><span class="label">Page 2 / 4</span> &nbsp;·&nbsp; The shift in attention</span></figcaption>
+      </figure>
+
+      <figure class="page">
+        <a class="zoom" href="pages/slide-3.png" data-src="pages/slide-3.png" data-index="2" aria-label="Enlarge page 3">
+          <img src="pages/slide-3.png" width="2000" height="1125" loading="lazy"
+               alt="Page 3: From China to Europe — the game is already on, with rewards, progress and challenges. Already successful in other markets and increasingly relevant in Europe: why not jump on the bandwagon?">
+        </a>
+        <figcaption><span><span class="label">Page 3 / 4</span> &nbsp;·&nbsp; The game is already on</span></figcaption>
+      </figure>
+
+      <figure class="page">
+        <a class="zoom" href="pages/slide-4.png" data-src="pages/slide-4.png" data-index="3" aria-label="Enlarge page 4">
+          <img src="pages/slide-4.png" width="2000" height="1125" loading="lazy"
+               alt="Page 4: Live Demo — illustration of the car selection screen on a phone.">
+        </a>
+        <figcaption><span><span class="label">Page 4 / 4</span> &nbsp;·&nbsp; Live demo</span></figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section id="deck-file">
+    <div class="section-head">
+      <h2>Take it with you</h2>
+      <p class="hint">PowerPoint · 4 slides</p>
+    </div>
+    <div class="deck">
+      <div>
+        <h3>SixtSkibidi.pptx</h3>
+        <p>The presentation as shown in Room 00.13.008.</p>
+      </div>
+      <div class="btn-row">
+        <a class="btn" href="SixtSkibidi.pptx" download>Download slides</a>
+        <a class="btn ghost" href="SixtSkibidi.pdf" download>PDF</a>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <a href="https://github.com/manuel-rtsch/sixtskibidi">github.com/manuel-rtsch/sixtskibidi</a>
+  </footer>
+
+</div>
+
+<a class="float-deck" href="SixtSkibidi.pptx" download aria-label="Download the pitch deck (PowerPoint)">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M4 20h16"/>
+  </svg>
+  <span>Pitch deck<span class="sub"> · .pptx</span></span>
+</a>
+
+<dialog class="lightbox" id="lightbox" aria-label="Enlarged page">
+  <button class="close" type="button" aria-label="Close">✕</button>
+  <button class="prev" type="button" aria-label="Previous page">‹</button>
+  <button class="next" type="button" aria-label="Next page">›</button>
+  <div class="scroll"><img src="" alt=""></div>
+  <div class="counter" role="status" aria-live="polite">1 / 4</div>
+</dialog>
+
+<script>
+(function () {
+  var links = Array.prototype.slice.call(document.querySelectorAll('a.zoom'));
+  var dialog = document.getElementById('lightbox');
+  if (!links.length || !dialog || typeof dialog.showModal !== 'function') return;
+
+  var img = dialog.querySelector('img');
+  var scroll = dialog.querySelector('.scroll');
+  var counter = dialog.querySelector('.counter');
+  var current = 0;
+
+  function show(i, keepScroll) {
+    current = (i + links.length) % links.length;
+    var link = links[current];
+    img.src = link.getAttribute('data-src');
+    var thumb = link.querySelector('img');
+    img.alt = thumb ? thumb.alt : '';
+    counter.textContent = (current + 1) + ' / ' + links.length;
+    if (!keepScroll) {
+      scroll.scrollTop = 0;
+      // wide (phone) view: start centered so the page's middle is visible
+      scroll.scrollLeft = Math.max(0, (scroll.scrollWidth - scroll.clientWidth) / 2);
+    }
+  }
+
+  links.forEach(function (link, i) {
+    link.addEventListener('click', function (e) {
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return; // modified click opens the raw image
+      e.preventDefault();
+      show(i);
+      dialog.showModal();
+    });
+  });
+
+  dialog.querySelector('.close').addEventListener('click', function () { dialog.close(); });
+  dialog.querySelector('.prev').addEventListener('click', function () { show(current - 1); });
+  dialog.querySelector('.next').addEventListener('click', function () { show(current + 1); });
+
+  dialog.addEventListener('click', function (e) {
+    if (e.target === dialog || e.target === scroll) dialog.close();
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (!dialog.open) return;
+    if (e.key === 'ArrowRight') { e.preventDefault(); show(current + 1); }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); show(current - 1); }
+  });
+
+  dialog.addEventListener('close', function () { img.removeAttribute('src'); });
+
+  // no JS-dependence for keyboard/AT users opening a page: keep href as a real target
+})();
+</script>
+
 </body>
 </html>
