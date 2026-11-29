@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
-import { askConcierge, daysFromNow, fetchLocations, fetchOffers } from '../api.js'
+import { askConcierge, askTicket, daysFromNow, fetchLocations, fetchOffers } from '../api.js'
 import Hero from './Hero.jsx'
 import Icon from './Icon.jsx'
+import TicketButton from './TicketButton.jsx'
 import { daysBetween, mergeOffers, money } from '../lib/shop.js'
 
 // Munich airport is the default so the page shows cars right away (also works offline in mock mode).
@@ -55,12 +56,14 @@ function CarCard({ car, days, onBook }) {
   )
 }
 
-export default function Cars({ onBook, onSpin, intro, onIntroUsed, startMode }) {
+export default function Cars({ onBook, onSpin, intro, introFile, onIntroUsed, startMode }) {
   const [place, setPlace] = useState(DEFAULT_PLACE)
   const [query, setQuery] = useState(DEFAULT_PLACE.title)
   const [suggestions, setSuggestions] = useState([])
   const [pickupDate, setPickupDate] = useState(daysFromNow(1))
   const [returnDate, setReturnDate] = useState(daysFromNow(4))
+  const [pickupTime, setPickupTime] = useState('') // optional; a flight ticket fills it (landing plus time for the bags)
+  const [returnTime, setReturnTime] = useState('')
   const [transmission, setTransmission] = useState('')
   const [electricOnly, setElectricOnly] = useState(false)
   const [minPassengers, setMinPassengers] = useState('')
@@ -107,6 +110,8 @@ export default function Cars({ onBook, onSpin, intro, onIntroUsed, startMode }) 
     pickup_location_id: location.location_id,
     pickup_date: pickupDate,
     return_date: returnDate,
+    pickup_time: pickupTime,
+    return_time: returnTime,
     transmission,
     electric_only: electricOnly,
     min_passengers: minPassengers,
@@ -155,7 +160,10 @@ export default function Cars({ onBook, onSpin, intro, onIntroUsed, startMode }) 
   useEffect(() => {
     if (started.current) return
     started.current = true
-    if (intro) {
+    if (introFile) {
+      onIntroUsed?.()
+      readTicket(introFile)
+    } else if (intro) {
       setSentence(intro)
       onIntroUsed?.()
       ask(intro)
@@ -167,36 +175,59 @@ export default function Cars({ onBook, onSpin, intro, onIntroUsed, startMode }) 
 
   // --- AI concierge: a sentence becomes the form, then the search runs -------------------------
 
+  // What the concierge understood (from a sentence or a flight ticket) fills the form, then the search runs.
+  const applyAnswer = async (answer) => {
+    const s = answer.search
+    setConcierge({ reply: answer.reply, ai: answer.ai, model: answer.model, assumptions: answer.assumptions, alternatives: answer.alternatives, intent: answer.intent })
+    setPickupDate(s.pickup_date)
+    setReturnDate(s.return_date)
+    setPickupTime(s.pickup_time ?? '')
+    setReturnTime(s.return_time ?? '')
+    setTransmission(s.transmission ?? '')
+    setElectricOnly(s.electric_only)
+    setMinPassengers(s.min_passengers ? String(s.min_passengers) : '')
+    setMinBags(s.min_bags ? String(s.min_bags) : '')
+    if (answer.location) {
+      pick(answer.location)
+      await runSearch({
+        pickup_location_id: s.pickup_location_id, pickup_date: s.pickup_date, return_date: s.return_date,
+        pickup_time: s.pickup_time ?? '', return_time: s.return_time ?? '',
+        transmission: s.transmission ?? '', electric_only: s.electric_only,
+        min_passengers: s.min_passengers ?? '', min_bags: s.min_bags ?? '',
+      })
+    } else {
+      setPlace(null) // the concierge asks where to pick up the car
+      setQuery('')
+    }
+  }
+
   const ask = async (given) => {
     const text = (typeof given === 'string' ? given : sentence).trim()
     if (!text || asking) return
     setAsking(true)
     setError('')
     try {
-      const answer = await askConcierge(text, concierge?.intent)
-      const s = answer.search
-      setConcierge({ reply: answer.reply, ai: answer.ai, model: answer.model, assumptions: answer.assumptions, alternatives: answer.alternatives, intent: answer.intent })
-      // Fill the form with what was understood, so the player sees it and can adjust it.
-      setPickupDate(s.pickup_date)
-      setReturnDate(s.return_date)
-      setTransmission(s.transmission ?? '')
-      setElectricOnly(s.electric_only)
-      setMinPassengers(s.min_passengers ? String(s.min_passengers) : '')
-      setMinBags(s.min_bags ? String(s.min_bags) : '')
-      if (answer.location) {
-        pick(answer.location)
-        await runSearch({
-          pickup_location_id: s.pickup_location_id, pickup_date: s.pickup_date, return_date: s.return_date,
-          transmission: s.transmission ?? '', electric_only: s.electric_only,
-          min_passengers: s.min_passengers ?? '', min_bags: s.min_bags ?? '',
-        })
-      } else {
-        setPlace(null) // the concierge asks where to pick up the car
-        setQuery('')
-      }
+      await applyAnswer(await askConcierge(text, concierge?.intent))
     } catch (e) {
       setError(e.message)
     } finally {
+      setAsking(false)
+    }
+  }
+
+  // A picture of a flight ticket: the model reads landing time and airport, the backend plans the pickup.
+  const [reading, setReading] = useState(false)
+  const readTicket = async (file) => {
+    if (!file || asking) return
+    setAsking(true)
+    setReading(true)
+    setError('')
+    try {
+      await applyAnswer(await askTicket(file))
+    } catch (e) {
+      setError(e.message)
+    } finally {
+      setReading(false)
       setAsking(false)
     }
   }
@@ -210,7 +241,10 @@ export default function Cars({ onBook, onSpin, intro, onIntroUsed, startMode }) 
     onBook({
       offer: car,
       offerMatrixId: result.matrixId,
-      search: { pickup_location_id: result.params.pickup_location_id, pickup_date: result.params.pickup_date, return_date: result.params.return_date },
+      search: {
+        pickup_location_id: result.params.pickup_location_id, pickup_date: result.params.pickup_date, return_date: result.params.return_date,
+        pickup_time: result.params.pickup_time || undefined, return_time: result.params.return_time || undefined,
+      },
     })
 
   // The slot machine draws from the same place and dates as the search the player is looking at.
@@ -218,6 +252,8 @@ export default function Cars({ onBook, onSpin, intro, onIntroUsed, startMode }) 
     pickup_location_id: result.params.pickup_location_id,
     pickup_date: result.params.pickup_date,
     return_date: result.params.return_date,
+    pickup_time: result.params.pickup_time || undefined,
+    return_time: result.params.return_time || undefined,
     // The same filters as the list: the slot machine only draws cars that fit (unset ones are left out).
     transmission: result.params.transmission || undefined,
     electric_only: result.params.electric_only || undefined,
@@ -252,13 +288,13 @@ export default function Cars({ onBook, onSpin, intro, onIntroUsed, startMode }) 
             onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); ask() } }}
           />
         </label>
-        {!concierge && (
-          <div className="concierge__chips">
-            {EXAMPLES.map((example) => (
-              <button key={example} type="button" onClick={() => setSentence(example)}>{example}</button>
-            ))}
-          </div>
-        )}
+        <div className="concierge__chips">
+          <TicketButton onFile={readTicket} disabled={asking} />
+          {!concierge && EXAMPLES.map((example) => (
+            <button key={example} type="button" onClick={() => setSentence(example)}>{example}</button>
+          ))}
+        </div>
+        {reading && <p className="notice" role="status">Reading your ticket…</p>}
         <button type="submit" className="btn btn--primary btn--wide" disabled={asking || !sentence.trim()}>
           {asking ? 'Thinking…' : 'Find my car'}
         </button>
@@ -314,6 +350,16 @@ export default function Cars({ onBook, onSpin, intro, onIntroUsed, startMode }) 
         </div>
 
         <div className="search__more">
+        <div className="search__row">
+          <label className="field">
+            <span>Pickup time</span>
+            <input type="time" value={pickupTime} onChange={(e) => setPickupTime(e.target.value)} />
+          </label>
+          <label className="field">
+            <span>Return time</span>
+            <input type="time" value={returnTime} onChange={(e) => setReturnTime(e.target.value)} />
+          </label>
+        </div>
         <div className="search__row">
           <label className="field">
             <span>Gearbox</span>

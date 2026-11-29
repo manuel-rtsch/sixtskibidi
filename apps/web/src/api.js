@@ -136,3 +136,53 @@ export const cancelReservation = (who, cost) =>
   request('POST', '/api/reservations/cancel', {
     body: { ...who, confirmed: true, agreed_amount: cost.amount, agreed_currency: cost.currency },
   })
+
+// --- Flight ticket: a picture becomes a search with a pickup time that fits the landing -------------------
+
+const TICKET_TYPES = ['image/png', 'image/jpeg', 'image/webp']
+const SMALL_ENOUGH = 1_500_000 // bytes: bigger pictures are shrunk first (faster upload, fewer tokens for the model)
+const MAX_SIDE = 1600 // pixels
+const MAX_BYTES = 6 * 1024 * 1024 // the backend refuses more
+
+function shrink(file) {
+  return createImageBitmap(file).then((bitmap) => {
+    const scale = Math.min(1, MAX_SIDE / Math.max(bitmap.width, bitmap.height))
+    const canvas = document.createElement('canvas')
+    canvas.width = Math.round(bitmap.width * scale)
+    canvas.height = Math.round(bitmap.height * scale)
+    canvas.getContext('2d').drawImage(bitmap, 0, 0, canvas.width, canvas.height)
+    return new Promise((resolve, reject) => canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error('no blob'))), 'image/jpeg', 0.85))
+  })
+}
+
+async function prepareTicketImage(file) {
+  if (!TICKET_TYPES.includes(file.type)) {
+    throw new ApiError('Please choose a PNG, JPEG or WebP picture. A screenshot of the ticket works best.')
+  }
+  let blob = file
+  if (file.size > SMALL_ENOUGH && typeof createImageBitmap === 'function' && typeof document !== 'undefined') {
+    try {
+      blob = await shrink(file)
+    } catch {
+      blob = file // the original is still fine if it is small enough
+    }
+  }
+  if (blob.size > MAX_BYTES) throw new ApiError('The picture is too large (6 MB at most).')
+  return blob
+}
+
+function toBase64(blob) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader()
+    reader.onload = () => resolve(String(reader.result).split(',')[1] ?? '')
+    reader.onerror = () => reject(new ApiError('The picture could not be read.'))
+    reader.readAsDataURL(blob)
+  })
+}
+
+/** Reads a flight ticket (picture) and resolves to the same shape as `askConcierge`, plus `ticket`
+ *  ({ flight_number, arrival_airport, arrival_date, arrival_time, terminal, pickup_time, buffer_minutes }). */
+export async function askTicket(file) {
+  const blob = await prepareTicketImage(file)
+  return request('POST', '/api/concierge/ticket', { body: { image_base64: await toBase64(blob), mime_type: blob.type } })
+}

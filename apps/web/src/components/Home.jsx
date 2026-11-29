@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import Hero from './Hero.jsx'
 import Icon from './Icon.jsx'
+import TicketButton from './TicketButton.jsx'
 
 const EXAMPLES = [
   'Friday to Sunday, 4 people, Munich airport, electric',
@@ -9,7 +10,7 @@ const EXAMPLES = [
 ]
 
 // The start of the rental: say what you need in one sentence, or let the slot machine decide.
-export default function Home({ onAsk, onBrowse, onManual, onSpin }) {
+export default function Home({ onAsk, onBrowse, onManual, onSpin, onTicket }) {
   const [sentence, setSentence] = useState('')
   const send = () => {
     const text = sentence.trim()
@@ -36,6 +37,7 @@ export default function Home({ onAsk, onBrowse, onManual, onSpin }) {
           />
         </label>
         <div className="concierge__chips">
+          <TicketButton onFile={onTicket} />
           {EXAMPLES.map((example) => (
             <button key={example} type="button" onClick={() => setSentence(example)}>{example}</button>
           ))}

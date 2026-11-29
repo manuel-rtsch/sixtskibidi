@@ -25,6 +25,12 @@ const PATHS = {
       <circle cx="16" cy="16" r="1" fill="currentColor" />
     </>
   ),
+  upload: (
+    <>
+      <path d="M12 16V4M7 9l5-5 5 5" />
+      <path d="M4 16v3a1 1 0 001 1h14a1 1 0 001-1v-3" />
+    </>
+  ),
   gift: (
     <>
       <rect x="3" y="9" width="18" height="4" rx="1" />

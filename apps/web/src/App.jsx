@@ -22,6 +22,7 @@ export default function App() {
   const [spinSearch, setSpinSearch] = useState(null)
   // A sentence typed on the Home page: the Cars page hands it to the concierge once, then forgets it.
   const [intro, setIntro] = useState(null)
+  const [introFile, setIntroFile] = useState(null) // a flight ticket picked on the Home page
   // Which search the Cars page opens with: the AI box or the manual form (the tab the player clicked on Home).
   const [startMode, setStartMode] = useState('ai')
   const tab = TABS.find((t) => t.id === activeId)
@@ -47,13 +48,14 @@ export default function App() {
         {!checkout && activeId === 'home' && (
           <Home
             onAsk={(text) => { setIntro(text); setActiveId('cars') }}
+            onTicket={(file) => { setIntroFile(file); setStartMode('ai'); setActiveId('cars') }}
             onBrowse={() => go('cars')}
             onManual={() => { setStartMode('manual'); setActiveId('cars') }}
             onSpin={() => spinWith({ pickup_location_id: 'BRANCH:11', pickup_date: daysFromNow(1), return_date: daysFromNow(4) })}
           />
         )}
         {!checkout && activeId === 'cars' && (
-          <Cars startMode={startMode} onBook={setCheckout} onSpin={spinWith} intro={intro} onIntroUsed={() => setIntro(null)} />
+          <Cars startMode={startMode} onBook={setCheckout} onSpin={spinWith} intro={intro} introFile={introFile} onIntroUsed={() => { setIntro(null); setIntroFile(null) }} />
         )}
         {!checkout && activeId === 'garage' && <Garage />}
         {!checkout && activeId === 'spin' && <LuckySpin key={JSON.stringify(spinSearch)} search={spinSearch} onBook={setCheckout} />}
