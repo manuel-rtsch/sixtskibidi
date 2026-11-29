@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { askConcierge, daysFromNow, fetchLocations, fetchOffers } from '../api.js'
 import Hero from './Hero.jsx'
+import Icon from './Icon.jsx'
 import { daysBetween, mergeOffers, money } from '../lib/shop.js'
 
 // Munich airport is the default so the page shows cars right away (also works offline in mock mode).
@@ -234,17 +235,17 @@ export default function Cars({ onBook, onSpin, intro, onIntroUsed, startMode }) 
       <div className="cars__side">
       <div className="mode-switch" role="tablist" aria-label="How do you want to search?">
         <button type="button" role="tab" aria-selected={mode === 'ai'} className={mode === 'ai' ? 'is-active' : ''} onClick={() => setMode('ai')}>
-          ✨ AI search
+          <Icon name="sparkles" /> AI search
         </button>
         <button type="button" role="tab" aria-selected={mode === 'manual'} className={mode === 'manual' ? 'is-active' : ''} onClick={() => setMode('manual')}>
-          🎛️ Manual search
+          <Icon name="sliders" /> Manual search
         </button>
       </div>
 
       {mode === 'ai' && (
       <form className="panel concierge" onSubmit={(e) => { e.preventDefault(); ask() }}>
         <label className="field">
-          <span>✨ Tell me what you need</span>
+          <span>Tell me what you need</span>
           <textarea
             rows="2" value={sentence} maxLength={500} placeholder={EXAMPLES[0]}
             onChange={(e) => setSentence(e.target.value)}
@@ -348,7 +349,7 @@ export default function Cars({ onBook, onSpin, intro, onIntroUsed, startMode }) 
             {result.totalOffers === 0 ? 'No cars match your search.' : `${result.totalOffers} cars, cheapest first`}
           </p>
           <button type="button" className="btn btn--ghost btn--wide" onClick={feelLucky}>
-            🎰 Feeling lucky? Let the slot machine pick
+            <Icon name="dice" /> Feeling lucky? Let the slot machine pick
           </button>
           <div className="car-list">
             {result.offers.map((car) => (

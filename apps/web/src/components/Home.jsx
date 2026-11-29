@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import Hero from './Hero.jsx'
+import Icon from './Icon.jsx'
 
 const EXAMPLES = [
   'Friday to Sunday, 4 people, Munich airport, electric',
@@ -22,12 +23,12 @@ export default function Home({ onAsk, onBrowse, onManual, onSpin }) {
       <h1 className="home__headline">Where to next?</h1>
       <div className="home__bar">
       <div className="mode-switch" role="tablist" aria-label="How do you want to search?">
-        <button type="button" role="tab" aria-selected="true" className="is-active">✨ AI search</button>
-        <button type="button" role="tab" aria-selected="false" onClick={onManual}>🎛️ Manual search</button>
+        <button type="button" role="tab" aria-selected="true" className="is-active"><Icon name="sparkles" /> AI search</button>
+        <button type="button" role="tab" aria-selected="false" onClick={onManual}><Icon name="sliders" /> Manual search</button>
       </div>
       <form className="panel concierge" onSubmit={(e) => { e.preventDefault(); send() }}>
         <label className="field">
-          <span>✨ Tell me what you need</span>
+          <span>Tell me what you need</span>
           <textarea
             rows="3" value={sentence} maxLength={500} placeholder={EXAMPLES[0]}
             onChange={(e) => setSentence(e.target.value)}
@@ -44,7 +45,7 @@ export default function Home({ onAsk, onBrowse, onManual, onSpin }) {
       </div>
       <div className="home__actions">
         <button type="button" className="btn btn--ghost" onClick={onBrowse}>Browse cars</button>
-        <button type="button" className="btn btn--ghost" onClick={onSpin}>🎰 Feeling lucky?</button>
+        <button type="button" className="btn btn--ghost" onClick={onSpin}><Icon name="dice" /> Feeling lucky?</button>
       </div>
       <ul className="home__usps">
         <li><small>Say it, don't type it</small><strong>One sentence becomes a checked search</strong></li>

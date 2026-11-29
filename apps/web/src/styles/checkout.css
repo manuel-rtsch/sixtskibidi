@@ -32,7 +32,7 @@
   opacity: 0.6;
 }
 .steps__item--done { opacity: 1; background: #14693d; }
-.steps__item--on { opacity: 1; background: linear-gradient(160deg, #ffe34c, #ffad1c 60%, #f05a35); text-shadow: 0 1px 2px #17113f99; }
+.steps__item--on { opacity: 1; background: var(--orange); text-shadow: 0 1px 2px #17113f99; }
 
 .step { display: flex; flex-direction: column; gap: 10px; }
 .step__title { margin: 0; font-size: 22px; font-weight: 900; text-transform: uppercase; color: var(--yellow); }

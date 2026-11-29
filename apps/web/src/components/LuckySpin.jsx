@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { REEL_CARS } from '../data.js'
 import { daysFromNow, playSlot } from '../api.js'
 import { daysBetween, money } from '../lib/shop.js'
+import Icon from './Icon.jsx'
 
 const REEL_COUNT = 3
 const LOOPS = 8 // repeats of the car list inside each strip
@@ -61,7 +62,7 @@ function Result({ round, search, days, onBook }) {
     <div className={`spin-result${round.won ? ' spin-result--won' : ''}`} role="status">
       <h2>{round.won ? `You won a ${round.prize.rarity} car!` : 'No match this time'}</h2>
       {round.won && round.bonus && (
-        <p className="spin-result__bonus">🎁 Game bonus: <strong>−{money(round.bonus.amount, round.bonus.currency)}</strong> ({round.bonus.percent}%) when you book this car within {round.bonus.expires_in_minutes} minutes. <small>Simulated reward.</small></p>
+        <p className="spin-result__bonus"><Icon name="gift" /> Game bonus: <strong>−{money(round.bonus.amount, round.bonus.currency)}</strong> ({round.bonus.percent}%) when you book this car within {round.bonus.expires_in_minutes} minutes. <small>Simulated reward.</small></p>
       )}
       <p>{round.won ? 'Book it now.' : 'You can still book one of these three cars at the normal price, or spin again.'}</p>
       <ul>

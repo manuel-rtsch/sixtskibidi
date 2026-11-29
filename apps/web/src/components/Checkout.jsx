@@ -1,3 +1,4 @@
+import Icon from './Icon.jsx'
 import { useEffect, useRef, useState } from 'react'
 import * as api from '../api.js'
 import {
@@ -295,7 +296,7 @@ function SummaryStep({ id, onTotals, onDone, back }) {
             {summary.game_bonus && (
               <>
                 <p className="breakdown__line breakdown__line--discount">
-                  <span>🎰 {summary.game_bonus.name}</span><span>−{fmt(summary.game_bonus.amount)}</span>
+                  <span><Icon name="gift" /> {summary.game_bonus.name}</span><span>−{fmt(summary.game_bonus.amount)}</span>
                 </p>
                 <p className="breakdown__total"><span>You pay at pickup</span><strong>{fmt(summary.game_bonus.total_after_bonus)}</strong></p>
                 <small>The game bonus is a simulated reward. Sixt confirms the total above.</small>
@@ -341,7 +342,7 @@ function DoneStep({ reservation, onClose }) {
       <p className="reservation">{reservation.reservation_number}</p>
       <p>Total {money(reservation.total_price, reservation.currency)}. Nothing was charged, you pay at pickup.</p>
       {reservation.game_bonus && (
-        <p className="notice">🎰 Game bonus (simulated): you would pay {money(reservation.game_bonus.total_after_bonus, reservation.currency)} at pickup.</p>
+        <p className="notice"><Icon name="gift" /> Game bonus (simulated): you would pay {money(reservation.game_bonus.total_after_bonus, reservation.currency)} at pickup.</p>
       )}
       {demo && <p className="notice">Demo mode: this reservation was not created at Sixt.</p>}
       <button type="button" className="btn btn--primary btn--wide" onClick={onClose}>Back to cars</button>

@@ -58,8 +58,8 @@
   text-shadow: 0 1px 2px #17113f99;
 }
 .btn--primary {
-  background: linear-gradient(160deg, #ffe34c 0%, #ffad1c 48%, #f05a35 100%);
-  box-shadow: inset 0 2px #ffffff66, inset 0 -8px 12px #17113f22, 0 3px 0 #11133d;
+  background: var(--orange);
+  box-shadow: inset 0 2px #ffffff40, 0 3px 0 #b34200;
 }
 .btn--primary:hover:not(:disabled) { filter: brightness(1.08); }
 .btn--ghost { background: #24206b; border: 2px solid #3b3f9a; }
@@ -102,3 +102,7 @@ input[type='date'] { -webkit-appearance: none; appearance: none; }
 @media (max-width: 360px) {
   .field input[type='date'] { font-size: 12px; padding-inline: 5px; }
 }
+
+/* Line icons next to text (replace emojis) */
+.icon { flex: none; width: 1.15em; height: 1.15em; vertical-align: -0.2em; margin-right: 0.35em; }
+.mode-switch button { display: inline-flex; align-items: center; justify-content: center; }
