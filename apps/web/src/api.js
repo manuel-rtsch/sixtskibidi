@@ -104,8 +104,9 @@ export const fetchOffers = (params) => request('GET', '/api/offers', { query: pa
 
 const booking = (id, path) => `/api/bookings/${encodeURIComponent(id)}/${path}`
 
-export const createBooking = (offerMatrixId, offerId, search) =>
-  request('POST', '/api/bookings', { body: { offer_matrix_id: offerMatrixId, offer_id: offerId, search } })
+/** `gameProof` is the signed win from the slot machine (optional); it adds the simulated game bonus to the summary. */
+export const createBooking = (offerMatrixId, offerId, search, gameProof) =>
+  request('POST', '/api/bookings', { body: { offer_matrix_id: offerMatrixId, offer_id: offerId, search, game_proof: gameProof } })
 export const getMileagePlans = (id) => request('GET', booking(id, 'mileage-plans'))
 export const chooseMileage = (id, planNumber) => request('PUT', booking(id, 'mileage-plan'), { body: { plan_number: planNumber } })
 export const getProtection = (id) => request('GET', booking(id, 'protection'))

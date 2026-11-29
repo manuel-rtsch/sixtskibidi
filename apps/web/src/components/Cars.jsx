@@ -215,6 +215,11 @@ export default function Cars({ onBook, onSpin, intro, onIntroUsed }) {
     pickup_location_id: result.params.pickup_location_id,
     pickup_date: result.params.pickup_date,
     return_date: result.params.return_date,
+    // The same filters as the list: the slot machine only draws cars that fit (unset ones are left out).
+    transmission: result.params.transmission || undefined,
+    electric_only: result.params.electric_only || undefined,
+    min_passengers: Number(result.params.min_passengers) || undefined,
+    min_bags: Number(result.params.min_bags) || undefined,
   })
 
   const days = result ? daysBetween(result.params.pickup_date, result.params.return_date) : 1

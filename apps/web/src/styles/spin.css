@@ -280,3 +280,5 @@
 .rarity { text-transform: uppercase; font-weight: 700; letter-spacing: 0.04em; }
 .rarity--rare { color: #5ab0ff; }
 .rarity--epic { color: #d68bff; }
+.spin-result__bonus { padding: 8px 10px; border-radius: 10px; background: rgb(255 210 63 / 0.15); }
+.spin-result__bonus small { opacity: 0.75; }

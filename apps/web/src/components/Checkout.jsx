@@ -237,7 +237,7 @@ function SummaryStep({ id, onTotals, onDone, back }) {
   const confirm = () => run(async () => {
     setPriceNote('')
     try {
-      onDone(await api.confirmBooking(id, summary.total_price, consentIds(summary.terms, { textMessage, accepted })))
+      onDone({ ...(await api.confirmBooking(id, summary.total_price, consentIds(summary.terms, { textMessage, accepted }))), game_bonus: summary.game_bonus })
     } catch (e) {
       if (e.status === 409 && e.body?.total_price) {
         // The price moved since the player looked at it: show the new summary first.
@@ -292,6 +292,15 @@ function SummaryStep({ id, onTotals, onDone, back }) {
               </div>
             ))}
             <p className="breakdown__total"><span>Total (incl. tax)</span><strong>{fmt(summary.total_price)}</strong></p>
+            {summary.game_bonus && (
+              <>
+                <p className="breakdown__line breakdown__line--discount">
+                  <span>🎰 {summary.game_bonus.name}</span><span>−{fmt(summary.game_bonus.amount)}</span>
+                </p>
+                <p className="breakdown__total"><span>You pay at pickup</span><strong>{fmt(summary.game_bonus.total_after_bonus)}</strong></p>
+                <small>The game bonus is a simulated reward. Sixt confirms the total above.</small>
+              </>
+            )}
             {summary.payment_plan.toLowerCase().includes('pickup') && (
               <small>Nothing is charged now. You pay at pickup.</small>
             )}
@@ -331,13 +340,16 @@ function DoneStep({ reservation, onClose }) {
       <h2 className="step__title">You're booked!</h2>
       <p className="reservation">{reservation.reservation_number}</p>
       <p>Total {money(reservation.total_price, reservation.currency)}. Nothing was charged, you pay at pickup.</p>
+      {reservation.game_bonus && (
+        <p className="notice">🎰 Game bonus (simulated): you would pay {money(reservation.game_bonus.total_after_bonus, reservation.currency)} at pickup.</p>
+      )}
       {demo && <p className="notice">Demo mode: this reservation was not created at Sixt.</p>}
       <button type="button" className="btn btn--primary btn--wide" onClick={onClose}>Back to cars</button>
     </section>
   )
 }
 
-export default function Checkout({ offer, offerMatrixId, search, onClose }) {
+export default function Checkout({ offer, offerMatrixId, search, gameProof, onClose }) {
   const [booking, setBooking] = useState(null)
   const [totals, setTotals] = useState({ total_price: offer.price_total, currency: offer.currency })
   const [stepIndex, setStepIndex] = useState(0)
@@ -349,13 +361,13 @@ export default function Checkout({ offer, offerMatrixId, search, onClose }) {
   useEffect(() => {
     if (started.current) return
     started.current = true
-    api.createBooking(offerMatrixId, offer.offer_id, search)
+    api.createBooking(offerMatrixId, offer.offer_id, search, gameProof)
       .then((draft) => {
         setBooking(draft)
         setTotals({ total_price: draft.total_price, currency: draft.currency })
       })
       .catch((e) => setError(e.message))
-  }, [offerMatrixId, offer.offer_id, search])
+  }, [offerMatrixId, offer.offer_id, search, gameProof])
 
   const onTotals = (t) => setTotals({ total_price: t.total_price, currency: t.currency })
   const next = () => setStepIndex((i) => Math.min(i + 1, STEPS.length - 1))

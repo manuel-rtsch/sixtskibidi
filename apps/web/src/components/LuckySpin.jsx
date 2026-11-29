@@ -54,11 +54,15 @@ function Reel({ position, animating, duration, sprites }) {
 
 // What the player can do with the result: book the won car, or (no match) any of the three cars.
 function Result({ round, search, days, onBook }) {
-  const book = (car) => onBook({ offer: car, offerMatrixId: round.offer_matrix_id, search })
+  // Only the won car carries the bonus; the proof is signed by the server for exactly that car.
+  const book = (car) => onBook({ offer: car, offerMatrixId: round.offer_matrix_id, search, gameProof: round.won ? round.bonus?.proof : undefined })
   const cars = round.won ? [round.prize] : round.reels
   return (
     <div className={`spin-result${round.won ? ' spin-result--won' : ''}`} role="status">
       <h2>{round.won ? `You won a ${round.prize.rarity} car!` : 'No match this time'}</h2>
+      {round.won && round.bonus && (
+        <p className="spin-result__bonus">🎁 Game bonus: <strong>−{money(round.bonus.amount, round.bonus.currency)}</strong> ({round.bonus.percent}%) when you book this car within {round.bonus.expires_in_minutes} minutes. <small>Simulated reward.</small></p>
+      )}
       <p>{round.won ? 'Book it now.' : 'You can still book one of these three cars at the normal price, or spin again.'}</p>
       <ul>
         {cars.map((reel, i) => (
