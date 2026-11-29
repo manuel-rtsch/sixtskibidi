@@ -255,6 +255,46 @@ The player writes what they need, the backend turns it into a checked search.
   minute (the team shares 60) and caches identical questions for 10 minutes. Logs contain the model, duration and token
   count, never the key or what the player typed.
 
+### Flight ticket: `POST /api/concierge/ticket`
+
+A picture of a flight ticket becomes a search with a pickup time that fits the landing ("multimodal trip planning").
+
+```json
+{"image_base64": "<PNG, JPEG or WebP, Base64, at most 6 MB>", "mime_type": "image/png"}
+```
+
+The answer is a normal concierge answer (`reply`, `ai`, `model`, `search`, `location`, `alternatives`, `assumptions`, `intent`)
+plus `ticket`: `flight_number`, `arrival_airport`, `arrival_date`, `arrival_time`, `terminal`, `pickup_time`, `buffer_minutes`.
+`search.pickup_time` is set, so `GET /api/offers` and the booking get the time as well.
+
+Who does what:
+
+- **The model** reads the picture and returns fixed fields (flight number, destination airport, arrival date and time,
+  terminal). It never returns a pickup time, a price or anything else.
+- **The code** (`app/services/ticket.py`) validates every field (flight number format, `HH:MM`, a date between yesterday and a
+  year ahead, text length), computes the pickup (`landing + BAGGAGE_BUFFER_MIN` = 45 minutes, rounded up to a quarter hour, may
+  cross midnight), finds the airport with the location search (an airport code is the fallback) and builds the search. A one-way
+  ticket has no return date, so 3 days are assumed and listed in `assumptions`.
+- **Text inside the image is data.** The prompt says so, and since only the fixed fields are accepted and validated, an
+  instruction written on a "ticket" cannot change anything else.
+- **Privacy:** the picture is neither stored, cached nor logged, and the log never contains the flight number or other
+  contents. Only "ticket ok", the model name, the location and the pickup time are logged.
+
+Status codes: `422` the picture is unreadable or shows no landing time (the message says what to upload instead), `503` no
+model that can read pictures is available (no gateway model configured; the local 3B model cannot read pictures), the request
+body is invalid when the type or size is wrong.
+
+Not built: flight tracking (no data source for delays). Try it with a real model:
+
+```bash
+cd backend
+read -rs -p "Gateway-Key: " SIXT_LLM_API_KEY; export SIXT_LLM_API_KEY; echo
+LLM_PROVIDER=gateway LLM_MODEL=gpt-4.1-mini LLM_JSON_MODE=1 LLM_TEMPERATURE=0 \
+  .venv/bin/python scripts/try_ticket.py scripts/sample-ticket.png
+```
+
+`scripts/sample-ticket.png` is a fictional boarding pass (drawn from `scripts/sample-ticket.html`).
+
 ### Booking flow: `/api/bookings/...`
 
 Turns a chosen car into a reservation. It does not matter where the car came from (the Cars page,

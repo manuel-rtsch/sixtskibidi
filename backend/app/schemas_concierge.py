@@ -42,6 +42,25 @@ class ConciergeSearch(BaseModel):
     min_bags: int | None = None
 
 
+class TicketRequest(BaseModel):
+    """Ein Foto, Screenshot oder eine Buchungsbestätigung eines Flugs als Bild (Base64)."""
+
+    image_base64: str = Field(min_length=100, max_length=9_000_000, description="der Bildinhalt, Base64-kodiert")
+    mime_type: Literal["image/png", "image/jpeg", "image/webp"]
+
+
+class TicketSummary(BaseModel):
+    """Was aus dem Ticket gelesen wurde und wie die Abholzeit daraus entstand."""
+
+    flight_number: str | None = None
+    arrival_airport: str
+    arrival_date: date
+    arrival_time: str  # Landezeit, HH:MM
+    terminal: str | None = None
+    pickup_time: str  # Landezeit plus Puffer fürs Gepäck, HH:MM
+    buffer_minutes: int
+
+
 class ConciergeResponse(BaseModel):
     reply: str  # ein bis zwei Sätze für den Spieler
     ai: bool  # True: ein Sprachmodell hat es verstanden. False: die Regel-Auswertung (keine KI).
@@ -51,3 +70,4 @@ class ConciergeResponse(BaseModel):
     alternatives: list[Location]  # weitere Treffer zum Ort, zum Umentscheiden
     assumptions: list[str]  # was wir ergänzt haben, weil es fehlte
     intent: SearchIntent  # das Verstandene; für Nachfragen als `previous` zurückschicken
+    ticket: TicketSummary | None = None  # nur wenn die Suche aus einem Flugticket entstand

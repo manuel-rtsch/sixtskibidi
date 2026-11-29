@@ -8,13 +8,16 @@ Zwischenspeicher gegen doppelte Anfragen. Der Key steht nie in einer Fehlermeldu
 """
 from __future__ import annotations
 
+import base64
 import json
 import logging
 import threading
 import time
 from collections import deque
 from collections.abc import Callable
+from dataclasses import dataclass
 from typing import Any, Protocol
+from urllib.parse import urlparse
 
 import httpx
 
@@ -37,6 +40,21 @@ class LLMUnavailable(LLMError):
 
 class LLMClient(Protocol):
     def complete_json(self, system: str, user: str) -> dict[str, Any]: ...
+
+
+@dataclass(frozen=True)
+class ImageInput:
+    """Ein Bild für ein Modell mit Bildverständnis (zum Beispiel ein Flugticket)."""
+
+    mime: str  # "image/png", "image/jpeg" oder "image/webp"
+    data: bytes
+
+    def as_data_url(self) -> str:
+        return f"data:{self.mime};base64,{base64.b64encode(self.data).decode()}"
+
+
+def _is_local(base_url: str) -> bool:
+    return urlparse(base_url).hostname in ("localhost", "127.0.0.1", "::1")
 
 
 class RateLimiter:
@@ -93,16 +111,16 @@ class OpenAICompatClient:
     def _scrub(self, text: str) -> str:
         return text.replace(self._key, "***")
 
-    def complete_json(self, system: str, user: str) -> dict[str, Any]:
-        cache_key = (system, user)
-        if self._cache is not None and (cached := self._cache.get(cache_key)) is not None:
-            log.info("LLM %s answered from cache", self._model)
-            return cached
+    @property
+    def supports_images(self) -> bool:
+        """Kann dieses Modell Bilder lesen? Das kleine lokale Modell nicht, die Gateway-Modelle (z. B. gpt-4.1-mini) schon."""
+        return not _is_local(self._base)
+
+    def _send(self, messages: list[dict[str, Any]]) -> dict[str, Any]:
+        """Eine Anfrage an das Gateway. Prüft das Limit, schickt sie ab und liest das JSON der Antwort."""
         if not self._limiter.allow():
             raise LLMUnavailable("LLM rate limit reached (the team shares one budget), try again in a moment")
-
-        payload: dict[str, Any] = {"model": self._model,
-                                   "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}]}
+        payload: dict[str, Any] = {"model": self._model, "messages": messages}
         if self._json_mode:
             payload["response_format"] = {"type": "json_object"}
         if self._temperature is not None:
@@ -120,13 +138,27 @@ class OpenAICompatClient:
             content = data["choices"][0]["message"]["content"]
         except (ValueError, KeyError, IndexError, TypeError) as exc:
             raise LLMError("LLM answer had an unexpected shape") from exc
-
         log.info("LLM %s ok in %d ms tokens=%s", self._model, (time.monotonic() - started) * 1000,
                  (data.get("usage") or {}).get("total_tokens"))
-        result = extract_json(content or "")
+        return extract_json(content or "")
+
+    def complete_json(self, system: str, user: str) -> dict[str, Any]:
+        cache_key = (system, user)
+        if self._cache is not None and (cached := self._cache.get(cache_key)) is not None:
+            log.info("LLM %s answered from cache", self._model)
+            return cached
+        result = self._send([{"role": "system", "content": system}, {"role": "user", "content": user}])
         if self._cache is not None:
             self._cache.set(cache_key, result)
         return result
+
+    def complete_json_with_images(self, system: str, user: str, images: list[ImageInput]) -> dict[str, Any]:
+        """Wie complete_json, aber mit Bildern. Bewusst ohne Zwischenspeicher: ein Ticket enthält persönliche Daten."""
+        if not self.supports_images:
+            raise LLMUnavailable("this model cannot read images")
+        content: list[dict[str, Any]] = [{"type": "text", "text": user}]
+        content += [{"type": "image_url", "image_url": {"url": image.as_data_url()}} for image in images]
+        return self._send([{"role": "system", "content": system}, {"role": "user", "content": content}])
 
 
 class FallbackLLM:
@@ -148,15 +180,16 @@ class FallbackLLM:
     def model_used(self) -> str | None:
         return getattr(self._seen, "model", None)
 
-    def complete_json(self, system: str, user: str) -> dict[str, Any]:
+    def _run(self, call: Callable[[Any], dict[str, Any]], usable: Callable[[Any], bool] = lambda client: True) -> dict[str, Any]:
         now = self._clock()
-        order = [i for i in range(len(self._clients)) if self._down_until.get(i, 0.0) <= now]
-        order = order or list(range(len(self._clients)))  # alle gerade "aus": trotzdem versuchen
+        candidates = [i for i in range(len(self._clients)) if usable(self._clients[i])]
+        order = [i for i in candidates if self._down_until.get(i, 0.0) <= now]
+        order = order or candidates  # alle gerade "aus": trotzdem versuchen
         last_error: LLMError | None = None
         for i in order:
             client = self._clients[i]
             try:
-                result = client.complete_json(system, user)
+                result = call(client)
             except LLMUnavailable as exc:
                 self._down_until[i] = self._clock() + self._cooldown
                 log.warning("LLM %s unavailable (%s), skipping it for %d s", getattr(client, "model", "?"), exc, self._cooldown)
@@ -167,4 +200,16 @@ class FallbackLLM:
             else:
                 self._seen.model = getattr(client, "model", None)
                 return result
-        raise last_error or LLMError("no LLM configured")
+        raise last_error or LLMUnavailable("no suitable LLM configured")
+
+    def complete_json(self, system: str, user: str) -> dict[str, Any]:
+        return self._run(lambda client: client.complete_json(system, user))
+
+    @property
+    def supports_images(self) -> bool:
+        return any(getattr(client, "supports_images", False) for client in self._clients)
+
+    def complete_json_with_images(self, system: str, user: str, images: list[ImageInput]) -> dict[str, Any]:
+        """Nur Modelle mit Bildverständnis kommen infrage (das lokale 3B-Modell wird übersprungen)."""
+        return self._run(lambda client: client.complete_json_with_images(system, user, images),
+                         usable=lambda client: getattr(client, "supports_images", False))
