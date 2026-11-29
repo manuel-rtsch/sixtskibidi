@@ -26,7 +26,8 @@ casino-style game and puts an AI concierge in front of it.
 |---|---|---|
 | **Cars** | Switch between **AI search** (one sentence) and **manual search** (place, dates, gearbox, seats, bags, electric); page through real offers, cheapest first | ✅ works |
 | **AI concierge** | One sentence becomes a checked search; follow-ups like "make it 7 seats" change only that | ✅ works |
-| **Flight ticket upload** | A picture of a flight ticket is read by a vision model (flight, landing time, airport); the pickup time is landing + 45 min for your bags, rounded up to a quarter hour | ✅ works with a hosted vision model (no live flight tracking) |
+| **Flight ticket upload** | A picture of a flight ticket is read by a vision model (flight, landing time, airport); the pickup time is landing + 45 min for your bags, rounded up to a quarter hour. A second picture of the **return flight** sets the return: departure minus 2.5 hours | ✅ works with a hosted vision model (no live flight tracking) |
+| **AI picks** | "Pick the best 3 for me": the model chooses three of the real offers for wishes no filter can express ("two kids, lots of luggage") and says why in one sentence | ✅ works with a model (needs the gateway or the local model) |
 | **Checkout** | Mileage plan, protection, extras, driver, summary with price breakdown, confirm | ✅ works (mock by default, real behind a switch) |
 | **Lucky Spin** | "Feeling lucky?" draws 3 cars from your current search (same place, dates and filters); a win or a loss both lead into the checkout | ✅ works |
 | **My Garage** | Look up a reservation and cancel it (the cost is shown first) | ✅ works |
@@ -47,6 +48,7 @@ The concierge sends your sentence to a language model that answers with **JSON**
 Our code then validates that JSON against a fixed schema, cross-checks every value against what you wrote, resolves the place
 through Sixt's location search and corrects impossible dates. Only then does the app call Sixt.
 
+- **AI picks:** the model sees the cars of the search (model, body type, seats, bags, gearbox, fuel and only a rough price class, never an amount) and your wish, and chooses up to three. The code accepts only ids from that list and drops any reason that mentions money or claims something the car does not have (more seats than it has, "electric" for a petrol car). The model chooses, it never decides price or booking.
 - **Flight tickets (vision):** the model only reads fields from the picture. The 45-minute baggage buffer, the pickup time and the search are computed in Python, every field is validated (flight number format, time, date window), and text written inside the image is treated as data, never as an instruction. The picture is not stored or logged. A text-only model cannot read pictures: without a hosted vision model the upload says so and you describe the trip in a sentence instead.
 - The model **never sees offers, prices or discounts**, and it never decides anything about them. What it can do wrong is a
   wrong *search*, never a wrong booking, price or discount. Rarity, wins and prices are plain Python.
@@ -103,7 +105,8 @@ Keys only ever go into the environment, never into a file. All settings are list
 
 ## Try it in three minutes (demo script)
 
-0. **Flight ticket (optional):** press *Upload flight ticket* and choose `backend/scripts/sample-ticket.png` (a fictional boarding pass). The search fills with Stuttgart airport, the landing day and a pickup time that fits the landing.
+0. **Flight ticket (optional):** press *Upload flight ticket* and choose `backend/scripts/sample-ticket.png` (a fictional boarding pass). The search fills with Stuttgart airport, the landing day and a pickup time that fits the landing; the page scrolls to the cars. Then *Add return flight ticket* sets the return.
+0. **AI picks (optional):** under the results type *two kids and lots of luggage* and press *Pick the best 3 for me*.
 1. **Cars:** type *"Ab Freitag vier Leute mit viel Gepäck, München Flughafen, bis Sonntag, am liebsten elektrisch"*.
    The form fills itself, the cheapest electric cars with 4+ seats appear. Follow up with *"lieber 7 Sitze"*.
 2. **Book:** press *Book* on a car, walk through the five steps, read the price breakdown, confirm. You get a reservation number.
