@@ -319,3 +319,100 @@ def test_the_key_never_shows_up_in_an_image_error():
     with pytest.raises(LLMUnavailable) as caught:
         openai_client(handler).complete_json_with_images("s", "u", [ImageInput("image/png", b"a")])
     assert KEY not in str(caught.value)
+
+
+# --- Rückflug-Ticket: ergänzt die bisherige Suche um die Rückgabe -------------------------------------------
+
+from app.schemas_concierge import SearchIntent  # noqa: E402
+from app.services.ticket import RETURN_BUFFER_MIN, interpret_return, plan_return  # noqa: E402
+
+BACK = {"flight_number": "SB 4712", "departure_airport": "Stuttgart Airport", "departure_iata": "STR",
+        "departure_date": "2026-12-15", "departure_time": "18:05", "readable": True}
+OUTBOUND = SearchIntent(location_query="Stuttgart airport", pickup_date=d("2026-12-12"), return_date=d("2026-12-15"),
+                        pickup_time="15:30", electric_only=True, min_passengers=4)
+
+
+def back(raw=BACK, previous=OUTBOUND):
+    return interpret_return(raw, previous, LOCATIONS, "fake-vision", TODAY)
+
+
+@pytest.mark.parametrize("departure,expected", [
+    ("18:05", (d("2026-12-15"), "15:30")),   # 18:05 - 150 min = 15:35, abgerundet auf die Viertelstunde
+    ("12:30", (d("2026-12-15"), "10:00")),
+    ("06:00", (d("2026-12-15"), "03:30")),
+    ("01:00", (d("2026-12-14"), "22:30")),   # fällt auf den Vortag
+])
+def test_return_time_is_departure_minus_buffer_rounded_down(departure, expected):
+    assert plan_return(d("2026-12-15"), departure) == expected
+
+
+def test_the_return_buffer_is_two_and_a_half_hours():
+    assert RETURN_BUFFER_MIN == 150
+
+
+def test_a_return_ticket_adds_the_return_to_the_current_search():
+    r = back()
+    assert (r.search.pickup_date, r.search.pickup_time) == (d("2026-12-12"), "15:30")   # der Hinflug bleibt
+    assert (r.search.return_date, r.search.return_time) == (d("2026-12-15"), "15:30")
+    assert r.search.pickup_location_id == "BRANCH:225"
+    assert r.search.electric_only is True and r.search.min_passengers == 4                # Filter bleiben
+    assert r.return_ticket.flight_number == "SB4712" and r.return_ticket.return_time == "15:30"
+    assert r.ticket is None and r.ai and r.model == "fake-vision"
+    assert "SB4712" in r.reply and "15:30" in r.reply and "150 minutes" in r.reply
+    assert r.intent.return_time == "15:30" and r.intent.pickup_time == "15:30"
+
+
+def test_a_return_ticket_without_a_search_asks_for_the_arrival_first():
+    with pytest.raises(TicketUnreadable, match="arrival ticket first"):
+        back(previous=None)
+    with pytest.raises(TicketUnreadable, match="arrival ticket first"):
+        back(previous=SearchIntent(location_query="Stuttgart airport"))
+
+
+@pytest.mark.parametrize("raw,fragment", [
+    ({**BACK, "departure_time": None}, "DEPARTURE"),
+    ({**BACK, "departure_time": "6pm"}, "DEPARTURE"),
+    ({**BACK, "departure_date": None}, "DEPARTURE"),
+    ({**BACK, "departure_date": "2020-01-01"}, "DEPARTURE"),
+    ({"readable": False}, "does not look like a flight ticket"),
+    ({**BACK, "departure_date": "2026-12-12", "departure_time": "16:00"}, "before your pickup"),   # 13:30 < 15:30
+])
+def test_unusable_return_readings_give_a_clear_message(raw, fragment):
+    with pytest.raises(TicketUnreadable, match=fragment):
+        back(raw)
+
+
+def test_a_different_departure_airport_is_pointed_out_not_hidden():
+    r = back({**BACK, "departure_airport": "München Flughafen", "departure_iata": "MUC"})
+    assert any("München Flughafen" in a and "Stuttgart Flughafen" in a for a in r.assumptions)
+    assert r.search.pickup_location_id == "BRANCH:225"   # die Rückgabe bleibt am Abholort
+
+
+def test_the_same_airport_adds_no_warning():
+    assert back().assumptions == []
+
+
+def test_the_return_purpose_goes_through_the_whole_service():
+    llm = FakeVision(BACK)
+    r = ticket_search(llm, TicketRequest(image_base64=PNG, mime_type="image/png", purpose="return", previous=OUTBOUND),
+                      LOCATIONS, TODAY)
+    assert r.return_ticket is not None and r.search.return_time == "15:30"
+    assert "DEPARTURE" in llm.calls[0][0]   # derselbe Auftrag liest Ankunft und Abflug
+
+
+def test_the_return_endpoint(api):
+    from datetime import timedelta
+    day = (date.today() + timedelta(days=12)).isoformat()
+    previous = {"location_query": "Stuttgart airport", "pickup_date": (date.today() + timedelta(days=9)).isoformat(),
+                "pickup_time": "15:30"}
+    response = post(FakeVision({**BACK, "departure_date": day}), purpose="return", previous=previous)
+    assert response.status_code == 200, response.text
+    assert response.json()["return_ticket"]["return_time"] == "15:30" and response.json()["search"]["return_time"] == "15:30"
+
+
+def test_the_return_endpoint_without_a_search_is_422(api):
+    assert post(FakeVision(BACK), purpose="return").status_code == 422
+
+
+def test_a_bad_purpose_is_422(api):
+    assert post(FakeVision(BACK), purpose="refund").status_code == 422

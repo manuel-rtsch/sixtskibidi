@@ -5,7 +5,7 @@ from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
-from .api import bookings, concierge, health, locations, offers, reservations, spin
+from .api import bookings, concierge, curate, health, locations, offers, reservations, spin
 from .config import cors_origins
 from .llm.factory import get_llm
 from .logging_setup import setup_logging
@@ -90,6 +90,7 @@ def create_app() -> FastAPI:
     app.include_router(bookings.router)
     app.include_router(reservations.router)
     app.include_router(concierge.router)
+    app.include_router(curate.router)
     return app
 
 

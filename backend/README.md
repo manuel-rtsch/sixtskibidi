@@ -284,6 +284,12 @@ Status codes: `422` the picture is unreadable or shows no landing time (the mess
 model that can read pictures is available (no gateway model configured; the local 3B model cannot read pictures), the request
 body is invalid when the type or size is wrong.
 
+**Return flight:** the same endpoint with `"purpose": "return"` and `"previous"` (the `intent` of the arrival answer) reads the
+DEPARTURE of the return flight and completes the search: `return_time = departure - RETURN_BUFFER_MIN` (150 minutes to hand the car
+back and get to check-in, rounded down to a quarter hour, may fall on the day before). The answer has `return_ticket` instead of
+`ticket`. It is refused with 422 if there is no earlier search ("upload your arrival ticket first") or if the flight leaves before the
+pickup. If the return flight leaves from another airport than the pickup place, that is listed in `assumptions` (one return place per search).
+
 Not built: flight tracking (no data source for delays). Try it with a real model:
 
 ```bash
@@ -294,6 +300,27 @@ LLM_PROVIDER=gateway LLM_MODEL=gpt-4.1-mini LLM_JSON_MODE=1 LLM_TEMPERATURE=0 \
 ```
 
 `scripts/sample-ticket.png` is a fictional boarding pass (drawn from `scripts/sample-ticket.html`).
+
+### AI picks: `POST /api/curate`
+
+The model chooses the best cars of a search for wishes that no filter can express ("two kids and lots of luggage", "something sporty").
+
+```json
+{"pickup_location_id": "BRANCH:225", "pickup_date": "2026-12-12", "return_date": "2026-12-15", "pickup_time": "15:30",
+ "electric_only": false, "min_passengers": 4, "wish": "two kids and lots of luggage"}
+```
+
+The search fields are the same as for `GET /api/offers` (filters optional), `wish` is 1 to 300 characters. Answer:
+`{"ai": true, "model": "...", "picks": [{"car": {...}, "reason": "..."}], "offer_matrix_id": "..."}` with at most 3 picks. The
+`offer_matrix_id` is the one of the pool, so a pick is booked like a won car (`POST /api/bookings`).
+
+- **The model sees** model name, body type, seats, bags, gearbox, fuel and a price class (budget, standard, premium) for up to 60 cars
+  sampled across all prices. It never sees an amount.
+- **The code checks** every pick (`app/services/curator.py`): the id must be one of the cars the model was shown, duplicates are dropped,
+  at most 3. The reason is dropped (the car stays, without a sentence) if it mentions money, discounts or foreign scripts, or if it claims
+  more seats or bags than the car has, "electric" or "hybrid" for another fuel, or the wrong gearbox. Text in the wish is data.
+- **The wishes are not logged.** `503` if no model is configured or reachable (rules cannot replace this choice). `404` if no car matches the
+  filters. A garbage answer gives `picks: []`, not an error.
 
 ### Booking flow: `/api/bookings/...`
 
