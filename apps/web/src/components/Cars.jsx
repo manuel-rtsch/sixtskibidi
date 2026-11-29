@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { askConcierge, daysFromNow, fetchLocations, fetchOffers } from '../api.js'
+import Hero from './Hero.jsx'
 import { daysBetween, mergeOffers, money } from '../lib/shop.js'
 
 // Munich airport is the default so the page shows cars right away (also works offline in mock mode).
@@ -53,7 +54,7 @@ function CarCard({ car, days, onBook }) {
   )
 }
 
-export default function Cars({ onBook, onSpin, intro, onIntroUsed }) {
+export default function Cars({ onBook, onSpin, intro, onIntroUsed, startMode }) {
   const [place, setPlace] = useState(DEFAULT_PLACE)
   const [query, setQuery] = useState(DEFAULT_PLACE.title)
   const [suggestions, setSuggestions] = useState([])
@@ -72,7 +73,8 @@ export default function Cars({ onBook, onSpin, intro, onIntroUsed }) {
   const [sentence, setSentence] = useState('')
   const [asking, setAsking] = useState(false)
   // Two ways to search: tell the AI what you need, or set every filter yourself. The form is shared, so switching keeps the values.
-  const [mode, setMode] = useState('ai') // 'ai' | 'manual'
+  // 'ai' | 'manual'. Home can open the form directly (startMode), and so can ?mode=manual in the address.
+  const [mode, setMode] = useState(() => (startMode === 'manual' || new URLSearchParams(location.search).get('mode') === 'manual' ? 'manual' : 'ai'))
   const [concierge, setConcierge] = useState(null) // { reply, ai, assumptions, alternatives, intent }
 
   // Location suggestions while typing (debounced).
@@ -226,6 +228,10 @@ export default function Cars({ onBook, onSpin, intro, onIntroUsed }) {
 
   return (
     <section className="cars">
+      <Hero sub="Tell us in one sentence what you need. The AI does the searching, you do the spinning.">
+        Find your <em>ride</em>. Skip the <em>slop</em>.
+      </Hero>
+      <div className="cars__side">
       <div className="mode-switch" role="tablist" aria-label="How do you want to search?">
         <button type="button" role="tab" aria-selected={mode === 'ai'} className={mode === 'ai' ? 'is-active' : ''} onClick={() => setMode('ai')}>
           ✨ AI search
@@ -278,7 +284,7 @@ export default function Cars({ onBook, onSpin, intro, onIntroUsed }) {
 
       {mode === 'manual' && (
       <form className="panel search" onSubmit={(e) => { e.preventDefault(); search() }}>
-        <label className="field">
+        <label className="field field--place">
           <span>Pickup &amp; return location</span>
           <input
             type="text" value={query} autoComplete="off" placeholder="City, airport or station"
@@ -295,7 +301,7 @@ export default function Cars({ onBook, onSpin, intro, onIntroUsed }) {
           )}
         </label>
 
-        <div className="search__row">
+        <div className="search__row search__row--dates">
           <label className="field">
             <span>Pickup</span>
             <input type="date" value={pickupDate} min={daysFromNow(0)} onChange={(e) => setPickupDate(e.target.value)} required />
@@ -306,6 +312,7 @@ export default function Cars({ onBook, onSpin, intro, onIntroUsed }) {
           </label>
         </div>
 
+        <div className="search__more">
         <div className="search__row">
           <label className="field">
             <span>Gearbox</span>
@@ -323,13 +330,16 @@ export default function Cars({ onBook, onSpin, intro, onIntroUsed }) {
           <input type="checkbox" checked={electricOnly} onChange={(e) => setElectricOnly(e.target.checked)} />
           <span>Electric cars only</span>
         </label>
+        </div>
 
-        <button type="submit" className="btn btn--primary btn--wide" disabled={loading}>
+        <button type="submit" className="btn btn--primary btn--wide search__go" disabled={loading}>
           {loading && !result ? 'Searching…' : 'Search cars'}
         </button>
       </form>
       )}
+      </div>
 
+      <div className="cars__main">
       {error && <p className="notice notice--error" role="alert">{error}</p>}
 
       {result && (
@@ -352,6 +362,7 @@ export default function Cars({ onBook, onSpin, intro, onIntroUsed }) {
           )}
         </>
       )}
+      </div>
     </section>
   )
 }

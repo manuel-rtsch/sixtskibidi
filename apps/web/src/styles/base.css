@@ -22,3 +22,15 @@ button:disabled { cursor: default; }
 button:focus-visible { outline: 3px solid var(--yellow); outline-offset: 2px; }
 
 h1, p { margin: 0; }
+
+/* Safety net: nothing may make the page wider than the screen. */
+html, body { max-width: 100%; overflow-x: clip; }
+
+/* The page and the cars list scroll: reserve the scrollbar's place, so the content does not get narrower and jump
+   sideways when a long page (Cars) replaces a short one (Home). Dark scrollbars and date pickers fit the theme. */
+html { color-scheme: dark; }
+.app-main { scrollbar-gutter: stable both-edges; }
+.app-main { scrollbar-width: thin; scrollbar-color: #5a5fc0 #0f1138; }
+.app-main::-webkit-scrollbar { width: 10px; }
+.app-main::-webkit-scrollbar-track { background: #0f1138; }
+.app-main::-webkit-scrollbar-thumb { background: #5a5fc0; border-radius: 6px; }

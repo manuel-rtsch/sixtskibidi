@@ -1,10 +1,10 @@
 import { useState } from 'react'
 import { TABS } from './data.js'
 import { daysFromNow } from './api.js'
-import TopBar from './components/TopBar.jsx'
+import TopNav from './components/TopNav.jsx'
+import SpinHeader from './components/SpinHeader.jsx'
 import BottomNav from './components/BottomNav.jsx'
 import Home from './components/Home.jsx'
-import SpinHeader from './components/SpinHeader.jsx'
 import LuckySpin from './components/LuckySpin.jsx'
 import BattlePass from './components/BattlePass.jsx'
 import Garage from './components/Garage.jsx'
@@ -22,6 +22,8 @@ export default function App() {
   const [spinSearch, setSpinSearch] = useState(null)
   // A sentence typed on the Home page: the Cars page hands it to the concierge once, then forgets it.
   const [intro, setIntro] = useState(null)
+  // Which search the Cars page opens with: the AI box or the manual form (the tab the player clicked on Home).
+  const [startMode, setStartMode] = useState('ai')
   const tab = TABS.find((t) => t.id === activeId)
 
   const spinWith = (search) => {
@@ -31,25 +33,27 @@ export default function App() {
 
   const go = (id) => {
     setCheckout(null)
+    setStartMode('ai')
     setActiveId(id)
   }
 
   return (
     <div className="app-shell">
       <div className="app-bg" aria-hidden="true"><div className="app-bg__blur" /></div>
-      <TopBar onHome={() => go('home')} onGarage={() => go('garage')} />
-      <SpinHeader />
+      <TopNav tabs={TABS.filter((t) => !t.hidden)} activeId={activeId} onSelect={go} onHome={() => go('home')} />
+      <SpinHeader onHome={() => go('home')} />
       <main className="app-main">
         {checkout && <Checkout {...checkout} onClose={() => setCheckout(null)} />}
         {!checkout && activeId === 'home' && (
           <Home
             onAsk={(text) => { setIntro(text); setActiveId('cars') }}
             onBrowse={() => go('cars')}
+            onManual={() => { setStartMode('manual'); setActiveId('cars') }}
             onSpin={() => spinWith({ pickup_location_id: 'BRANCH:11', pickup_date: daysFromNow(1), return_date: daysFromNow(4) })}
           />
         )}
         {!checkout && activeId === 'cars' && (
-          <Cars onBook={setCheckout} onSpin={spinWith} intro={intro} onIntroUsed={() => setIntro(null)} />
+          <Cars startMode={startMode} onBook={setCheckout} onSpin={spinWith} intro={intro} onIntroUsed={() => setIntro(null)} />
         )}
         {!checkout && activeId === 'garage' && <Garage />}
         {!checkout && activeId === 'spin' && <LuckySpin key={JSON.stringify(spinSearch)} search={spinSearch} onBook={setCheckout} />}

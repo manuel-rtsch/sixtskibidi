@@ -1,6 +1,8 @@
 /* Cars page: search form, suggestions, car cards. */
 
 .cars { display: flex; flex-direction: column; gap: 12px; }
+/* On a phone both columns stack; on a laptop (desktop.css) the search sits left and the cars right. */
+.cars__side, .cars__main { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
 
 .search { display: flex; flex-direction: column; gap: 12px; }
 .search__row { display: flex; gap: 10px; }

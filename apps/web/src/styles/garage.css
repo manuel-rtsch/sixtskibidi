@@ -13,3 +13,7 @@
 .garage__total { margin: 0; }
 .garage__cancel { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .garage__cancel p { grid-column: 1 / -1; margin: 0; }
+.garage .panel:not(.garage__card):not(.garage__hint) { display: grid; gap: 12px; }
+.garage__hint { display: none; }
+.garage__hint h2 { margin: 0 0 6px; font-size: 18px; }
+.garage__hint p { margin: 0 0 8px; opacity: 0.85; }

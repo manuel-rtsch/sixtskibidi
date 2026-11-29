@@ -78,6 +78,14 @@ export default function Garage() {
       {error && <p className="notice notice--error" role="alert">{error}</p>}
       {cancelled && <p className="notice" role="status">Your reservation is cancelled.</p>}
 
+      {!details && (
+        <aside className="panel garage__hint">
+          <h2>Your reservation, one place</h2>
+          <p>Enter the number, the driver's last name and the email from your confirmation.</p>
+          <p>You can cancel here. We show you the cost first and only cancel after your second yes.</p>
+        </aside>
+      )}
+
       {details && (
         <article className="panel garage__card">
           {details.vehicle?.image_url && <img src={details.vehicle.image_url} alt="" />}

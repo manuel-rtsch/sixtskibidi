@@ -1,0 +1,90 @@
+/* Phone: the laptop-only parts are hidden. */
+.topnav, .hero, .home__usps { display: none; }
+
+/* Laptop and desktop (from 900px), after the layout of sixt.com: navigation on top, a hero with the car,
+   and the search as a horizontal bar that overlaps the hero. Below 900px the phone layout applies unchanged. */
+@media (min-width: 900px) {
+  :root { --shell-width: 1920px; --gutter: 24px; --page: 1280px; }
+
+  .app-shell { display: flex; flex-direction: column; border-inline: 0; }
+  .spin-header, .bottom-nav { display: none; }
+
+  /* Navigation */
+  .topnav { display: flex; align-items: center; gap: 40px; flex: none; padding: 14px max(32px, calc((100% - var(--page)) / 2)); background: #0b0d30d9; border-bottom: 1px solid #ffffff1f; backdrop-filter: blur(8px); }
+  .topnav__brand { padding: 0; border: 0; background: none; font-size: 30px; font-weight: 900; letter-spacing: -0.02em; font-style: italic; }
+  .topnav__sixt { color: var(--orange); }
+  .topnav__skibidi { color: #fff; }
+  .topnav__links { display: flex; gap: 8px; }
+  .topnav__link { padding: 10px 22px; border: 2px solid transparent; border-radius: 999px; background: none; color: #ffffffcc; font-size: 16px; font-weight: 800; }
+  .topnav__link:hover { color: #fff; }
+  .topnav__link[aria-current='page'] { border-color: var(--orange); color: #fff; }
+
+  /* Page container */
+  .app-main { padding: 28px 32px 56px; }
+  .app-main > * { max-width: var(--page); margin-inline: auto; }
+
+  /* Hero: headline left, the car right */
+  .hero { display: block; position: relative; overflow: hidden; min-height: 330px; padding: 52px 56px 130px; border-radius: 24px; border: 1px solid #ffffff24; background: linear-gradient(100deg, #0b0d30 0%, #1b1a5b 55%, #3b287e 100%); box-shadow: 0 24px 60px #a066ff2e; }
+  /* The SIXT SKIBIDI banner art on the right: the logo and the car, fading out to the left */
+  .hero::before { content: ''; position: absolute; inset: 0 0 0 36%; background: url('/assets/game/spin-header-soft.png') right -250px / auto 640px no-repeat; -webkit-mask-image: linear-gradient(90deg, transparent, #000 38%); mask-image: linear-gradient(90deg, transparent, #000 38%); }
+  .hero__title { position: relative; max-width: 11em; font-size: clamp(34px, 4.1vw, 58px); line-height: 1.04; font-weight: 900; text-transform: uppercase; letter-spacing: -0.01em; text-shadow: 0 3px 0 #0b0d30; }
+  .hero__title em { font-style: normal; color: var(--orange); }
+  .hero__sub { position: relative; max-width: 26em; margin-top: 14px; font-size: 18px; font-weight: 700; opacity: 0.88; }
+  .hero--compact { min-height: 250px; padding: 38px 56px 118px; }
+  .hero--compact .hero__title { font-size: clamp(30px, 3.4vw, 48px); }
+
+  /* The search bar sits on the lower edge of the hero; the mode tabs sit on the bar like on sixt.com */
+  .cars__side, .home__bar { position: relative; z-index: 2; display: block; margin: -110px 28px 0; }
+  .mode-switch { display: inline-flex; width: auto; padding: 0; gap: 4px; background: none; border: 0; }
+  .mode-switch button { padding: 11px 22px; border-radius: 14px 14px 0 0; background: #ffffff1f; font-size: 15px; }
+  .mode-switch button.is-active { background: #10123f; box-shadow: none; color: #fff; }
+  .cars__side > .panel, .home__bar > .panel { background: #10123f; border: 1px solid #ffffff33; border-radius: 0 18px 18px 18px; box-shadow: 0 18px 44px #000a; padding: 18px 20px; }
+
+  /* AI bar: the sentence and the button on one line, the examples below */
+  .concierge { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px 16px; align-items: end; }
+  .concierge > .field { grid-column: 1; grid-row: 1; }
+  .concierge > .btn { grid-column: 2; grid-row: 1; width: auto; min-width: 190px; height: 58px; font-size: 18px; }
+  .concierge > .concierge__chips { grid-column: 1 / -1; grid-row: 2; }
+  .concierge > .concierge__reply { grid-column: 1 / -1; grid-row: 3; }
+
+  /* Manual bar: place | dates | button on one line, the filters below */
+  .search { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(350px, 1.4fr) auto; grid-template-areas: 'place dates go' 'more more more'; gap: 12px 16px; align-items: end; }
+  .field--place { grid-area: place; }
+  .search__row--dates { grid-area: dates; }
+  .search__more { grid-area: more; display: flex; flex-wrap: wrap; align-items: end; gap: 12px 24px; }
+  .search__more .search__row { flex: none; }
+  .search__go { grid-area: go; width: auto; min-width: 190px; height: 58px; font-size: 18px; }
+
+  /* Home */
+  .home { display: block; margin-top: 0; padding-top: 0; }
+  .home__headline { display: none; }
+  .home__actions { display: flex; gap: 12px; margin-top: 22px; }
+  .home__usps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; margin: 44px 0 0; padding: 0; list-style: none; }
+  .home__usps li { display: grid; gap: 4px; }
+  .home__usps small { color: var(--yellow); font-weight: 800; font-size: 14px; text-transform: uppercase; letter-spacing: 0.04em; }
+  .home__usps strong { font-size: 20px; line-height: 1.25; }
+  .home .concierge textarea { font-size: 18px; }
+
+  /* Cars: the results use the whole width */
+  .cars { display: block; }
+  .cars__main { margin-top: 28px; }
+  .car-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 20px; }
+  .car-card__photo { aspect-ratio: 16 / 9; }
+
+  /* Garage: form left, reservation right */
+  .garage { max-width: 1000px; padding-top: 0; display: grid; grid-template-columns: 380px minmax(0, 1fr); gap: 16px 28px; align-items: start; }
+  .garage > * { grid-column: 1; }
+  .garage__title { grid-column: 1 / -1; }
+  .garage .garage__card { grid-column: 2; grid-row: 2 / span 4; }
+  .garage__hint { display: block; grid-column: 2; grid-row: 2 / span 4; }
+
+  /* Checkout: a readable column */
+  .checkout { max-width: 880px; }
+
+  /* Lucky Spin: machine left, explainer or result right */
+  .spin { display: grid; grid-template-columns: minmax(0, 1fr) 380px; grid-template-rows: auto minmax(0, 1fr); gap: 16px 28px; align-items: start; justify-items: stretch; height: calc(100dvh - 170px); min-height: 520px; }
+  .free-spin { grid-column: 1 / -1; justify-self: center; margin-top: 0; }
+  .machine-fit { grid-column: 1; height: 100%; align-self: stretch; }
+  .spin-result, .spin-info { grid-column: 2; grid-row: 2; margin: 0; align-self: start; }
+  .spin-info { display: block; }
+}

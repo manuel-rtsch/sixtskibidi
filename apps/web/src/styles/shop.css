@@ -85,3 +85,20 @@
 .notice--error { background: #5a1a2e; border: 2px solid var(--red); }
 
 .fineprint { font-size: 12px; opacity: 0.7; line-height: 1.4; }
+
+/* Fields may shrink with their column. Without this a date input keeps its own minimum width, the page grows wider
+   than the screen and a phone browser zooms the whole page out (it happened when "Manual search" was opened). */
+.field { min-width: 0; }
+.field input, .field select, .field textarea { min-width: 0; max-width: 100%; }
+.search__row > .field { flex: 1 1 0; min-width: 0; }
+input[type='date'] { -webkit-appearance: none; appearance: none; }
+@media (max-width: 420px) {
+  .field input[type='date'] { padding-inline: 8px; font-size: 14px; }
+}
+.field input[type='date'] { font-size: 15px; padding-inline: 10px; }
+@media (max-width: 420px) {
+  .field input[type='date'] { font-size: 13px; padding-inline: 6px; letter-spacing: -0.2px; }
+}
+@media (max-width: 360px) {
+  .field input[type='date'] { font-size: 12px; padding-inline: 5px; }
+}

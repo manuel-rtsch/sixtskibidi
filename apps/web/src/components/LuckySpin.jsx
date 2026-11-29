@@ -165,6 +165,18 @@ export default function LuckySpin({ search, onBook }) {
         </button>
       </div>
       </div>
+      {!round && (
+        <aside className="panel spin-info">
+          <h2>How it works</h2>
+          <p>Three cars are drawn from your current search. <strong>Match all three rarities</strong> and you win a game bonus on that car.</p>
+          <ul>
+            <li><span className="rarity">common</span> 5% off</li>
+            <li><span className="rarity rarity--rare">rare</span> 10% off</li>
+            <li><span className="rarity rarity--epic">epic</span> 20% off</li>
+          </ul>
+          <p><small>Capped at 50 €, valid for 60 minutes. The bonus is simulated: Sixt confirms its own price. No match? You can still book any of the three cars.</small></p>
+        </aside>
+      )}
       {round && (
         <Result round={round} search={searchRef.current} onBook={onBook}
           days={daysBetween(searchRef.current.pickup_date, searchRef.current.return_date)} />

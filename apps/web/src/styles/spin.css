@@ -197,7 +197,7 @@
   position: relative;
   /* bleed to the shell edges and up under the overlay top bar */
   margin: 0 0 calc(var(--gutter) * -1);
-  aspect-ratio: 100 / 58;
+  aspect-ratio: 100 / 42; /* was 100 / 58: smaller, the logo and the car stay in view */
   align-self: stretch;
   overflow: hidden;
   color: #fff;
@@ -208,8 +208,12 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center bottom;
+  object-position: center 81%; /* crops the empty sky on top and a little of the bottom */
 }
+.spin-header__link { display: block; width: 100%; height: 100%; padding: 0; border: 0; background: none; cursor: pointer; }
+.spin-header__link:focus-visible { outline: 3px solid var(--yellow); outline-offset: -3px; }
+/* Soft fade into the page, so the cropped bottom edge leaves no seam. */
+.spin-header::after { content: ''; position: absolute; inset: auto 0 0; height: 22%; background: linear-gradient(transparent, var(--navy-900)); pointer-events: none; }
 
 .spin-header__tag {
   position: absolute;
@@ -282,3 +286,9 @@
 .rarity--epic { color: #d68bff; }
 .spin-result__bonus { padding: 8px 10px; border-radius: 10px; background: rgb(255 210 63 / 0.15); }
 .spin-result__bonus small { opacity: 0.75; }
+
+/* The explainer next to the machine (laptop only; on a phone the machine needs the room). */
+.spin-info { display: none; }
+.spin-info h2 { margin: 0 0 6px; font-size: 18px; }
+.spin-info p { margin: 0 0 8px; opacity: 0.9; }
+.spin-info ul { margin: 0 0 8px; padding: 0; list-style: none; display: grid; gap: 4px; }

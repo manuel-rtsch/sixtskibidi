@@ -29,7 +29,11 @@
   position: absolute;
   inset: 0;
   /* header height 58cqw minus the 15.625cqw strip shared with the backdrop */
-  background: url('/assets/game/spin-backdrop.png') center 42.4cqw / 100% auto no-repeat;
+  /* No header art any more: soft colour glows instead of the generated backdrop. */
+  background:
+    radial-gradient(60cqw 40cqw at 0% 8%, #ff7a1a33, transparent 70%),
+    radial-gradient(70cqw 50cqw at 100% 30%, #a066ff3d, transparent 70%),
+    radial-gradient(80cqw 60cqw at 20% 100%, #e52d9b2e, transparent 70%);
 }
 
 .app-main {
@@ -50,8 +54,10 @@
   gap: 8px;
   height: var(--topbar-height);
   padding: 0 var(--gutter);
-  background: linear-gradient(var(--navy-700), #17174f);
-  border-bottom: 3px solid var(--gold);
+  background: linear-gradient(#1b1a5bf2, #14144acc);
+  backdrop-filter: blur(8px);
+  border-bottom: 2px solid #ffffff1f;
+  box-shadow: 0 2px 18px #a066ff40;
 }
 
 /* Over the spin header art: no bar chrome, the art is the background. */
@@ -84,7 +90,30 @@
   border: 2px solid var(--gold);
   font-size: 20px;
 }
-.brand__name span { color: var(--yellow); }
+.brand__name { text-shadow: 0 2px 0 #0b0d30; }
+.brand__name span {
+  background: linear-gradient(90deg, var(--yellow), var(--orange) 60%, #ff4fa3);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.brand img { width: 26px; height: 26px; object-fit: contain; }
+.top-bar__garage {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 12px;
+  border: 1px solid #ffffff33;
+  border-radius: 999px;
+  background: #ffffff14;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.top-bar__garage:hover { background: #ffffff26; }
+.top-bar__garage:focus-visible, .brand:focus-visible { outline: 3px solid var(--yellow); outline-offset: 2px; }
 
 .top-bar__stats { display: flex; align-items: center; gap: 6px; }
 
