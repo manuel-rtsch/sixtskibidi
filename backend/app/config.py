@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import os
+import secrets
 
 
 def use_mock_mcp() -> bool:
@@ -19,6 +20,21 @@ def allow_real_booking() -> bool:
     """Darf das Backend bei Sixt wirklich bestätigen (ConfirmBooking)? Standard: nein.
     Nur mit ALLOW_REAL_BOOKING=1 und USE_MOCK_MCP=0 wird eine echte Reservierung erzeugt."""
     return os.environ.get("ALLOW_REAL_BOOKING") == "1"
+
+
+def game_secret() -> str:
+    """Schlüssel, mit dem der Server Spielgewinne signiert. Ohne GAME_SECRET würfelt jeder Serverstart einen neuen:
+    Gewinne gelten dann nur bis zum nächsten Neustart (für die Demo genug, für einen Betrieb mit mehreren Servern nicht)."""
+    global _SECRET
+    configured = os.environ.get("GAME_SECRET")
+    if configured:
+        return configured
+    if _SECRET is None:
+        _SECRET = secrets.token_hex(32)
+    return _SECRET
+
+
+_SECRET: str | None = None
 
 
 # --- LLM (OpenAI-kompatibles Gateway). Der Key kommt nur aus der Umgebung, nie aus einer Datei. ---

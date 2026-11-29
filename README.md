@@ -24,13 +24,13 @@ casino-style game and puts an AI concierge in front of it.
 
 | Feature | What it does | Status |
 |---|---|---|
-| **Cars** | Search by place and dates, filter (gearbox, seats, bags, electric), page through real offers, cheapest first | ✅ works |
+| **Cars** | Switch between **AI search** (one sentence) and **manual search** (place, dates, gearbox, seats, bags, electric); page through real offers, cheapest first | ✅ works |
 | **AI concierge** | One sentence becomes a checked search; follow-ups like "make it 7 seats" change only that | ✅ works |
 | **Checkout** | Mileage plan, protection, extras, driver, summary with price breakdown, confirm | ✅ works (mock by default, real behind a switch) |
-| **Lucky Spin** | 3 reels draw 3 cars; you win when all three have the same rarity (common / rare / epic) | ✅ works, the win does not lead into the checkout yet |
-| **My Garage** | Look up and cancel a reservation | 🟡 backend only, no screen yet |
-| **Battle Pass** | Level card, reward track, mystery boxes | 🟡 visuals only |
-| **Game discount** | A bonus on the price after a win | ⬜ planned (it will be *simulated*, see below) |
+| **Lucky Spin** | "Feeling lucky?" draws 3 cars from your current search (same place, dates and filters); a win or a loss both lead into the checkout | ✅ works |
+| **My Garage** | Look up a reservation and cancel it (the cost is shown first) | ✅ works |
+| **Battle Pass** | Level card, reward track, mystery boxes | 🟡 visuals only, hidden from the tab bar |
+| **Game bonus** | A win gives 5 % / 10 % / 20 % (common / rare / epic, capped at 50 €) as an extra line in the summary | ✅ works, *simulated* (see below) |
 
 ## How the slot machine works
 
@@ -104,7 +104,7 @@ Keys only ever go into the environment, never into a file. All settings are list
 1. **Cars:** type *"Ab Freitag vier Leute mit viel Gepäck, München Flughafen, bis Sonntag, am liebsten elektrisch"*.
    The form fills itself, the cheapest electric cars with 4+ seats appear. Follow up with *"lieber 7 Sitze"*.
 2. **Book:** press *Book* on a car, walk through the five steps, read the price breakdown, confirm. You get a reservation number.
-3. **Lucky Spin:** pull the lever. Explain the odds: 24 % wins, mostly common cars.
+3. **Lucky Spin:** press *Feeling lucky?* on the results, pull the lever. Explain the odds (24 % wins, mostly common cars). A win books the car with a game bonus, a loss lets you book any of the three.
 4. **Behind the scenes:** open `http://localhost:8000/docs`, or watch the backend terminal: every round and every Sixt call is logged.
 
 ## Tests
@@ -124,7 +124,7 @@ safety switches. The frontend can be built with `npm run build`.
 | **Real** | cars, prices and availability from Sixt; the packages, extras and terms of the booking flow; the reservation draft and summary |
 | **Mocked by default** | everything above, with recorded real responses, so the demo also runs offline |
 | **Switched off by default** | confirming and cancelling a reservation for real (`ALLOW_REAL_BOOKING`); we never confirm "just to test" |
-| **Simulated** | the planned game discount. Sixt's API has no way to apply a discount, so the price you confirm is always Sixt's own total; the bonus would be a clearly labelled extra line. In production this needs a voucher or promo mechanism on Sixt's side. |
+| **Simulated** | the game bonus. Sixt's API has no way to apply a discount, so the price you confirm is always Sixt's own total. The bonus is a clearly labelled extra line ("You pay at pickup"), tied to the won car by a server-signed proof, capped and valid for 60 minutes. In production this needs a voucher or promo mechanism on Sixt's side. |
 | **Not yet verified** | Sixt's answer to `ConfirmBooking` and to looking up a reservation: nobody has made a real test reservation yet |
 
 ## Known limitations
@@ -149,9 +149,6 @@ safety switches. The frontend can be built with `npm run build`.
 ## Roadmap and ideas
 
 **Next up**
-- [ ] A won car goes straight into the checkout
-- [ ] Game discount: bonus by rarity with a hard cap, never above Sixt's price, proven by a server-signed win
-- [ ] My Garage screen (look up, cancel with the cancellation cost shown first)
 - [ ] First deliberate real test reservation, then cancel it, and store Sixt's answers as test fixtures
 
 **Ideas**

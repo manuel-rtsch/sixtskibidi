@@ -124,3 +124,14 @@ export const confirmBooking = (id, agreedTotalPrice, consentIds) =>
  *  Resolves to { reply, ai, search, location, alternatives, assumptions, intent }; `ai` is false when the
  *  rule-based fallback answered instead of a language model. */
 export const askConcierge = (text, previous) => request('POST', '/api/concierge', { body: { text, previous } })
+
+// --- My Garage: look up and cancel a reservation (POST bodies, so name and email stay out of URLs) ---
+
+export const lookupReservation = (who) => request('POST', '/api/reservations/lookup', { body: who })
+/** Whether the reservation can be cancelled and what it costs. Cancels nothing. */
+export const previewCancellation = (who) => request('POST', '/api/reservations/cancel-preview', { body: who })
+/** Final. Only after the player has said yes to the cost from `previewCancellation`. */
+export const cancelReservation = (who, cost) =>
+  request('POST', '/api/reservations/cancel', {
+    body: { ...who, confirmed: true, agreed_amount: cost.amount, agreed_currency: cost.currency },
+  })

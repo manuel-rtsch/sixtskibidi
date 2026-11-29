@@ -7,10 +7,11 @@ from fastapi import APIRouter, Depends, HTTPException
 
 from ..config import allow_spin_seed
 from ..game.bodies import body_for, sprite_path
+from ..game.discount import sign_win, VALID_MINUTES
 from ..game.rarity import (WEIGHTS, SpinResult, spin, spin_slot, win_chance_percent,
                            win_share_percent)
-from ..schemas import ReelResult, SlotResponse, SpinRequest, SpinResponse
-from ..services.offers import OfferPool, OfferService, SearchParams
+from ..schemas import BonusInfo, ReelResult, SlotResponse, SpinRequest, SpinResponse
+from ..services.offers import OfferFilters, OfferPool, OfferService, SearchParams, _matches
 from .offers import get_offer_service
 from .validation import check_period
 
@@ -40,7 +41,12 @@ def _prepare(request: SpinRequest, service: OfferService) -> tuple[int, OfferPoo
     pool = service.get_pool(search)  # bei wiederholten Spins aus dem Cache
     if not pool.cars:
         raise HTTPException(status_code=404, detail="No offers available for this search")
-    return seed, pool
+    filters = OfferFilters(request.transmission, request.electric_only, request.min_passengers, request.min_bags)
+    cars = [car for car in pool.cars if _matches(car, filters)]
+    if not cars:
+        raise HTTPException(status_code=404, detail="No offers match these filters")
+    # Seltenheit und Ziehung gelten für die passenden Autos: wer "Elektro" sucht, zieht nur aus Elektroautos.
+    return seed, OfferPool(cars=cars, offer_matrix_id=pool.offer_matrix_id)
 
 
 def _reel(result: SpinResult) -> ReelResult:
@@ -74,7 +80,14 @@ def slot_endpoint(request: SpinRequest, service: OfferService = Depends(get_offe
     log.info("slot seed=%s search=%s pool=%d reels=[%s] won=%s prize=%r", seed, _search_label(request),
              len(pool.cars), " | ".join(f"{r.rarity.value}:{r.car.title}" for r in result.reels), result.won,
              result.prize.car.title if result.prize else None)
+    bonus = None
+    if result.won and result.prize:
+        prize = result.prize
+        game_bonus, proof = sign_win(prize.car.offer_id, prize.rarity, prize.car.price_total, prize.car.currency)
+        bonus = BonusInfo(percent=game_bonus.percent, amount=game_bonus.amount, currency=game_bonus.currency,
+                          proof=proof, expires_in_minutes=VALID_MINUTES)
     return SlotResponse(
+        bonus=bonus,
         reels=[_reel(r) for r in result.reels],
         won=result.won,
         prize=_reel(result.prize) if result.prize else None,

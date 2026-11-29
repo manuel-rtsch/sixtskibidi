@@ -121,7 +121,7 @@
   left: 50%;
   z-index: 10;
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(var(--tabs, 5), 1fr); /* one equal column per visible tab, so 3 tabs fill the bar */
   gap: 2px;
   width: min(100%, var(--shell-width));
   padding: 7px 7px max(7px, env(safe-area-inset-bottom));

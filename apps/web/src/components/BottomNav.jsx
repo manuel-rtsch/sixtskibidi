@@ -1,6 +1,6 @@
 export default function BottomNav({ tabs, activeId, onSelect }) {
   return (
-    <nav className="bottom-nav" aria-label="Main navigation">
+    <nav className="bottom-nav" aria-label="Main navigation" style={{ '--tabs': tabs.length }}>
       {tabs.map((tab) => (
         <button
           key={tab.id}

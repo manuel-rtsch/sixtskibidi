@@ -58,6 +58,11 @@ class SpinRequest(BaseModel):
     driver_age: int | None = Field(None, ge=18, le=99)
     seed: int | None = Field(None, ge=0, le=2**32 - 1,
                              description="nur mit ALLOW_SPIN_SEED=1 erlaubt (Tests, Demo)")
+    # Dieselben Filter wie bei /api/offers: gezogen wird nur aus Autos, die dazu passen.
+    transmission: str | None = Field(None, pattern="^(automatic|manual)$")
+    electric_only: bool = False
+    min_passengers: int | None = Field(None, ge=1, le=12)
+    min_bags: int | None = Field(None, ge=0, le=12)
 
 
 class ReelResult(BaseModel):
@@ -67,6 +72,16 @@ class ReelResult(BaseModel):
     car: Car
     body: str  # "sedan" | "suv" | "hatchback" | "convertible" | "van"
     sprite: str  # Pfad auf dem Frontend-Server, z. B. /assets/cars/rarity/car-suv-epic.png
+
+
+class BonusInfo(BaseModel):
+    """Der simulierte Spielbonus eines Gewinns (siehe app/game/discount.py)."""
+
+    percent: int
+    amount: float
+    currency: str
+    proof: str  # vom Server signiert; beim Buchen mitschicken (game_proof)
+    expires_in_minutes: int
 
 
 class SlotResponse(BaseModel):
@@ -80,6 +95,7 @@ class SlotResponse(BaseModel):
     odds: dict[str, int]  # Wahrscheinlichkeit pro Seltenheit und Walze in Prozent
     win_chance: float  # nominale Gewinnchance der Runde in Prozent (z. B. 24.4)
     win_share: dict[str, float]  # Anteil der Gewinne pro Seltenheit in Prozent
+    bonus: BonusInfo | None = None  # nur bei einem Gewinn
 
 
 class SpinResponse(BaseModel):

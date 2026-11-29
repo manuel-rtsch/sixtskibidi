@@ -45,6 +45,7 @@ class CreateBookingRequest(BaseModel):
     offer_id: str = Field(min_length=1)
     currency: str | None = Field(None, min_length=3, max_length=3, description="ISO 4217, z. B. EUR")
     search: SearchContext | None = None
+    game_proof: str | None = Field(None, description="Gewinnnachweis aus /api/slot; gibt den simulierten Spielbonus")
 
 
 class MileageChoice(BaseModel):
@@ -239,6 +240,16 @@ class Term(BaseModel):
     text: str  # kann Markdown-Links enthalten
 
 
+class GameBonusLine(BaseModel):
+    """Der simulierte Spielbonus in der Zusammenfassung. Er ändert `total_price` nicht."""
+
+    name: str = "Game bonus (simulated)"
+    amount: float  # positiver Betrag, der vom Preis abgezogen gedacht ist
+    currency: str
+    percent: int
+    total_after_bonus: float  # total_price minus Bonus, nie unter 0
+
+
 class BookingSummary(Totals):
     booking_id: str
     vehicle: BookingVehicle
@@ -254,6 +265,7 @@ class BookingSummary(Totals):
     payment_required_at_booking: bool = False  # manche Stationen verlangen eine Zahlungsmethode im Profil
     payment_method_on_profile: bool = False
     expires_at: str | None = None
+    game_bonus: GameBonusLine | None = None
 
 
 class Reservation(BaseModel):

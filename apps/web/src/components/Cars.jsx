@@ -53,7 +53,7 @@ function CarCard({ car, days, onBook }) {
   )
 }
 
-export default function Cars({ onBook, onSpin }) {
+export default function Cars({ onBook, onSpin, intro, onIntroUsed }) {
   const [place, setPlace] = useState(DEFAULT_PLACE)
   const [query, setQuery] = useState(DEFAULT_PLACE.title)
   const [suggestions, setSuggestions] = useState([])
@@ -71,6 +71,8 @@ export default function Cars({ onBook, onSpin }) {
 
   const [sentence, setSentence] = useState('')
   const [asking, setAsking] = useState(false)
+  // Two ways to search: tell the AI what you need, or set every filter yourself. The form is shared, so switching keeps the values.
+  const [mode, setMode] = useState('ai') // 'ai' | 'manual'
   const [concierge, setConcierge] = useState(null) // { reply, ai, assumptions, alternatives, intent }
 
   // Location suggestions while typing (debounced).
@@ -145,15 +147,25 @@ export default function Cars({ onBook, onSpin }) {
   }
 
   // Show cars right away.
+  // A sentence from the Home page goes to the concierge, otherwise the default search runs. Once per visit.
+  const started = useRef(false)
   useEffect(() => {
-    search()
+    if (started.current) return
+    started.current = true
+    if (intro) {
+      setSentence(intro)
+      onIntroUsed?.()
+      ask(intro)
+    } else {
+      search()
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   // --- AI concierge: a sentence becomes the form, then the search runs -------------------------
 
-  const ask = async () => {
-    const text = sentence.trim()
+  const ask = async (given) => {
+    const text = (typeof given === 'string' ? given : sentence).trim()
     if (!text || asking) return
     setAsking(true)
     setError('')
@@ -209,6 +221,16 @@ export default function Cars({ onBook, onSpin }) {
 
   return (
     <section className="cars">
+      <div className="mode-switch" role="tablist" aria-label="How do you want to search?">
+        <button type="button" role="tab" aria-selected={mode === 'ai'} className={mode === 'ai' ? 'is-active' : ''} onClick={() => setMode('ai')}>
+          ✨ AI search
+        </button>
+        <button type="button" role="tab" aria-selected={mode === 'manual'} className={mode === 'manual' ? 'is-active' : ''} onClick={() => setMode('manual')}>
+          🎛️ Manual search
+        </button>
+      </div>
+
+      {mode === 'ai' && (
       <form className="panel concierge" onSubmit={(e) => { e.preventDefault(); ask() }}>
         <label className="field">
           <span>✨ Tell me what you need</span>
@@ -247,7 +269,9 @@ export default function Cars({ onBook, onSpin }) {
           </div>
         )}
       </form>
+      )}
 
+      {mode === 'manual' && (
       <form className="panel search" onSubmit={(e) => { e.preventDefault(); search() }}>
         <label className="field">
           <span>Pickup &amp; return location</span>
@@ -299,6 +323,7 @@ export default function Cars({ onBook, onSpin }) {
           {loading && !result ? 'Searching…' : 'Search cars'}
         </button>
       </form>
+      )}
 
       {error && <p className="notice notice--error" role="alert">{error}</p>}
 

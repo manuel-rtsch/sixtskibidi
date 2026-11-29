@@ -3,11 +3,12 @@ from __future__ import annotations
 import logging
 from functools import lru_cache
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, HTTPException
 
 from ..config import use_mock_mcp
+from ..game.discount import GameBonus, InvalidProof, verify
 from ..mcp.deps import get_client
-from ..schemas_booking import (AddOnsChoice, AddOnsResponse, BookingDraft, BookingSummary,
+from ..schemas_booking import (AddOnsChoice, AddOnsResponse, BookingDraft, BookingSummary, GameBonusLine,
                                ConfirmRequest, CreateBookingRequest, DriverDetails, MileageChoice,
                                MileagePlansResponse, ProtectionChoice, ProtectionResponse,
                                Reservation, Totals)
@@ -16,6 +17,10 @@ from ..services.bookings_mcp import McpBookingService
 
 router = APIRouter(prefix="/api/bookings")
 log = logging.getLogger("sixtskibidi.booking")
+
+
+# Spielboni der offenen Entwürfe (booking_id -> Bonus). Im Speicher: ein Bonus lebt höchstens so lange wie der Entwurf.
+_bonuses: dict[str, GameBonus] = {}
 
 
 @lru_cache(maxsize=1)
@@ -37,7 +42,16 @@ def get_booking_service() -> BookingService:
 @router.post("", response_model=BookingDraft, status_code=201)
 def create_booking(request: CreateBookingRequest, service: BookingService = Depends(get_booking_service)):
     """Legt einen Buchungsentwurf zu einem gewählten Angebot an. Bestätigt wird hier nichts."""
+    bonus = None
+    if request.game_proof:  # zuerst prüfen: ein gefälschter Nachweis legt keinen Entwurf an
+        try:
+            bonus = verify(request.game_proof, request.offer_id)
+        except InvalidProof as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
     draft = service.create(request.offer_matrix_id, request.offer_id, request.currency, request.search)
+    if bonus:
+        _bonuses[draft.booking_id] = bonus
+        log.info("game bonus attached booking=%s rarity=%s percent=%d", draft.booking_id, bonus.rarity, bonus.percent)
     log.info("draft created booking=%s offer=%s car=%r total=%.2f %s", draft.booking_id, request.offer_id,
              draft.vehicle.title, draft.total_price, draft.currency)
     return draft
@@ -81,7 +95,14 @@ def set_driver(booking_id: str, driver: DriverDetails, service: BookingService =
 @router.get("/{booking_id}/summary", response_model=BookingSummary)
 def summary(booking_id: str, service: BookingService = Depends(get_booking_service)):
     """Zusammenfassung mit Preis und Bedingungen. Immer zeigen, bevor bestätigt wird."""
-    return service.summary(booking_id)
+    result = service.summary(booking_id)
+    bonus = _bonuses.get(booking_id)
+    if bonus and bonus.currency == result.currency:
+        # Der Bonus wird nur angezeigt: total_price bleibt der Preis von Sixt (nur der ist verbindlich).
+        amount = min(bonus.amount, result.total_price)
+        result.game_bonus = GameBonusLine(amount=amount, currency=bonus.currency, percent=bonus.percent,
+                                          total_after_bonus=round(result.total_price - amount, 2))
+    return result
 
 
 @router.post("/{booking_id}/confirm", response_model=Reservation)
