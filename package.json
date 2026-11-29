@@ -2,8 +2,12 @@
   "name": "sixtskibidi",
   "private": true,
   "version": "0.1.0",
-  "workspaces": ["apps/*", "packages/*"],
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
   "scripts": {
+    "start": "bash start.sh",
     "dev": "npm run dev --workspace @sixt/web",
     "build": "npm run build --workspace @sixt/web",
     "preview": "npm run preview --workspace @sixt/web"

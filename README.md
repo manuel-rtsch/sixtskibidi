@@ -78,6 +78,32 @@ sixtskibidi/
 
 ## Quick start
 
+**One command, with Docker:**
+
+```bash
+docker compose up
+```
+
+Then open http://localhost:5173 (backend on :8000). The first run builds two images (Python and Node packages are downloaded once, do
+this at home with internet); after that Docker reuses its cache, so starting again takes seconds. Stop with Ctrl+C. After a code
+change run `docker compose up --build`. It starts in **demo mode** (recorded real Sixt answers, works offline) and needs no setup.
+
+**With the AI**, put the gateway key into a `.env` file once (it is in `.gitignore` and `.dockerignore`, so it never goes into git or into an image):
+
+```bash
+cp .env.example .env     # then open .env and put the key after SIXT_LLM_API_KEY=
+docker compose up
+```
+
+(Or, without a file, in the same terminal: `read -rs -p "Key: " SIXT_LLM_API_KEY; export SIXT_LLM_API_KEY; echo; docker compose up`.)
+At start the backend log shows which models are ready, for example `LLM enabled: gpt-4.1-mini -> qwen2.5:3b (local)`.
+
+Without a key, a local Ollama on `:11434` is used if it runs, and otherwise the rule-based parser answers (`ai: false`): nothing breaks.
+Real Sixt offers (read only): `USE_MOCK_MCP=0 docker compose up`. The containers use the host network, so this is for Linux; on
+other systems use the manual way below (or `./start.sh`, which does the same without Docker).
+
+The manual way, step by step:
+
 You need **Python 3.11+** and **Node 20+**. The default mode needs no keys and no internet access: the backend answers with
 recorded, real Sixt responses.
 

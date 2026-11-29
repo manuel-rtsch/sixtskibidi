@@ -1,0 +1,46 @@
+# Backend and frontend with one command:
+#
+#   docker compose up           (rebuilds nothing unless an image is missing; after a code change: docker compose up --build)
+#
+# With the AI of the gateway, set the key in the same terminal first (hidden input, nothing is stored):
+#
+#   read -rs -p "Key: " SIXT_LLM_API_KEY; export SIXT_LLM_API_KEY; echo; docker compose up
+#
+# Both containers use the host network (Linux): the browser reaches http://localhost:5173 and http://localhost:8000
+# unchanged, and a local Ollama on localhost:11434 works as the fallback model. The key is passed through from your terminal
+# environment and is never written to an image. Real Sixt offers: USE_MOCK_MCP=0 docker compose up
+services:
+  backend:
+    build: ./backend
+    network_mode: host
+    environment:
+      - PORT=${BACKEND_PORT:-8000}
+      - USE_MOCK_MCP=${USE_MOCK_MCP:-1}
+      - GAME_SECRET=${GAME_SECRET:-demo-secret}
+      - CORS_ORIGINS=${CORS_ORIGINS:-http://localhost:5173,http://127.0.0.1:5173}
+      # The AI: with a key (see the top of this file) the hosted model answers, a local Ollama on :11434 is the safety net,
+      # and without both the rule-based parser answers (`ai: false`). Nothing breaks when a part is missing.
+      - LLM_PROVIDER=${LLM_PROVIDER:-gateway}
+      - LLM_MODEL=${LLM_MODEL:-gpt-4.1-mini}
+      - LLM_JSON_MODE=${LLM_JSON_MODE:-1}
+      - LLM_TEMPERATURE=${LLM_TEMPERATURE:-0}
+      - LLM_TIMEOUT=${LLM_TIMEOUT:-120}
+      - LLM_FALLBACK_MODEL=${LLM_FALLBACK_MODEL:-qwen2.5:3b}
+      # The key comes from your terminal or from a `.env` file next to this file (copy `.env.example`); empty = no gateway.
+      - SIXT_LLM_API_KEY=${SIXT_LLM_API_KEY:-}
+      - LLM_BASE_URL=${LLM_BASE_URL:-https://llm.orange.sixt.com/v1}
+      - ALLOW_REAL_BOOKING=${ALLOW_REAL_BOOKING:-0}
+      - ALLOW_SPIN_SEED
+      - LOG_LEVEL
+
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+      args:
+        VITE_API_URL: ${VITE_API_URL:-http://localhost:8000}
+    network_mode: host
+    environment:
+      - WEB_PORT=${WEB_PORT:-5173}
+    depends_on:
+      - backend

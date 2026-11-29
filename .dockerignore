@@ -1,0 +1,10 @@
+.git
+**/node_modules
+**/dist
+backend
+design
+pipeline
+tooling
+.claude
+*.md
+.env

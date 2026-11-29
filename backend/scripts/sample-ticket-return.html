@@ -1,0 +1,44 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Sample return boarding pass (fictional airline, fictional person)</title>
+<style>
+  body { margin: 0; background: #e9edf2; font-family: "DejaVu Sans", Arial, sans-serif; }
+  .pass { width: 860px; height: 340px; margin: 20px; display: flex; background: #fff; border-radius: 18px; overflow: hidden; box-shadow: 0 6px 20px #0003; }
+  .main { flex: 1; padding: 22px 28px; }
+  .stub { width: 230px; background: #12306b; color: #fff; padding: 22px 20px; }
+  .brand { display: flex; justify-content: space-between; align-items: center; font-weight: 800; color: #12306b; letter-spacing: 1px; }
+  .brand b { font-size: 26px; } .brand span { font-size: 13px; color: #667; font-weight: 600; }
+  .route { display: flex; align-items: center; justify-content: space-between; margin: 20px 0 14px; }
+  .city { font-size: 56px; font-weight: 800; color: #12306b; line-height: 1; } .name { font-size: 13px; color: #556; margin-top: 4px; }
+  .arrow { font-size: 34px; color: #e8590c; }
+  .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px 10px; margin-top: 16px; }
+  .k { font-size: 10px; letter-spacing: 1px; color: #889; text-transform: uppercase; } .v { font-size: 20px; font-weight: 700; color: #112; margin-top: 2px; }
+  .stub .k { color: #9fb4e6; } .stub .v { color: #fff; font-size: 22px; }
+  .bars { margin-top: 18px; height: 54px; background: repeating-linear-gradient(90deg, #fff 0 3px, transparent 3px 6px, #fff 6px 7px, transparent 7px 12px); opacity: .9; }
+</style>
+<div class="pass">
+  <div class="main">
+    <div class="brand"><b>SKIBIDI AIR</b><span>BOARDING PASS</span></div>
+    <div class="route">
+      <div><div class="city">STR</div><div class="name">Stuttgart Airport</div></div>
+      <div class="arrow">&#9992;</div>
+      <div style="text-align:right"><div class="city">BER</div><div class="name">Berlin Brandenburg</div></div>
+    </div>
+    <div class="grid">
+      <div><div class="k">Passenger</div><div class="v">MUSTERMANN/MAX</div></div>
+      <div><div class="k">Flight</div><div class="v">SB 4712</div></div>
+      <div><div class="k">Date</div><div class="v">15 DEC 2026</div></div>
+      <div><div class="k">Seat</div><div class="v">9A</div></div>
+      <div><div class="k">Departs</div><div class="v">18:05</div></div>
+      <div><div class="k">Arrives</div><div class="v">19:50</div></div>
+      <div><div class="k">Terminal</div><div class="v">1</div></div>
+      <div><div class="k">Gate</div><div class="v">A07</div></div>
+    </div>
+  </div>
+  <div class="stub">
+    <div class="k">Flight</div><div class="v">SB 4712</div>
+    <div class="k" style="margin-top:14px">From / To</div><div class="v">STR &rarr; BER</div>
+    <div class="k" style="margin-top:14px">Departs</div><div class="v">18:05</div>
+    <div class="bars"></div>
+  </div>
+</div>
